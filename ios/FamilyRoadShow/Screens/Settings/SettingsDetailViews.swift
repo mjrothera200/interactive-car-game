@@ -12,6 +12,7 @@ enum SettingsRowKind: Hashable {
     case voiceLab
     case myProfile
     case surpriseMe
+    case myTrips
 }
 
 // MARK: - Shared detail chrome
