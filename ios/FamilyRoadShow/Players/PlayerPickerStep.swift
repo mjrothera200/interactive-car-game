@@ -14,6 +14,9 @@ struct PlayerPickerStep: View {
     private var validSelection: [Player] { store.players.filter { $0.isMe || selectedPlayerIDs.contains($0.id) } }
     private var allSelected: Bool { !store.players.isEmpty && validSelection.count == store.players.count }
     private var ownerIDs: Set<Player.ID> { Set(store.players.filter(\.isMe).map(\.id)) }
+    /// A game has 1 to 4 players (every game's story has a cast of four; parts with no player get a stand-in).
+    static let maxPlayers = SillyStoryTemplate.castSize
+    private var isFull: Bool { validSelection.count >= Self.maxPlayers }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,7 +32,7 @@ struct PlayerPickerStep: View {
 
                     AddPlayerButton { showNewPlayer = true }
 
-                    if store.players.count > 1 {
+                    if store.players.count > 1 && store.players.count <= Self.maxPlayers {
                         Button(allSelected ? "Clear all" : "Everyone") {
                             selectedPlayerIDs = allSelected ? ownerIDs : Set(store.players.map(\.id))
                         }
@@ -39,7 +42,8 @@ struct PlayerPickerStep: View {
                     }
 
                     ForEach(store.players) { player in
-                        PlayerPickRow(player: player, isSelected: player.isMe || selectedPlayerIDs.contains(player.id),
+                        let picked = player.isMe || selectedPlayerIDs.contains(player.id)
+                        PlayerPickRow(player: player, isSelected: picked, isAvailable: picked || !isFull,
                                       onToggle: { toggle(player.id) },
                                       onEdit: { editingPlayer = player })
                     }
@@ -61,10 +65,13 @@ struct PlayerPickerStep: View {
             store.ensureOwner()
             guard selectedPlayerIDs.isDisjoint(with: store.players.map(\.id)) else { return }
             let last = Set(store.lastSelection).intersection(store.players.map(\.id))
-            selectedPlayerIDs = (last.isEmpty ? Set(store.players.map(\.id)) : last).union(ownerIDs)
+            let start = last.isEmpty ? Set(store.players.map(\.id)) : last
+            // The owner first, then others in list order, up to the limit.
+            let ordered = store.players.filter { $0.isMe } + store.players.filter { !$0.isMe && start.contains($0.id) }
+            selectedPlayerIDs = Set(ordered.prefix(Self.maxPlayers).map(\.id))
         }
         .sheet(isPresented: $showNewPlayer) {
-            PlayerEditorView(existing: nil) { saved in selectedPlayerIDs.insert(saved.id) }
+            PlayerEditorView(existing: nil) { saved in if !isFull { selectedPlayerIDs.insert(saved.id) } }
         }
         .sheet(item: $editingPlayer) { player in
             PlayerEditorView(existing: player)
@@ -78,20 +85,20 @@ struct PlayerPickerStep: View {
         if others.isEmpty {
             return "\(you) already a player (from My Profile). Add everyone else in the car once, and the host will call each player by name."
         }
-        return "\(you) always in the game. Tap to pick who else is playing."
+        return "\(you) always in the game. Pick up to \(Self.maxPlayers - 1) more to play with you."
     }
 
     private var continueTitle: String {
         switch validSelection.count {
         case 0: return "Pick at least one player"
-        case 1: return "Continue with 1 player"
+        case 1: return "Continue with just you"
         default: return "Continue with \(validSelection.count) players"
         }
     }
 
     private func toggle(_ id: Player.ID) {
         guard !ownerIDs.contains(id) else { return }
-        if selectedPlayerIDs.contains(id) { selectedPlayerIDs.remove(id) } else { selectedPlayerIDs.insert(id) }
+        if selectedPlayerIDs.contains(id) { selectedPlayerIDs.remove(id) } else if !isFull { selectedPlayerIDs.insert(id) }
     }
 }
 
@@ -99,6 +106,8 @@ struct PlayerPickerStep: View {
 private struct PlayerPickRow: View {
     let player: Player
     let isSelected: Bool
+    /// False when the game is already full and this player isn't in it.
+    var isAvailable: Bool = true
     var onToggle: () -> Void
     var onEdit: () -> Void
 
@@ -131,6 +140,7 @@ private struct PlayerPickRow: View {
         .overlay(RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous)
             .stroke(isSelected ? WPColor.amberDeep : WPColor.line, lineWidth: isSelected ? 2 : 1.5))
         .contentShape(Rectangle())
+        .opacity(isAvailable ? 1 : 0.5)
         .onTapGesture { if !player.isMe { onToggle() } }
         .accessibilityHint(player.isMe ? "You're always in the game" : "")
     }

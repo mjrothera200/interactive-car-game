@@ -462,6 +462,9 @@ struct RoadGame: Identifiable, Codable, Equatable {
     var tripID: UUID?
     /// The players picked for this game, in the order they were shown.
     var playerIDs: [UUID] = []
+    /// The Silly Story template this game was drawn from (see `SillyStoryTemplate.id`), so the same one isn't drawn
+    /// twice on a trip; nil for other games.
+    var templateID: String?
 
     /// When the reader deleted this story. A story with a date here lives in Recently Deleted (see
     /// `AppState.recentlyDeleted`) until it is erased for good; nil for every story in the library.

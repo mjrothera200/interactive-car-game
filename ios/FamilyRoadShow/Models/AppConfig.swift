@@ -298,6 +298,14 @@ enum AppConfig {
     /// around code values, so a rare "a / an" slip next to a value may not be repaired. Leave `false` for normal use.
     static var miniStoryMarkupTemplate = false
 
+    /// Silly Story Markup Mode (checking templates): when `true`, a Silly Story shows where every filled-in value came
+    /// from, color-coded with its slot name (cast, player word, trip flavor and where that came from, template choice,
+    /// trip setup), and offers "Export Markup" with the marked-up story plus a log of every input: trip, players and
+    /// their parts, each word and who gave it, each choice picked, every flavor list with its source, and (from step 9)
+    /// every on-device model call with its answers and what the checks kept. Narration and sharing always use the
+    /// clean text. ON while templates are being written; turn off before release.
+    static var sillyStoryMarkupMode = true
+
     /// Mode 2: also print, for each slot, the instruction sent to the model and
     /// the end of the text it continues, plus the system prompt once per part.
     /// Verbose; this is what is needed to tune a prompt.

@@ -43,6 +43,7 @@ struct StorySetup: Codable, Equatable {
     var gameType: GameType
     var tripID: UUID?
     var playerIDs: [UUID]
+    var templateID: String?
 
     init(of story: RoadGame) {
         theme = story.theme
@@ -63,6 +64,7 @@ struct StorySetup: Codable, Equatable {
         gameType = story.gameType
         tripID = story.tripID
         playerIDs = story.playerIDs
+        templateID = story.templateID
     }
 
     func apply(to story: inout RoadGame) {
@@ -84,6 +86,7 @@ struct StorySetup: Codable, Equatable {
         story.gameType = gameType
         story.tripID = tripID
         story.playerIDs = playerIDs
+        story.templateID = templateID
     }
 }
 

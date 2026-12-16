@@ -1,0 +1,172 @@
+{
+  "formatVersion": 1,
+  "id": "great-snack-heist",
+  "title": "The Great Snack Heist",
+  "category": "mysteries",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "detective",
+      "part": "the detective who cracks the case and gets the big moments",
+      "pick": "youngest",
+      "fallback": "Captain Crumbs, the car's stuffed bear"
+    },
+    {
+      "key": "thief",
+      "part": "the snack thief, unmasked in the twist",
+      "pick": "oldest",
+      "fallback": "a raccoon in a tiny trench coat"
+    },
+    {
+      "key": "sidekick",
+      "part": "the sidekick who keeps accusing the wrong suspect",
+      "pick": "any",
+      "fallback": "a very serious seagull named Gary"
+    },
+    {
+      "key": "witness",
+      "part": "the witness who saw everything but was busy eating",
+      "pick": "any",
+      "fallback": "a trucker named Big Lou"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "llama",
+      "asks": {
+        "young": "Give me an animal, like a llama or a shark!",
+        "older": "An animal that would be bad at hide-and-seek."
+      }
+    },
+    {
+      "key": "sneakyWord",
+      "type": "adjective",
+      "core": true,
+      "example": "sneaky",
+      "asks": {
+        "young": "How does a bad guy look? Like grumpy, or stinky?",
+        "middle": "A describing word for a sneaky criminal.",
+        "older": "An adjective, a describing word, for a sneaky criminal."
+      }
+    },
+    {
+      "key": "dancing",
+      "type": "verb-ing",
+      "core": false,
+      "example": "breakdancing",
+      "asks": {
+        "young": "Something you do at a dance party!",
+        "older": "Something you'd do at a dance party, ending in -ing."
+      }
+    },
+    {
+      "key": "carFloorThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "Cheerios",
+      "asks": {
+        "young": "Something you find on the floor of a car.",
+        "older": "Something you'd find on the floor of a car, more than one."
+      }
+    },
+    {
+      "key": "gasStationSpot",
+      "type": "place",
+      "core": false,
+      "example": "the slushie machine",
+      "asks": {
+        "young": "A spot at a gas station.",
+        "older": "A spot at a gas station, the weirder the better."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "tiptoe",
+      "asks": {
+        "young": "A way to move, like hop or wiggle!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "dramatically",
+      "asks": {
+        "young": "How would you do it? Like fast, or slowly?",
+        "older": "An adverb, a word that ends in -ly."
+      }
+    },
+    {
+      "key": "clothing",
+      "type": "noun",
+      "core": true,
+      "example": "tuxedo",
+      "asks": {
+        "young": "Something to wear!",
+        "older": "Something to wear that you'd never wear in a car."
+      }
+    },
+    {
+      "key": "favoriteFood",
+      "type": "noun",
+      "core": true,
+      "example": "pickles",
+      "asks": {
+        "young": "What's your favorite food?",
+        "older": "A food you could eat every day."
+      }
+    },
+    {
+      "key": "sillyWord",
+      "type": "silly word",
+      "core": true,
+      "example": "blorp",
+      "asks": {
+        "young": "The silliest word you know!",
+        "older": "A made-up word. The sillier the better."
+      }
+    }
+  ],
+  "choices": {
+    "firstClue": [
+      "a single sock covered in powdered sugar",
+      "a sticky note that said NOT ME",
+      "crumbs arranged in the shape of an arrow",
+      "one very guilty-looking napkin"
+    ],
+    "wrongSuspect": [
+      "the vending machine, which was humming far too innocently",
+      "a pigeon wearing a look of pure guilt",
+      "the GPS, which had been awfully quiet"
+    ],
+    "alibi": [
+      "I was counting cows the whole time!",
+      "I was asleep with my eyes open!",
+      "I was helping the GPS think!"
+    ],
+    "motive": [
+      "saving them for a surprise picnic",
+      "training for the Snack Olympics",
+      "trying to find out if snacks can fly"
+    ]
+  },
+  "story": [
+    "Somewhere between {setup.from} and {setup.to}, the snacks vanished.",
+    "{cast.detective} gasped. The snack bag in {setup.car} was empty, except for one clue: {pick.firstClue}.",
+    "\"I saw the whole thing,\" said {cast.witness}, who was still chewing. \"There was {a:word.sneakyWord} {word.animal}, {word.dancing} right on top of the cooler. Then it ran.\"",
+    "The {word.animal} had left a trail of {word.carFloorThing}. It led out the window, past {flavor.roadsideSights1}, all the way to {word.gasStationSpot} at the next rest stop.",
+    "\"It was {pick.wrongSuspect}!\" cried {cast.sidekick}. It was not.",
+    "{cast.detective} had to {word.moveWord} {word.howWord} past {flavor.animals1} and {flavor.roadsideSights2} before grabbing the {word.animal} by the tail.",
+    "Off came the mask. It wasn't {a:word.animal} at all. It was {cast.thief}, wearing {a:word.clothing} and holding a bag of {flavor.foods1}. \"{pick.alibi}\" said {cast.thief}.",
+    "Nobody believed it. At last {cast.thief} confessed: the snacks were for {pick.motive}.",
+    "So when they reached {setup.to}, everyone shared {word.favoriteFood} and {flavor.foods2} at {flavor.landmarks1}, and the whole car shouted, \"{word.sillyWord}!\"",
+    "And that is how the Great Snack Heist of {setup.tripName} was solved."
+  ]
+}

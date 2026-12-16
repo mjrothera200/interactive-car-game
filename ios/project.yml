@@ -169,12 +169,19 @@ targets:
         excludes:
           - "Resources/MLXModel/**"
           - "Resources/NarrationModel/**"
+          - "Resources/SillyStoryTemplates/**"
           # The local StoreKit test file is for Xcode only (Edit Scheme > Run > Options > StoreKit Configuration).
           # It is listed again below with `buildPhase: none` so it stays visible in Xcode but is NOT copied into the
           # app bundle that ships to the App Store.
           - "Resources/FamilyRoadShow.storekit"
       - path: FamilyRoadShow/Resources/FamilyRoadShow.storekit
         buildPhase: none
+      # Silly Story templates: one JSON file per template, in a folder per category. A folder reference (blue folder
+      # in Xcode) so the subfolders are kept in the app bundle and a new template file needs no `xcodegen generate`.
+      # Read by Games/SillyStory/SillyStoryTemplateLibrary.swift; format in ../other/silly-story-template-format-v1.md.
+      - path: FamilyRoadShow/Resources/SillyStoryTemplates
+        type: folder
+        buildPhase: resources
       # The bundled on-device text model — see ../other/mlx_model_setup.md
       # (one level up from this file, alongside cover_art_prompts.md and
       # the other one-off setup docs) for how to fetch it. `type: folder`

@@ -33,7 +33,7 @@ enum GameType: String, CaseIterable, Identifiable, Codable, Hashable {
     /// Who it suits, shown on the card.
     var playersLabel: String {
         switch self {
-        case .sillyStory: return "2 or more players, ages 4 and up"
+        case .sillyStory: return "1 to 4 players, ages 4 and up"
         }
     }
 
