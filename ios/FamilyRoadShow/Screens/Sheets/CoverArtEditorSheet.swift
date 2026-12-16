@@ -353,6 +353,7 @@ struct CoverArtEditorSheet: View {
                 .font(.wpSans(10.5))
                 .foregroundStyle(WPColor.inkFaint)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+            InputSafetyNotice(labels: InputSafety.blockedLabels([("title", titleText)]))
 
             if isFetchingTitles {
                 HStack(spacing: 6) {
@@ -602,7 +603,7 @@ struct CoverArtEditorSheet: View {
 
     private var titleChanged: Bool {
         let trimmed = titleText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && trimmed != story?.title
+        return !trimmed.isEmpty && trimmed != story?.title && InputSafety.isAllowed(trimmed)
     }
 
     private var coverChanged: Bool { proposedCoverImageData != nil }

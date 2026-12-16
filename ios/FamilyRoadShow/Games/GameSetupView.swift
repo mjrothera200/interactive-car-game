@@ -3,6 +3,8 @@ import SwiftUI
 /// A game's setup, one step at a time: trip, then players, then category, then the story that was drawn.
 struct GameSetupView: View {
     let gameType: GameType
+    /// Surprise Me: the latest trip, the first four players (the owner first) and a random shelf, straight to the spin.
+    var surprise: Bool = false
 
     private enum Step { case trip, players, category, ready }
 
@@ -16,6 +18,7 @@ struct GameSetupView: View {
     /// Bumped on every draw so a new spin starts from a fresh wheel even when the same story comes up.
     @State private var spinCount = 0
     @State private var spinRequest: SpinRequest?
+    @State private var didStartSurprise = false
 
     /// What one spin shows: the stories on the wheel and the one it lands on.
     private struct SpinRequest: Identifiable {
@@ -37,7 +40,11 @@ struct GameSetupView: View {
         Group {
             switch step {
             case .trip:
-                TripPickerStep(selectedTripID: $selectedTripID) { step = .players }
+                TripPickerStep(selectedTripID: $selectedTripID) {
+                    // Start asking the on-device model about this trip now, so the flavor is ready by the spin.
+                    if let selectedTrip { SillyStoryFlavorStore.shared.prefetch(selectedTrip) }
+                    step = .players
+                }
             case .players:
                 PlayerPickerStep(selectedPlayerIDs: $selectedPlayerIDs) { step = .category }
             case .category:
@@ -63,6 +70,7 @@ struct GameSetupView: View {
             .presentationDetents([.fraction(0.8), .large])
             .presentationDragIndicator(.visible)
         }
+        .onAppear(perform: startSurprise)
         .navigationTitle(gameType.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(step != .trip)
@@ -99,6 +107,30 @@ struct GameSetupView: View {
     /// "Spin again" is offered whenever there's a category; with one story it lands on the same one, which is fine
     /// while the library is small.
     private var canDrawAgain: Bool { selectedCategory != nil }
+
+    /// Surprise Me: fills in the trip, players and shelf and spins. With no saved trip yet, setup starts as usual on the
+    /// trip step (adding one); with no shelf that has a story for these players, it stops on the category step.
+    private func startSurprise() {
+        guard surprise, !didStartSurprise else { return }
+        didStartSurprise = true
+        guard let trip = trips.trips.first else { return }
+        selectedTripID = trip.id
+        SillyStoryFlavorStore.shared.prefetch(trip)
+        let ordered = players.players.filter(\.isMe) + players.players.filter { !$0.isMe }
+        let firstFour = Array(ordered.prefix(SillyStoryTemplate.castSize))
+        selectedPlayerIDs = Set(firstFour.map(\.id))
+        step = .category
+        let shelves = SillyStoryCategory.allCases.filter {
+            !SillyStoryTemplateLibrary.shared.eligible(in: $0, players: firstFour).isEmpty
+        }
+        guard let category = shelves.randomElement() else { return }
+        selectedCategory = category
+        // A beat after the screen is pushed, so the spin sheet isn't presented mid-navigation.
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            drawTemplate()
+        }
+    }
 
     /// Draws a random template from the picked category; `avoiding` keeps "Draw another" from repeating the current one.
     private func drawTemplate(avoiding current: String? = nil) {

@@ -25,6 +25,20 @@ struct GameCatalogView: View {
                     }
                     .buttonStyle(.plain)
                 }
+
+                if AppConfig.surpriseMeEnabled {
+                    VStack(spacing: 6) {
+                        SecondaryPillButton(title: "Surprise Me", systemImage: "wand.and.stars") {
+                            path.append(GameSetupRoute(gameType: .sillyStory, surprise: true))
+                        }
+                        Text("A Silly Story on your latest trip, with the first four players and a random shelf.")
+                            .font(.wpSans(12))
+                            .foregroundStyle(WPColor.inkFaint)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)

@@ -166,7 +166,7 @@
     "{cast.detective} had to {word.moveWord} {word.howWord} past {flavor.animals1} and {flavor.roadsideSights2} before grabbing the {word.animal} by the tail.",
     "Off came the mask. It wasn't {a:word.animal} at all. It was {cast.thief}, wearing {a:word.clothing} and holding a bag of {flavor.foods1}. \"{pick.alibi}\" said {cast.thief}.",
     "Nobody believed it. At last {cast.thief} confessed: the snacks were for {pick.motive}.",
-    "So when they reached {setup.to}, everyone shared {word.favoriteFood} and {flavor.foods2} at {flavor.landmarks1}, and the whole car shouted, \"{word.sillyWord}!\"",
+    "So when they reached {setup.to}, everyone shared {word.favoriteFood} and a big plate of {flavor.foods2} at {flavor.landmarks1}, and the whole car shouted, \"{word.sillyWord}!\"",
     "And that is how the Great Snack Heist of {setup.tripName} was solved."
   ]
 }

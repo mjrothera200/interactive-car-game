@@ -9,7 +9,7 @@ import Foundation
 /// at least `listSize` items and a template always reads well, with no model or no signal. The trip's own answers
 /// ("what will you do there", "what will you see on the way") go to the front of their lists.
 ///
-/// The model call itself is step 9; this file defines the questions and the fallbacks.
+/// `SillyStoryFlavorStore` asks the questions and checks the answers; this file defines the questions and the fallbacks.
 enum SillyStoryFlavorKind: String, CaseIterable, Codable, Hashable {
     case landmarks
     case activities
@@ -80,18 +80,26 @@ enum SillyStoryFlavorKind: String, CaseIterable, Codable, Hashable {
     }
 }
 
-/// One trip's flavor lists. Saved with the trip once the model has filled them (step 9); until then every list is
-/// the trip's own answers topped up with the fallbacks.
+/// One trip's flavor lists, as the model answered them (`SillyStoryFlavorStore`, saved per trip). Every list is used
+/// as the trip's own answers, then the model's, then the fallbacks, so an empty flavor still reads well.
 struct SillyStoryFlavor: Codable, Equatable {
     var lists: [SillyStoryFlavorKind: [String]] = [:]
-    /// What the model was asked and answered for each list, and what the checks kept or threw out and why (filled in
-    /// step 9). Goes into the Markup Mode export.
+    /// What the model was asked and answered for each list, and what the checks kept or threw out and why. Goes into
+    /// the Markup Mode export.
     var modelLog: [String] = []
+    /// The trip's From and To when the questions were asked; a trip whose places changed is asked again.
+    var placesKey: String = ""
+    var askedAt: Date?
+
+    static func placesKey(for trip: Trip) -> String {
+        trip.from.trimmedText.lowercased() + "|" + trip.to.trimmedText.lowercased()
+    }
 
     /// Where a list item came from, for Markup Mode.
     enum Source: String { case trip, model, fallback }
 
-    /// The list for `kind`, always at least `listSize` items: the trip's answers, then the model's, then fallbacks.
+    /// The list for `kind`, always at least `listSize` items: the trip's answers that read well in a story, then the
+    /// model's, then the trip's other answers, then fallbacks.
     func items(_ kind: SillyStoryFlavorKind, trip: Trip?) -> [String] {
         sourcedItems(kind, trip: trip).map(\.text)
     }
@@ -99,8 +107,13 @@ struct SillyStoryFlavor: Codable, Equatable {
     /// The same list, with where each item came from.
     func sourcedItems(_ kind: SillyStoryFlavorKind, trip: Trip?) -> [(text: String, source: Source)] {
         var seen: Set<String> = []
-        let all = kind.tripItems(trip).map { ($0.trimmedText, Source.trip) }
+        let place = trip?.to ?? ""
+        let tripItems = kind.tripItems(trip).map(\.trimmedText)
+        let readsWell = tripItems.filter { SillyStoryFlavorCheck.problem(with: $0, kind: kind, place: place) == nil }
+        let others = tripItems.filter { !readsWell.contains($0) }
+        let all = readsWell.map { ($0, Source.trip) }
             + (lists[kind] ?? []).map { ($0, Source.model) }
+            + others.map { ($0, Source.trip) }
             + kind.fallbacks.map { ($0, Source.fallback) }
         return all.filter { !$0.0.isEmpty && seen.insert($0.0.lowercased()).inserted }.map { (text: $0.0, source: $0.1) }
     }

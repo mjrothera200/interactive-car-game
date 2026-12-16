@@ -115,9 +115,10 @@ struct ShareCoverSheet: View {
                                 .font(.wpSans(11.5))
                                 .foregroundStyle(WPColor.inkSoft)
                                 .fixedSize(horizontal: false, vertical: true)
+                            InputSafetyNotice(labels: InputSafety.blockedLabels([("message", message)]))
                         }
 
-                        if let picture {
+                        if let picture, InputSafety.isAllowed(message) {
                             Button {
                                 CoverShareSheet.present(image: picture, text: signature)
                             } label: {

@@ -104,11 +104,16 @@ struct SillyStoryReadyStep: View {
     /// template can be checked before play exists, and exported.
     @State private var preview: SillyStoryRenderer.Rendering?
     @State private var exportURL: URL?
+    @ObservedObject private var flavorStore = SillyStoryFlavorStore.shared
+
+    /// The trip's flavor lists once the on-device model has answered (empty until then: fallbacks fill in).
+    private var flavor: SillyStoryFlavor { trip.flatMap { flavorStore.current(for: $0) } ?? SillyStoryFlavor() }
+    private var isAskingModel: Bool { trip.map { flavorStore.asking.contains($0.id) } ?? false }
 
     private var renderer: SillyStoryRenderer {
         SillyStoryRenderer(template: template, trip: trip, players: players, casting: casting, words: [:],
                            askedOf: template.wordAssignments(players, short: false), picks: preview?.picks ?? [:],
-                           flavor: SillyStoryFlavor(), short: false)
+                           flavor: flavor, short: false)
     }
 
     var body: some View {
@@ -153,6 +158,14 @@ struct SillyStoryReadyStep: View {
                     Text("\(template.wordSlots.count) silly words to collect · \(template.category.displayName)")
                         .font(.wpSans(12.5))
                         .foregroundStyle(WPColor.inkFaint)
+                    if isAskingModel, let trip {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Adding a little \(trip.to.trimmedText) flavor…")
+                                .font(.wpSans(12.5, weight: .semibold))
+                                .foregroundStyle(WPColor.tealDeep)
+                        }
+                    }
 
                     if AppConfig.sillyStoryMarkupMode, let preview {
                         markupPreview(preview)
@@ -176,7 +189,12 @@ struct SillyStoryReadyStep: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
-        .onAppear(perform: buildPreview)
+        .onAppear { buildPreview() }
+        .task {
+            // Usually already asked when the trip was picked; this covers a trip whose flavor isn't saved yet.
+            if let trip { _ = await flavorStore.flavor(for: trip) }
+        }
+        .onChange(of: flavor) { _, _ in buildPreview(force: true) }
     }
 
     private func markupPreview(_ rendering: SillyStoryRenderer.Rendering) -> some View {
@@ -193,9 +211,18 @@ struct SillyStoryReadyStep: View {
                     }
                 }
             }
-            Text("Preview with each word's example. Green: cast · yellow: player word · blue: trip flavor · purple: choice · orange: trip.")
+            Text("Preview with each word's example. Green: cast · yellow: player word · blue: trip flavor (src says trip, model or fallback) · purple: choice · orange: trip.")
                 .font(.wpSans(11))
                 .foregroundStyle(WPColor.inkFaint)
+            if let trip {
+                Button {
+                    Task { _ = await flavorStore.flavor(for: trip, refresh: true) }
+                } label: {
+                    Label(isAskingModel ? "Asking the model…" : "Ask the model again", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.wpSans(12.5, weight: .semibold))
+                }
+                .disabled(isAskingModel)
+            }
             Text(rendering.markupAttributed)
                 .font(.wpSans(14))
                 .foregroundStyle(WPColor.ink)
@@ -207,9 +234,10 @@ struct SillyStoryReadyStep: View {
         .padding(.top, 8)
     }
 
-    /// Renders once per drawn story (so the random choices hold still) and writes the export file.
-    private func buildPreview() {
-        guard AppConfig.sillyStoryMarkupMode, preview == nil else { return }
+    /// Renders once per drawn story (so the random choices hold still) and writes the export file; renders again,
+    /// keeping the same choices, when the trip's flavor arrives.
+    private func buildPreview(force: Bool = false) {
+        guard AppConfig.sillyStoryMarkupMode, preview == nil || force else { return }
         let rendering = renderer.render()
         preview = rendering
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(SillyStoryRenderer.exportFilename(for: template))

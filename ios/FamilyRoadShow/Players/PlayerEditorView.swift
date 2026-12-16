@@ -71,9 +71,12 @@ struct PlayerEditorView: View {
                 } header: {
                     Text("Player")
                 } footer: {
-                    Text(isMe
-                         ? "This is you, from My Profile. You're always in the player list."
-                         : "The host uses the name out loud, and the age to pick words each player can answer.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        InputSafetyNotice(labels: InputSafety.blockedLabels([("name", name)]))
+                        Text(isMe
+                             ? "This is you, from My Profile. You're always in the player list."
+                             : "The host uses the name out loud, and the age to pick words each player can answer.")
+                    }
                 }
 
                 Section {
@@ -128,7 +131,7 @@ struct PlayerEditorView: View {
                         onSaved(player)
                         dismiss()
                     }
-                    .disabled(trimmedName.isEmpty)
+                    .disabled(trimmedName.isEmpty || !InputSafety.isAllowed(name))
                 }
             }
             .onAppear {

@@ -39,6 +39,7 @@ final class TripStore: ObservableObject {
 
     func delete(_ id: Trip.ID) {
         trips.removeAll { $0.id == id }
+        SillyStoryFlavorStore.shared.forget(id)
         sortAndPersist()
     }
 

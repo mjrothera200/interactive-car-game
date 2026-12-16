@@ -147,7 +147,7 @@ struct StoryLibraryView: View {
                 GameCatalogView(path: $path)
             }
             .navigationDestination(for: GameSetupRoute.self) { route in
-                GameSetupView(gameType: route.gameType)
+                GameSetupView(gameType: route.gameType, surprise: route.surprise)
             }
             .navigationDestination(for: StoryRoute.self) { route in
                 StoryReadingView(storyID: route.storyID, path: $path)

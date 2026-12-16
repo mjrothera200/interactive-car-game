@@ -214,7 +214,7 @@ struct SillyStoryRenderer {
         }
         lines.append("")
         lines.append("=== ON-DEVICE MODEL CALLS ===")
-        lines.append(flavor.modelLog.isEmpty ? "(none yet: the model fills the flavor lists from step 9)" : flavor.modelLog.joined(separator: "\n"))
+        lines.append(flavor.modelLog.isEmpty ? "(none: the model hasn't been asked about this trip yet)" : flavor.modelLog.joined(separator: "\n"))
         lines.append("")
         lines.append("=== TEMPLATE TEXT ===")
         lines.append(template.story.joined(separator: "\n\n"))

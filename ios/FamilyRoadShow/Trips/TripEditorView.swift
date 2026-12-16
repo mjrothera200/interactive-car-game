@@ -23,9 +23,24 @@ struct TripEditorView: View {
         trip.from = String(from.trimmedText.prefix(Trip.maxPlaceLength))
         trip.to = String(to.trimmedText.prefix(Trip.maxPlaceLength))
         trip.carNickname = String(carNickname.trimmedText.prefix(Trip.maxNameLength))
-        trip.activities = .fromCommaList(activitiesText)
-        trip.sights = .fromCommaList(sightsText)
+        trip.activities = [String].fromCommaList(activitiesText).map(SillyStoryFlavorCheck.tidiedActivity).filter { !$0.isEmpty }
+        trip.sights = [String].fromCommaList(sightsText).map { SillyStoryFlavorCheck.tidiedSight($0, place: trip.to) }.filter { !$0.isEmpty }
         return trip
+    }
+
+    /// Every typed answer that the kid-safe screen blocks; Save stays off while there is one (the games read these
+    /// words aloud and put them in stories).
+    private var blockedFields: [String] {
+        InputSafety.blockedLabels([("trip name", name), ("From", from), ("To", to), ("car nickname", carNickname),
+                                   ("things to do", activitiesText), ("things to see", sightsText)])
+    }
+
+    /// How the extras will read in a story, after tidying ("Beach" -> "going to the beach").
+    private var storyPreview: String {
+        var lines: [String] = []
+        if !draft.activities.isEmpty { lines.append("In a story: " + draft.activities.joined(separator: " · ")) }
+        if !draft.sights.isEmpty { lines.append("On the way: " + draft.sights.joined(separator: " · ")) }
+        return lines.joined(separator: "\n")
     }
 
     var body: some View {
@@ -42,12 +57,23 @@ struct TripEditorView: View {
                 }
                 Section {
                     TextField("Car nickname, e.g. the Blue Bus", text: $carNickname)
-                    TextField("What will you do there? e.g. Fenway Park, the aquarium", text: $activitiesText, axis: .vertical)
-                    TextField("What will you see on the way? e.g. a lighthouse, a big bridge", text: $sightsText, axis: .vertical)
+                    TextField("Things to do there, e.g. swimming at the beach, riding a roller coaster", text: $activitiesText, axis: .vertical)
+                    TextField("Things to see on the way, e.g. a lighthouse, a giant water tower", text: $sightsText, axis: .vertical)
                 } header: {
                     Text("Optional extras")
                 } footer: {
-                    Text("Separate each one with a comma.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Separate each one with a comma. Things to do read best starting with an -ing word (swimming, visiting Grandma); things to see, as one thing each (a red barn).")
+                        if !draft.activities.isEmpty || !draft.sights.isEmpty {
+                            Text(storyPreview)
+                                .foregroundStyle(WPColor.tealDeep)
+                        }
+                    }
+                }
+                if !blockedFields.isEmpty {
+                    Section {
+                        InputSafetyNotice(labels: blockedFields)
+                    }
                 }
                 if let existing {
                     Section {
@@ -73,7 +99,7 @@ struct TripEditorView: View {
                         onSaved(trip)
                         dismiss()
                     }
-                    .disabled(!draft.isComplete)
+                    .disabled(!draft.isComplete || !blockedFields.isEmpty)
                 }
             }
             .onAppear {
