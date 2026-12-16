@@ -92,17 +92,7 @@ private struct AudioModeCreatingView: View {
                 .ignoresSafeArea()
             VStack(spacing: 16) {
                 Spacer()
-                if showsPitch {
-                    Text(ShortStoryPitch.waitingTitle)
-                        .font(.wpSerif(21, weight: .semibold))
-                        .foregroundStyle(WPColor.carCream)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // The slides are drawn for a light background, so they sit on a cream card on this dark screen.
-                    ShortStoryPitchCarousel(height: 270)
-                        .background(WPColor.cream, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .padding(.bottom, 4)
-                }
+                // Family Road Show (step 3b): the Wander Story Short Story upgrade pitch that showed here is removed.
                 Text("Stand by")
                     .font(.wpSerifItalic(26, weight: .semibold))
                     .foregroundStyle(WPColor.carCream)

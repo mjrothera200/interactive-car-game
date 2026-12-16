@@ -184,33 +184,11 @@ struct StoryLibraryView: View {
             // The heading is part of the scrolling content (`libraryHeading`), so the bar itself stays empty.
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: NewStoryRoute.self) { route in
-                // Mock mode always gets the plain flow — there's no live AI
-                // provider selection to branch on there, and the mock
-                // services don't have an Open AI counterpart to exercise
-                // this richer flow against anyway. In `.live` mode, always
-                // show the story-length picker — even for a reader who
-                // owns nothing beyond Free/Microfiction — so Short Story
-                // and Novelette are always visible (locked, upgrade-
-                // eligible) at the exact moment a reader starts a story.
-                // See `NewStoryTypePickerView`, which handles its own
-                // lock state and upgrade sheets per type.
-                // Family Road Show (step 3a): New Game always opens the game catalog. The old Wander Story setup
-                // destinations below stay reachable from nothing and are deleted in step 3b.
+            .navigationDestination(for: NewGameRoute.self) { _ in
                 GameCatalogView(path: $path)
             }
             .navigationDestination(for: GameSetupRoute.self) { route in
                 GameSetupPlaceholderView(gameType: route.gameType)
-            }
-            .navigationDestination(for: NewStoryTypeRoute.self) { route in
-                if route.storyType == .microfiction {
-                    StorySetupView(isMultiUser: route.isMultiUser, path: $path, prefill: route.prefill)
-                } else {
-                    OpenAIStorySetupFlow(isMultiUser: route.isMultiUser, storyType: route.storyType, path: $path, prefill: route.prefill)
-                }
-            }
-            .navigationDestination(for: SurpriseRoute.self) { route in
-                SurpriseCardView(storyType: route.storyType, path: $path)
             }
             .navigationDestination(for: StoryRoute.self) { route in
                 StoryReadingView(storyID: route.storyID, path: $path)
@@ -327,13 +305,7 @@ struct StoryLibraryView: View {
         }
     }
 
-    /// Microfiction Story (the on-device/local free tier) is always
-    /// unlimited, so tapping "New Story" never needs to be blocked —
-    /// there's always at least Microfiction to fall back to, even with
-    /// zero paid entitlement owned. See `NewStoryRoute`'s own destination
-    /// switch just above, which always offers the story-length picker in
-    /// `.live` mode now, with Short Story/Novelette shown locked when
-    /// unowned rather than hidden.
+    /// New Game opens the game catalog (`GameCatalogView`); it is never blocked, since Silly Story is free.
     private var newStoryButtonLabel: some View {
         HStack {
             Image(systemName: "plus.circle.fill")
@@ -347,7 +319,7 @@ struct StoryLibraryView: View {
     }
 
     private var newStoryButton: some View {
-        NavigationLink(value: NewStoryRoute(isMultiUser: mode == .together)) {
+        NavigationLink(value: NewGameRoute()) {
             newStoryButtonLabel
         }
         .buttonStyle(.plain)
