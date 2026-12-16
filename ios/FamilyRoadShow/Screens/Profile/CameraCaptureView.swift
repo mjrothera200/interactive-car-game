@@ -9,6 +9,8 @@ import AVFoundation
 struct CameraCaptureView: UIViewControllerRepresentable {
     var onCapture: (UIImage) -> Void
     var onCancel: () -> Void
+    /// Front camera for a selfie (the default); the back camera when photographing someone else (another player).
+    var prefersFrontCamera: Bool = true
 
     /// False on a device or simulator with no camera.
     static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
@@ -24,7 +26,7 @@ struct CameraCaptureView: UIViewControllerRepresentable {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
         picker.cameraCaptureMode = .photo
-        if UIImagePickerController.isCameraDeviceAvailable(.front) { picker.cameraDevice = .front }
+        if prefersFrontCamera, UIImagePickerController.isCameraDeviceAvailable(.front) { picker.cameraDevice = .front }
         picker.allowsEditing = false
         picker.delegate = context.coordinator
         return picker

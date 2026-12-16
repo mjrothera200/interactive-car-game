@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var cloudSync: CloudSyncManager
     @EnvironmentObject private var userProfile: UserProfile
     @ObservedObject private var trips = TripStore.shared
+    @ObservedObject private var players = PlayerStore.shared
 
     private struct Row: Identifiable {
         /// The title is unique among the rows and stays the same while the row's value changes (iCloud Sync's status),
@@ -32,18 +33,13 @@ struct SettingsView: View {
     // itself are all still here and untouched — `AIServiceFactory.make()`
     // still reads the preference on every call, this just removes the
     // one screen that let a reader flip it by hand.
-    private var rows: [Row] { profileRows + tripRows + surpriseRows + baseRows + (AppConfig.voiceLabEnabled ? [Row(kind: .voiceLab, symbol: "waveform", title: "Voice Lab (test)", value: nil)] : []) }
+    private var rows: [Row] { tripRows + surpriseRows + baseRows + (AppConfig.voiceLabEnabled ? [Row(kind: .voiceLab, symbol: "waveform", title: "Voice Lab (test)", value: nil)] : []) }
 
-    /// "My Profile" (the reader's first name and selfie for "Myself" as the hero), first in the list; hidden when
-    /// `AppConfig.heroSelfEnabled` is off. The value shows the saved first name.
-    private var profileRows: [Row] {
-        guard AppConfig.heroSelfEnabled else { return [] }
-        return [Row(kind: .myProfile, symbol: "person.crop.circle", title: "My Profile", value: userProfile.hasName ? userProfile.firstName : nil)]
-    }
-
-    /// "My Trips": add, edit and delete saved trips and everyday drives outside game setup. The value is the count.
+    /// "Players" and "My Trips", first in the list: manage players (you included; My Profile is your player) and saved
+    /// trips outside game setup. Each value is the count.
     private var tripRows: [Row] {
-        [Row(kind: .myTrips, symbol: "car", title: "My Trips", value: trips.trips.isEmpty ? nil : "\(trips.trips.count)")]
+        [Row(kind: .players, symbol: "person.3", title: "Players", value: players.players.isEmpty ? nil : "\(players.players.count)"),
+         Row(kind: .myTrips, symbol: "car", title: "My Trips", value: trips.trips.isEmpty ? nil : "\(trips.trips.count)")]
     }
 
     /// "Surprise Me" (which genres a one-tap story picks from), right under My Profile; hidden when
@@ -129,9 +125,9 @@ struct SettingsView: View {
                 case .iCloudSync: ICloudSyncDetailView()
                 case .recentlyDeleted: RecentlyDeletedView()
                 case .voiceLab: VoiceLabView()
-                case .myProfile: MyProfileView(presentation: .settings)
                 case .surpriseMe: SurpriseMeSettingsView()
                 case .myTrips: MyTripsView()
+                case .players: PlayersView()
                 }
             }
         }

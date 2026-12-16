@@ -37,21 +37,6 @@ struct Trip: Identifiable, Codable, Equatable, Hashable {
         self.lastPlayedAt = lastPlayedAt
     }
 
-    /// Tolerant decoding: a field added or renamed later (as `activities` and `sights` were) is simply empty in an
-    /// older saved file, instead of making the whole trip list unreadable.
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
-        from = try c.decodeIfPresent(String.self, forKey: .from) ?? ""
-        to = try c.decodeIfPresent(String.self, forKey: .to) ?? ""
-        carNickname = try c.decodeIfPresent(String.self, forKey: .carNickname) ?? ""
-        activities = try c.decodeIfPresent([String].self, forKey: .activities) ?? []
-        sights = try c.decodeIfPresent([String].self, forKey: .sights) ?? []
-        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
-        lastPlayedAt = try c.decodeIfPresent(Date.self, forKey: .lastPlayedAt)
-    }
-
     /// True when the trip has what a game needs: a name, a start and a destination.
     var isComplete: Bool {
         !name.trimmedText.isEmpty && !from.trimmedText.isEmpty && !to.trimmedText.isEmpty

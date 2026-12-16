@@ -97,8 +97,8 @@ struct RootTabView: View {
             // Marked seen on any dismissal (Done, Skip for now, or a swipe down): it never shows again by itself.
             onboarding.hasSeenProfileIntro = true
         }) {
-            MyProfileView(presentation: .firstLaunch) { showProfileIntro = false }
-                .environmentObject(userProfile)
+            // The owner's player (always present; its name and picture are My Profile's), in its first-launch form.
+            PlayerEditorView(existing: PlayerStore.shared.me, isFirstLaunch: true)
                 .presentationDetents([.large])
         }
     }

@@ -10,9 +10,9 @@ enum SettingsRowKind: Hashable {
     case account, narrationVoice, aiProvider, notifications, privacyData, helpSupport, advanced, about, upgradePlans
     case iCloudSync, recentlyDeleted
     case voiceLab
-    case myProfile
     case surpriseMe
     case myTrips
+    case players
 }
 
 // MARK: - Shared detail chrome
