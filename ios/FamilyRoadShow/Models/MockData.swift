@@ -45,7 +45,6 @@ enum MockData {
             ])
         ],
         coverPalette: .duskBlue,
-        coverImageName: StoryTheme.fantasy.coverArtAssetName,
         createdAt: daysAgo(12),
         updatedAt: daysAgo(2)
     )
@@ -63,7 +62,6 @@ enum MockData {
             ])
         ],
         coverPalette: .emberOrange,
-        coverImageName: StoryTheme.adventure.coverArtAssetName,
         isComplete: true,
         createdAt: daysAgo(30),
         updatedAt: daysAgo(25)
@@ -89,7 +87,6 @@ enum MockData {
             ])
         ],
         coverPalette: .mossGreen,
-        coverImageName: StoryTheme.mystery.coverArtAssetName,
         createdAt: daysAgo(1),
         updatedAt: daysAgo(1)
     )

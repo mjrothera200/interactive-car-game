@@ -176,19 +176,6 @@ enum AppConfig {
     /// retries, trims and guard blocks.
     static var logLocalLLMCallSummary = false
 
-    /// The two ways the on-device model can write a Mini Story.
-    /// `.prompt` (Mode 1): the model writes each part from prompts, with the
-    /// prefill pipeline. `.template` (Mode 2, "Advanced Templating"): five
-    /// templates written by code own the plot and the model only finishes single
-    /// sentences (`design/local-llm-template-fill-v1.md`). Only genres that have
-    /// templates (Mystery so far) use Mode 2; every other genre is written in
-    /// Mode 1 whichever is chosen. Read on every call, so changing it takes effect
-    /// for the next piece.
-    enum LocalLLMMode: String {
-        case prompt, template
-    }
-    static var localLLMMode: LocalLLMMode = .template
-
     /// Audio Mode: play the genre's intro music (see `IntroMusic`) before the story is first narrated. It plays for at
     /// most `audioIntroMaxSeconds` and fades out over the last `audioIntroFadeSeconds` of that; a shorter sound file plays
     /// through and fades over its own last seconds. A genre with no sound file simply has no intro.
@@ -227,77 +214,6 @@ enum AppConfig {
     /// competed with the "warming up narration" step. The visual carousel on the Stand By screen is not affected.
     static var audioShortStoryPitchSpoken = false
 
-    /// Mode 2: remember, on this device, which story shapes were already used (the mission / quest / mix-up, the
-    /// hero's flaw, the near miss, the missing thing and the culprit's reason ...) and prefer ones not seen yet, so a
-    /// reader meets every shape before any repeats (`TemplateVariety`). Turn it off for repeatable test runs.
-    static var localTemplateVariety = true
-
-    /// Mode 2: which of the three sets of five templates a NEW story uses (1 to 3).
-    /// Only set 1 is written; sets 2 and 3 use set 1 until they are.
-    static var localTemplateSet = 1
-
-    /// Mode 2: how much the model writes. `.off`: no model calls at all, the story
-    /// is written entirely by code (every slot uses its stock text). `.light`: only
-    /// the slots marked "must". `.full`: every slot.
-    enum LocalTemplateElaboration: String {
-        case off, light, full
-    }
-    static var localTemplateElaboration: LocalTemplateElaboration = .full
-
-    /// Mode 2: when the hero's first name is not in the built-in list of common names
-    /// (`TemplateNameGender`), ask the model once or twice whether it is a man's or a
-    /// woman's name. The answer is used only when both answers agree; otherwise the hero is
-    /// written with "they". Ignored when `localTemplateElaboration` is `.off`.
-    static var localTemplateHeroGenderFromModel = true
-
-    /// Mode 2: before the story starts, ask the model for a few sounds, sights and smells of the
-    /// reader's setting (checked in code; short noun phrases only). The templates place them in
-    /// code-written sentences, so the atmosphere is specific to the setting and does not depend
-    /// on a free-writing slot. Ignored (the built-in lists are used) when
-    /// `localTemplateElaboration` is `.off` or the model's lists do not pass the checks.
-    static var localTemplateSettingPalette = true
-
-    /// Mode 2 (Fantasy so far): before the story starts, ask the model for eight short lists (clothes, food, small tasks, plants,
-    /// animals, market goods, greetings, farewells) that fit the reader's place, time and hero, which the template weaves into
-    /// code-written sentences (see `TemplateFlavorLists`). Off: the built-in lists are used.
-    static var localTemplateFlavorLists = true
-    /// The genres whose later flavor lists are asked from the model just before part 2 instead of at the opening (see
-    /// `TemplateFlavorLists.deferredKinds`): the opening is shorter, part 2 takes the same calls. Every call stays synchronous.
-    /// Remove a genre from the set to ask for all of its lists at the opening again.
-    static var localDeferredFlavorGenres: Set<String> = ["mystery", "romance", "horror", "fantasy", "scifi", "adventure"]
-    /// The flavor-list shape checks (word count, weather, plot words, verbs, era words, names, a sentence instead of a phrase ...).
-    /// On (the normal setting): they reject. Off: those phrases are kept and the log says what the checks would have rejected.
-    /// Empty phrases, the content screen, the all-ages check and repeats are always rejected.
-    static var localTemplateFlavorStrictChecks = true
-
-    /// Mode 2 test-run log (one block per part): the case, every slot (who wrote
-    /// it, how many tries, why a try was rejected), the part with the model's
-    /// words marked, and an audit of how well the part hangs together. Prints at
-    /// the end of each part and a story summary after part 5.
-    static var logTemplateRun = false
-
-    /// Mini Story Markup Mode (debugging the Mini Story templates): when `true`, the reading pane shows every stretch of
-    /// a Mini Story part that the on-device model wrote with a yellow highlight, with the tag of the slot that asked for
-    /// it just before it, in brackets (for example `[H2]`, `[WORLD]`, `[HERO]`), so you can see which words came from
-    /// the template and which from the model, and which slot to tune. It works for parts written while the switch is
-    /// on (the marked text is saved with the story only then); a story written earlier, or a part whose text was edited
-    /// by hand, shows a note instead of highlights. Narration, sharing and exports always use the clean text. While it
-    /// is on, the console and the export's debug log record every model call (each slot, list, `[WORLD]`, `[HERO]`) with the
-    /// time of each try and the values it gave that were accepted or rejected, and why. The prompts are not logged.
-    /// Leave `false` for normal use.
-    static var miniStoryMarkupMode = false
-
-    /// Mini Story Markup Mode, template side (debugging the Mini Story templates): when `true`, the reading pane shows
-    /// every stretch of a Mini Story part that CODE filled in with a blue highlight and the name of what filled it in
-    /// just before it, in brackets: a value in the template (`[hero]`, `[place1]`, `[clue1]` ...), a `{pick: ...}` or
-    /// `{choice: ...}` (`[pick]`, `[choice]`), or the stock sentence used when the model's words failed the checks or
-    /// elaboration is off (`[H2]` in blue instead of yellow). Independent of `miniStoryMarkupMode`: turn on either,
-    /// or both to see which words came from the model (yellow) and which from code (blue). Same rules as that switch:
-    /// only parts written while it is on carry the markup, and narration and exports use the clean text. It does not
-    /// change what is written, but while it is on the common-sense repairs cannot see through the extra markers
-    /// around code values, so a rare "a / an" slip next to a value may not be repaired. Leave `false` for normal use.
-    static var miniStoryMarkupTemplate = false
-
     /// Silly Story Markup Mode (checking templates): when `true`, a Silly Story shows where every filled-in value came
     /// from, color-coded with its slot name (cast, player word, trip flavor and where that came from, template choice,
     /// trip setup), and offers "Export Markup" with the marked-up story plus a log of every input: trip, players and
@@ -305,11 +221,6 @@ enum AppConfig {
     /// every on-device model call with its answers and what the checks kept. Narration and sharing always use the
     /// clean text. ON while templates are being written; turn off before release.
     static var sillyStoryMarkupMode = true
-
-    /// Mode 2: also print, for each slot, the instruction sent to the model and
-    /// the end of the text it continues, plus the system prompt once per part.
-    /// Verbose; this is what is needed to tune a prompt.
-    static var logTemplatePrompts = false
 
     /// One short line per OpenAI request (endpoint, HTTP status, time,
     /// response size) in place of the raw request/response bodies, which
@@ -530,8 +441,8 @@ enum AppConfig {
     /// True when `consolePrintsEnabled` or any specific logging switch is on.
     static var anyConsoleLoggingOn: Bool {
         consolePrintsEnabled || logRawAIResponses || logRawAIRequests || logAIUsageCSV || logPromptCacheDiagnostics
-            || logLocalLLMRequests || logLocalLLMResponses || logLocalLLMCallSummary || logTemplateRun
-            || logTemplatePrompts || logMemoryMetrics || logKokoroCoreMLDebug || logKokoroUnknownWords
+            || logLocalLLMRequests || logLocalLLMResponses || logLocalLLMCallSummary
+            || logMemoryMetrics || logKokoroCoreMLDebug || logKokoroUnknownWords
             || logAudioDiagnostics || logRecap || logPodcast || logAudioTimings || logCoverArt
     }
 
@@ -708,10 +619,6 @@ enum AppConfig {
     /// Temperatures of the 2nd and 3rd attempts of a Mode 1 prefill story piece, used only when the earlier
     /// attempt was rejected (too short, repeated text). Entries beyond `localStoryMaxRetries` are ignored.
     static let localStoryRetryTemperatures: [Float] = [0.9, 1.0]
-    /// Temperatures of the 1st, 2nd and 3rd attempts at a template slot in Mode 2 (Advanced Templating). A later
-    /// attempt only happens when the earlier reply failed a check, so the first value decides most of the text.
-    /// At least one value is needed; the number of values is the number of attempts.
-    static let localSlotTemperatures: [Float] = [0.7, 0.9, 1.0]
     static let localStoryRepetitionPenalty: Float = 1.1
     static let localStoryRepetitionContextSize: Int = 64
 
@@ -775,12 +682,8 @@ enum AppConfig {
     /// Extra attempts after the first. Maximum 2.
     static let localStoryMaxRetries = 2
 
-    // MARK: World building (Mode 2, part 1: the `[WORLD]` tag in the templates)
+    // MARK: Long-paragraph call settings (used by MLXModelCallTests' world-building tests)
 
-    /// True = a template line holding only `[WORLD]` asks the model for up to `localWorldSentences` sentences about
-    /// the world the hero lives in (see `TemplateWorldBuilder`). False = the tag writes nothing. Ignored (nothing is
-    /// written) when `localTemplateElaboration` is `.off`.
-    static var localWorldBuilding: Bool = true
     /// Hard cap on new tokens for the world-building call (it needs far more room than a slot; 4 sentences are about 90 words).
     static let localWorldMaxTokens = 220
     /// The model may not end its turn before this many new tokens (0 = off).
@@ -788,74 +691,13 @@ enum AppConfig {
     /// Stop once this many sentences are written.
     static let localWorldSentences = 4
     /// Sampling for the world-building call only. These are separate from the story and slot settings above, so the
-    /// rest of Mode 1 and Mode 2 are unaffected by changing them.
+    /// rest of the on-device writing is unaffected by changing them.
     static let localWorldTemperature: Float = 1.0
     static let localWorldTopP: Float = 0.95
     static let localWorldTopK: Int = 64
     /// >1 discourages repeating recent tokens; nil = off.
     static let localWorldRepetitionPenalty: Float? = 1.1
     static let localWorldRepetitionContextSize: Int = 64
-    /// False (the default) = the world paragraphs are shown to the reader but left out of the text the model sees
-    /// when it writes parts 2 to 5 (its background and its "already used" checks), so those parts are written
-    /// exactly as before. True = they count as part of the story so far.
-    static let localWorldInLaterPrompts = false
-
-    // MARK: Scenery paragraphs (Mode 2, parts 3 to 5: the `[ROAD]`, `[PLACE]` and `[ROADHOME]` tags in the templates)
-
-    /// True = a template line holding only `[ROAD]`, `[PLACE]` or `[ROADHOME]` asks the model for `localScenerySentences` sentences
-    /// of scenery (see `TemplateSceneryBuilder`). False = the tags write nothing. Ignored when `localTemplateElaboration` is `.off`.
-    static var localSceneryBuilding: Bool = true
-    static let localScenerySentences = 3
-    static let localSceneryMaxTokens = 170
-    static let localSceneryMinTokens = 30
-
-    // MARK: Character development (Mode 2, part 2: the `[HERO]` tag in the templates)
-
-    /// True = a template line holding only `[HERO]` asks the model for up to `localCharacterSentences` sentences of
-    /// interesting facts about the hero, using the hero's occupation, place and timeframe (see `TemplateCharacterBuilder`).
-    /// False = the tag writes nothing. Ignored (nothing is written) when `localTemplateElaboration` is `.off`.
-    static var localCharacterDevelopment: Bool = true
-    /// The settings of the character-development call only; separate from the story, slot and world-building settings.
-    static let localCharacterMaxTokens = 220
-    static let localCharacterMinTokens = 40
-    static let localCharacterSentences = 4
-    static let localCharacterTemperature: Float = 1.0
-    static let localCharacterTopP: Float = 0.95
-    static let localCharacterTopK: Int = 64
-    /// >1 discourages repeating recent tokens; nil = off.
-    static let localCharacterRepetitionPenalty: Float? = 1.1
-    static let localCharacterRepetitionContextSize: Int = 64
-    /// False (the default) = the character paragraphs are shown to the reader but left out of the text the model sees
-    /// when it writes parts 3 to 5, so those parts are written exactly as before. True = they count as part of the story so far.
-    static let localCharacterInLaterPrompts = false
-
-    // MARK: Landmarks (Mode 2, all genres: named real places in the Setting box's location; see `TemplateLandmarks`)
-
-    /// Master switch. True = before a story starts, one short model call asks for real, named places in the reader's
-    /// location ("Grant Park", "Wacker Drive") and they are used for colour in the world and character paragraphs, the
-    /// Mystery and Romance places, and the sights. False = the story is written exactly as before. Ignored (nothing is
-    /// asked) when `localTemplateElaboration` is `.off`. Mystery, Romance, Adventure and Horror use only this switch.
-    static var localLandmarks: Bool = true
-    /// Fantasy and Science Fiction have their own switches (both need `localLandmarks` too). The call is only made when
-    /// the Setting box's place looks like a name ("Chicago", "Mars"); turn these off if the lists come back wrong.
-    static var localLandmarksFantasy: Bool = true
-    static var localLandmarksScifi: Bool = true
-    /// True = when no list of real places passes the checks the model is asked to invent plausible names instead.
-    /// False = no landmarks in that case.
-    static var localLandmarksInvent: Bool = true
-    /// The three uses of the list, each with its own switch. Prose: names offered to the world-building and character
-    /// prompts. Sights: code-built sights ("the trees of Grant Park") mixed into {sight1}..{sight3}. Places: the
-    /// Mystery and Romance places call asks for real, named places (only when the real list passed).
-    static var localLandmarkProse: Bool = true
-    static var localLandmarkSights: Bool = true
-    static var localLandmarkPlaces: Bool = true
-    /// How many names to keep (the model is asked for five).
-    static let localLandmarkCount = 5
-    /// How many of the story's three sights are landmark sights (when there are that many).
-    static let localLandmarkSightsPerStory = 2
-    /// Token cap for one landmark call and the temperatures of the tries (a low one first: names are facts).
-    static let localLandmarkMaxTokens = 70
-    static let localLandmarkTemperatures: [Float] = [0.4, 0.8]
 
     /// Hard ceiling on how much GPU-side scratch memory MLX is allowed to
     /// hold onto, applied ONCE at launch (see `FamilyRoadShowApp`'s

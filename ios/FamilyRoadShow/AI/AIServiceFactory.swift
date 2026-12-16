@@ -94,22 +94,11 @@ enum AIServiceFactory {
                     conclusions: OpenAIResponsesConclusionSuggestionService(client: client)
                 )
             case .local:
-                // Mode 1 (`.prompt`) is the prompt-driven service on its own. Mode 2
-                // (`.template`, "Advanced Templating") wraps it: genres with templates
-                // are written from them, everything else goes to the Mode 1 service.
-                let promptText: StoryTextGenerationService = MLXStoryTextGenerationService()
-                let promptConclusions: ConclusionSuggestionService = MLXConclusionSuggestionService()
-                var localText: StoryTextGenerationService = promptText
-                var localConclusions: ConclusionSuggestionService = promptConclusions
-                if AppConfig.localLLMMode == .template {
-                    localText = TemplateStoryTextGenerationService(fallback: promptText)
-                    localConclusions = TemplateConclusionSuggestionService(fallback: promptConclusions)
-                }
                 return AIServices(
-                    text: localText,
+                    text: MLXStoryTextGenerationService(),
                     coverArt: OpenAICoverArtGenerationService(client: client),
                     title: MLXTitleGenerationService(),
-                    conclusions: localConclusions
+                    conclusions: MLXConclusionSuggestionService()
                 )
             }
         }

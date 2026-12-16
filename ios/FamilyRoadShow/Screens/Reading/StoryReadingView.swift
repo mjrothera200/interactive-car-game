@@ -465,85 +465,6 @@ struct StoryReadingView: View {
         }
     }
 
-    // MARK: Mini Story Markup Mode (AppConfig.miniStoryMarkupMode, AppConfig.miniStoryMarkupTemplate)
-
-    /// The text with whitespace removed and quotes straightened, to tell whether a saved marked part is this fragment.
-    private static func markupKey(_ text: String) -> String {
-        text.filter { !$0.isWhitespace }
-            .replacingOccurrences(of: "\u{201C}", with: "\"")
-            .replacingOccurrences(of: "\u{201D}", with: "\"")
-            .replacingOccurrences(of: "\u{2018}", with: "'")
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-    }
-
-    /// The fragment's text with the model's words highlighted and tagged, or nil when the story has no saved marked
-    /// part that matches this text (written before the switch was on, or edited by hand).
-    private func markupText(for fragmentText: String, story: RoadGame) -> AttributedString? {
-        guard let parts = story.templateState?.markedParts else { return nil }
-        let wanted = Self.markupKey(fragmentText)
-        guard let marked = parts.first(where: { !$0.isEmpty && Self.markupKey(TemplateMark.strip($0)) == wanted }) else { return nil }
-        let modelColor = WPColor.carAmber.opacity(0.45)
-        let codeColor = WPColor.tealDeep.opacity(0.22)
-        var result = AttributedString()
-        for run in TemplateMark.runs(of: marked) {
-            var color: Color?
-            var labelInk = WPColor.amberDeep
-            switch run.kind {
-            case .model:
-                if AppConfig.miniStoryMarkupMode { color = modelColor }
-            case .stock, .code:
-                if AppConfig.miniStoryMarkupTemplate {
-                    color = codeColor
-                    labelInk = WPColor.tealDeep
-                }
-            case .plain:
-                break
-            }
-            guard let color else {
-                result += AttributedString(run.text)
-                continue
-            }
-            if let tag = run.tag, !tag.isEmpty {
-                var label = AttributedString("[\(tag)] ")
-                label.font = .system(size: 12, weight: .bold, design: .monospaced)
-                label.foregroundColor = labelInk
-                label.backgroundColor = color
-                result += label
-            }
-            var piece = AttributedString(run.text)
-            piece.backgroundColor = color
-            result += piece
-        }
-        return result
-    }
-
-    private var markupCaption: String {
-        var parts: [String] = []
-        if AppConfig.miniStoryMarkupMode { parts.append("yellow = written by the model (including list items it supplied)") }
-        if AppConfig.miniStoryMarkupTemplate { parts.append("blue = filled in by code") }
-        return "MARKUP MODE: " + parts.joined(separator: ", ") + ". [TAG] = the slot or value behind it"
-    }
-
-    @ViewBuilder
-    private func markupBody(_ text: String, story: RoadGame, isChapterOpening: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let attributed = markupText(for: text, story: story) {
-                Text(markupCaption)
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(WPColor.inkFaint)
-                Text(attributed)
-                    .font(.wpSerif(17))
-                    .foregroundStyle(WPColor.ink)
-                    .lineSpacing(7)
-            } else {
-                Text("MARKUP MODE: no markup saved for this part (written before the switch was on, or edited by hand)")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(WPColor.inkFaint)
-                fragmentBody(text, isChapterOpening: isChapterOpening)
-            }
-        }
-    }
-
     @ViewBuilder
     private func header(story: RoadGame, chapterIndex: Int, chapterTitle: String) -> some View {
         HStack {
@@ -700,11 +621,7 @@ struct StoryReadingView: View {
                         chapterOpening(chapterIndex: page.chapterIndex, title: chapter.title)
                     }
 
-                    if AppConfig.miniStoryMarkupMode || AppConfig.miniStoryMarkupTemplate {
-                        markupBody(fragment.text, story: story, isChapterOpening: page.fragmentIndex == 0)
-                    } else {
-                        fragmentBody(fragment.text, isChapterOpening: page.fragmentIndex == 0)
-                    }
+                    fragmentBody(fragment.text, isChapterOpening: page.fragmentIndex == 0)
                 } else {
                     blankContinuationView()
                 }

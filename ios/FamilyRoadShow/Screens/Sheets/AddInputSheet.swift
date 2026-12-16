@@ -78,7 +78,7 @@ struct AddInputSheet: View {
     private var isEditingExisting: Bool { editingFragment != nil }
     /// Whether this story has anything to show under "Adjustments": suggested changes (Short and Long Story) or
     /// the character rename (Mini Story). Otherwise the tab is not offered at all.
-    private var adjustmentsAvailable: Bool { story?.richDetails != nil || appState.canRenameCharacters(in: storyID) }
+    private var adjustmentsAvailable: Bool { story?.richDetails != nil }
     private var story: RoadGame? { appState.story(with: storyID) }
 
     /// True once the fragment being changed has used its one AI change: only Manual Edit is left for it.
@@ -116,12 +116,6 @@ struct AddInputSheet: View {
         return used.isEmpty ? offered : offered.filter { $0.lowercased() != used }
     }
 
-    /// Mode 2 ("Advanced Templating"): the story's plot is written by templates, so
-    /// the reader picks one of the three code-written choices instead of typing or
-    /// speaking an idea. (Changing an earlier part still allows typing.)
-    private var choicesOnly: Bool {
-        !isEditingExisting && AppConfig.localLLMMode == .template && story?.templateState != nil
-    }
 
     /// The suggestion chips for whichever mode is active. "Same Chapter"
     /// and "New Chapter" both read the story's own AI-generated "what
@@ -167,9 +161,9 @@ struct AddInputSheet: View {
 
     /// The phase the next fragment falls in, when it differs from the phase of the fragment just written: a good place
     /// for a new chapter. nil when there is no flow, nothing to add, or the phase has not changed. Not offered when
-    /// the cap leaves only "End the Story", for Mode 2 (no New Chapter choice) or for an empty story.
+    /// the cap leaves only "End the Story" or for an empty story.
     private var phaseChange: (flow: StoryFlowKind, phase: StoryFlowPhase)? {
-        guard !isEditingExisting, !forceEndStoryOnly, !choicesOnly,
+        guard !isEditingExisting, !forceEndStoryOnly,
               let story,
               story.fragmentCount > 0,
               let flow = story.richDetails?.storyFlow,
@@ -193,7 +187,7 @@ struct AddInputSheet: View {
     /// Short and Long Story only (the Mini Story has no free-text rewrite): once the reader has tapped one of the
     /// offered directions and not yet changed it, remind them the box below is theirs to edit or extend.
     private var showsEditSuggestionNote: Bool {
-        isEditingExisting && story?.richDetails != nil && !choicesOnly && chosenChip != nil && proposal == chosenChip
+        isEditingExisting && story?.richDetails != nil && chosenChip != nil && proposal == chosenChip
     }
 
     /// The current on-file text for a fragment being edited — used to seed
@@ -230,9 +224,7 @@ struct AddInputSheet: View {
         guard !proposal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorMessage = isEditingExisting
                 ? "Please describe how to change this part of the story."
-                : (choicesOnly
-                   ? "Please tap one of the choices above."
-                   : mode == .endStory
+                : (mode == .endStory
                    ? "Please describe how the story ends, or tap one of the suggestions above."
                    : "Please type what happens next, or tap one of the suggestions above.")
             return
@@ -429,9 +421,7 @@ struct AddInputSheet: View {
             } else if !isEditingExisting {
                 Picker("", selection: $mode.animation()) {
                     Text("Same Chapter").tag(ContinuationMode.sameChapter)
-                    if !choicesOnly {
                         Text("New Chapter").tag(ContinuationMode.newChapter)
-                    }
                     Text("End the Story").tag(ContinuationMode.endStory)
                 }
                 .pickerStyle(.segmented)
@@ -461,14 +451,6 @@ struct AddInputSheet: View {
             } else if isEditingExisting && activeChangeMode == .adjustments, let ref = editingFragment, story?.richDetails != nil {
                 // Short and Long Story: three AI-suggested small changes, fetched when the tab is opened.
                 AdjustmentsPanel(
-                    storyID: storyID,
-                    chapterIndex: ref.chapterIndex,
-                    fragmentIndex: ref.fragmentIndex,
-                    onChanged: { onFinished(false) }
-                )
-            } else if isEditingExisting && activeChangeMode == .adjustments, let ref = editingFragment, appState.canRenameCharacters(in: storyID) {
-                // Mini Story (Mode 2): the one adjustment is giving a character a new name.
-                CharacterRenamePanel(
                     storyID: storyID,
                     chapterIndex: ref.chapterIndex,
                     fragmentIndex: ref.fragmentIndex,
@@ -546,7 +528,6 @@ struct AddInputSheet: View {
                         .padding(.bottom, 10)
                     }
 
-                    if !choicesOnly {
                     HStack(alignment: .top, spacing: 10) {
                         TextField(
                             isEditingExisting ? "Or write your own twist..." : proposalPlaceholder,
@@ -564,7 +545,6 @@ struct AddInputSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WPColor.line, lineWidth: 1.5))
                     .padding(.horizontal, 24)
                     .padding(.bottom, 18)
-                    }
 
                     if isSubmitting {
                         HStack(spacing: 8) {
@@ -829,156 +809,6 @@ struct AdjustmentsPanel: View {
                     errorMessage = error.localizedDescription
                 }
             }
-        }
-    }
-}
-
-
-// MARK: - Change dialog: Adjustments tab for a Mini Story (Mode 2)
-
-/// The only adjustment a Mini Story offers: new names for the characters met so far (never the hero). One small box per
-/// character, a name and nothing else; the dice button fills in a suggestion of the same gender. The new names replace
-/// the old ones everywhere in the story, and nothing is generated.
-struct CharacterRenamePanel: View {
-    var storyID: RoadGame.ID
-    var chapterIndex: Int
-    var fragmentIndex: Int
-    var onChanged: () -> Void
-
-    @EnvironmentObject private var appState: AppState
-    @State private var candidates: [TemplateCharacterRenamer.Candidate] = []
-    @State private var names: [String: String] = [:]
-    @State private var errorMessage: String?
-    @FocusState private var focused: String?
-
-    /// The new names typed so far, by the old name, leaving out empty boxes.
-    private var entered: [(old: String, new: String)] {
-        candidates.compactMap { candidate in
-            let value = (names[candidate.name] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            return value.isEmpty ? nil : (old: candidate.name, new: value)
-        }
-    }
-
-    private func problem(for candidate: TemplateCharacterRenamer.Candidate) -> String? {
-        let value = (names[candidate.name] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !value.isEmpty else { return nil }
-        let others = entered.filter { $0.old != candidate.name }.map(\.new)
-        return appState.renameProblem(for: storyID, name: value, replacing: candidate.name, otherNewNames: others)
-    }
-
-    private var canApply: Bool {
-        !entered.isEmpty && candidates.allSatisfy { problem(for: $0) == nil }
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if candidates.isEmpty {
-                    Text("There is no one to rename yet. Characters appear here once the story has introduced them.")
-                        .font(.wpSerifItalic(13))
-                        .foregroundStyle(WPColor.inkFaint)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 16)
-                } else {
-                    Text("Give a character a new name. It replaces the old name everywhere in your story, and nothing else changes.")
-                        .font(.wpSans(12))
-                        .foregroundStyle(WPColor.inkSoft)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 12)
-
-                    VStack(spacing: 12) {
-                        ForEach(candidates) { candidate in
-                            row(for: candidate)
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 18)
-
-                    PrimaryPillButton(title: "Rename", systemImage: "pencil") {
-                        apply()
-                    }
-                    .padding(.horizontal, 24)
-                    .disabled(!canApply)
-                    .opacity(canApply ? 1 : 0.4)
-
-                    Text("Renaming uses up this part's one change.")
-                        .font(.wpSans(11.5))
-                        .foregroundStyle(WPColor.inkFaint)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 10)
-                }
-
-                if let errorMessage {
-                    Text(errorMessage)
-                        .font(.wpSans(11.5, weight: .semibold))
-                        .foregroundStyle(WPColor.error)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 10)
-                }
-            }
-            .padding(.bottom, 30)
-        }
-        .onAppear { candidates = appState.renameCandidates(for: storyID) }
-    }
-
-    @ViewBuilder
-    private func row(for candidate: TemplateCharacterRenamer.Candidate) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Text(candidate.name).font(.wpSerif(17, weight: .semibold)).foregroundStyle(WPColor.ink)
-                if !candidate.role.isEmpty {
-                    Text(candidate.role).font(.wpSans(12)).foregroundStyle(WPColor.inkFaint)
-                }
-            }
-            HStack(spacing: 10) {
-                Image(systemName: "arrow.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(WPColor.inkFaint)
-                TextField("New name", text: Binding(
-                    get: { names[candidate.name] ?? "" },
-                    set: { names[candidate.name] = TemplateCharacterRenamer.cleanedTyping($0) }
-                ))
-                .font(.wpSerifItalic(16))
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .submitLabel(.done)
-                .focused($focused, equals: candidate.name)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(WPColor.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(problem(for: candidate) == nil ? WPColor.line : WPColor.error, lineWidth: 1.5))
-                Button {
-                    let others = candidates.compactMap { names[$0.name] }.filter { !$0.isEmpty }
-                    if let suggestion = appState.suggestedName(for: storyID, replacing: candidate, excluding: others) {
-                        names[candidate.name] = suggestion
-                    }
-                } label: {
-                    Image(systemName: "dice")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(WPColor.onAccent)
-                        .frame(width: 38, height: 38)
-                        .background(WPColor.teal, in: Circle())
-                }
-                .accessibilityLabel("Suggest a name")
-            }
-            if let message = problem(for: candidate) {
-                Text(message).font(.wpSans(11.5, weight: .semibold)).foregroundStyle(WPColor.error)
-            }
-        }
-        .padding(14)
-        .background(WPColor.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WPColor.line, lineWidth: 1))
-    }
-
-    private func apply() {
-        errorMessage = nil
-        focused = nil
-        do {
-            try appState.renameCharacters(storyID, chapterIndex: chapterIndex, fragmentIndex: fragmentIndex, renames: entered)
-            onChanged()
-        } catch {
-            errorMessage = error.localizedDescription
         }
     }
 }

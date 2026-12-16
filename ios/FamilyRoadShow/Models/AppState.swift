@@ -182,11 +182,10 @@ final class AppState: ObservableObject {
     /// a new chapter fits best), or nil when the next part belongs in the current chapter. The same rule the Reading
     /// Pane's sheet uses to preselect "New Chapter" (`AddInputSheet.phaseChange`): the story has a flow (Short and Long
     /// Story), at least one part is written, the next part is not the story's last (only ways to end it are offered
-    /// then), the story is not written from code-made choices (Mode 2), and the next part starts a new phase. Audio
+    /// then), and the next part starts a new phase. Audio
     /// Mode uses it to announce and create the chapter without a screen to tap.
     func suggestedNewChapterTitle(for id: RoadGame.ID) -> String? {
         guard let story = story(with: id), story.fragmentCount > 0, !mustEndStoryOnly(id),
-              !(AppConfig.localLLMMode == .template && story.templateState != nil),
               let flow = story.richDetails?.storyFlow,
               let fragmentCap = story.storyType?.fragmentCap else { return nil }
         let next = story.fragmentCount + 1
@@ -349,7 +348,6 @@ final class AppState: ObservableObject {
         }
         let created = StoryGenerationSession(setup: setup, lastResponseID: story?.lastResponseID, storyName: story?.title ?? "Untitled Story")
         created.fragmentsWrittenSoFar = story?.fragmentCount ?? 0
-        created.templateState = story?.templateState
         if let pool = story?.namePool { created.restoreNamePool(pool) }
         if let story, !story.chapters.isEmpty {
             let existingText = story.chapters.flatMap(\.fragments).map(\.text).joined(separator: "\n\n")
@@ -504,7 +502,6 @@ final class AppState: ObservableObject {
             // no-op write of `nil` there.
             story.lastResponseID = genSession.lastResponseID
             story.namePool = genSession.namePool
-            story.templateState = genSession.templateState
             addTokenUsage(generated.tokensUsed, usage: generated.usage, to: &story)
         }
         auditPartAdded(id, kind: "continue")
@@ -543,7 +540,6 @@ final class AppState: ObservableObject {
             story.suggestedNextIdeas = nil
             story.lastResponseID = genSession.lastResponseID
             story.namePool = genSession.namePool
-            story.templateState = genSession.templateState
             addTokenUsage(generated.tokensUsed, usage: generated.usage, to: &story)
         }
         auditPartAdded(id, kind: "ending")
@@ -712,7 +708,6 @@ final class AppState: ObservableObject {
             story.suggestedNextIdeas = opening.suggestions
             story.lastResponseID = genSession.lastResponseID
             story.namePool = genSession.namePool
-            story.templateState = genSession.templateState
             addTokenUsage(opening.tokensUsed, usage: opening.usage, to: &story)
         }
         auditPartAdded(id, kind: "new chapter")
@@ -805,7 +800,6 @@ final class AppState: ObservableObject {
             story.suggestedNextIdeas = generated.suggestions
             story.lastResponseID = genSession.lastResponseID
             story.namePool = genSession.namePool
-            story.templateState = genSession.templateState
             addTokenUsage(generated.tokensUsed, usage: generated.usage, to: &story)
         }
         // The rewritten piece replaced the old one in the story; the session
@@ -832,87 +826,6 @@ final class AppState: ObservableObject {
             addTokenUsage(result.tokensUsed, usage: result.usage, to: &story)
         }
         return result.options
-    }
-
-    // MARK: Renaming characters (Mini Story, Mode 2)
-
-    /// All the text of a story that can mention a character: every part and the offered choices.
-    private func storyTexts(of story: RoadGame) -> [String] {
-        story.chapters.flatMap { $0.fragments.map(\.text) } + (story.suggestedNextIdeas ?? [])
-    }
-
-    /// Whether the Change dialog's Adjustments tab should offer renaming: a Mode 2 Mini Story with a saved state.
-    func canRenameCharacters(in id: RoadGame.ID) -> Bool {
-        guard let story = story(with: id) else { return false }
-        return story.richDetails == nil && story.templateState != nil && AppConfig.localLLMMode == .template
-    }
-
-    /// The characters (never the hero) who have appeared so far and can be given a new name.
-    func renameCandidates(for id: RoadGame.ID) -> [TemplateCharacterRenamer.Candidate] {
-        guard canRenameCharacters(in: id), let story = story(with: id), let state = story.templateState else { return [] }
-        return TemplateCharacterRenamer.candidates(in: state, storyText: story.chapters.flatMap { $0.fragments.map(\.text) })
-    }
-
-    /// nil when `name` can be used for `old`, else what to tell the reader.
-    func renameProblem(for id: RoadGame.ID, name: String, replacing old: String, otherNewNames: [String]) -> String? {
-        guard let story = story(with: id), let state = story.templateState else { return CharacterRenameError.notAvailable.errorDescription }
-        // A full name (first name + surname) must never get through; titles and places are fine.
-        if let problem = NameCheck.problem(forName: name) { return problem }
-        return TemplateCharacterRenamer.problem(with: name, replacing: old, state: state, storyText: storyTexts(of: story), otherNewNames: otherNewNames)
-    }
-
-    /// A built-in name of the same gender as `old` that nothing in the story uses.
-    func suggestedName(for id: RoadGame.ID, replacing old: TemplateCharacterRenamer.Candidate, excluding: [String]) -> String? {
-        guard let story = story(with: id), let state = story.templateState else { return nil }
-        let used = [state.mystery.hero, state.mystery.ally, state.mystery.decoy, state.mystery.culprit] + excluding
-        return TemplateCharacterRenamer.suggestion(gender: old.gender, storyText: storyTexts(of: story), excluding: used)
-    }
-
-    /// Gives characters new names everywhere in the story, with no AI call: the saved story state (so every part written
-    /// from now on uses them), all finished parts and chapter titles, the story title and the offered choices. Only on
-    /// the latest part, and it uses up that part's one change like every other kind of change.
-    func renameCharacters(_ id: RoadGame.ID, chapterIndex: Int, fragmentIndex: Int, renames: [(old: String, new: String)]) throws {
-        guard !renames.isEmpty, canRenameCharacters(in: id), let current = story(with: id), let state = current.templateState,
-              current.chapters.indices.contains(chapterIndex),
-              current.chapters[chapterIndex].fragments.indices.contains(fragmentIndex) else {
-            throw CharacterRenameError.notAvailable
-        }
-        if !isLatestFragment(of: current, chapterIndex: chapterIndex, fragmentIndex: fragmentIndex) { throw FragmentChangeError.notLatestPart }
-        if current.chapters[chapterIndex].fragments[fragmentIndex].hasBeenChanged { throw FragmentChangeError.alreadyChanged }
-
-        // Check everything again; nothing is changed unless all of it passes.
-        let allowed = Set(TemplateCharacterRenamer.candidates(in: state, storyText: current.chapters.flatMap { $0.fragments.map(\.text) }).map(\.name))
-        let texts = storyTexts(of: current)
-        for (index, rename) in renames.enumerated() {
-            guard allowed.contains(rename.old) else { throw CharacterRenameError.notAvailable }
-            if let message = NameCheck.problem(forName: rename.new) { throw CharacterRenameError.invalid(message) }
-            let others = renames.enumerated().filter { $0.offset != index }.map { $0.element.new }
-            if let message = TemplateCharacterRenamer.problem(with: rename.new, replacing: rename.old, state: state, storyText: texts, otherNewNames: others) {
-                throw CharacterRenameError.invalid(message)
-            }
-        }
-        guard let newState = TemplateCharacterRenamer.renamed(state, renames: renames) else { throw CharacterRenameError.failed }
-
-        func renamedText(_ text: String) -> String { TemplateCharacterRenamer.replacing(renames, in: text) }
-        updateStory(id) { story in
-            story.templateState = newState
-            for c in story.chapters.indices {
-                story.chapters[c].title = renamedText(story.chapters[c].title)
-                for f in story.chapters[c].fragments.indices {
-                    story.chapters[c].fragments[f].text = renamedText(story.chapters[c].fragments[f].text)
-                }
-            }
-            story.title = renamedText(story.title)
-            story.suggestedNextIdeas = story.suggestedNextIdeas?.map(renamedText)
-            story.lastIdeaOptions = story.lastIdeaOptions?.map(renamedText)
-            story.lastChosenIdea = story.lastChosenIdea.map(renamedText)
-            story.conclusionIdeas = story.conclusionIdeas?.map(renamedText)
-            story.generatedTitleSuggestions = story.generatedTitleSuggestions?.map(renamedText)
-            story.romanticInterest = story.romanticInterest.map(renamedText)
-            story.chapters[chapterIndex].fragments[fragmentIndex].hasBeenChanged = true
-        }
-        // The cached writing session still holds the old state; it is rebuilt from the story next time.
-        forgetCachedTextSession(for: id)
     }
 
     /// True when the fragment is the last one of the last chapter, the only one that may be changed.
@@ -1299,7 +1212,6 @@ final class AppState: ObservableObject {
             previousResponseID: responseIDToChainFrom(for: story),
             storyType: story.storyType,
             romanticInterest: story.romanticInterest ?? story.richDetails?.romanticInterest,
-            templateState: story.templateState,
             setup: chainedSetup(for: story)
         )
         let result = try await services.conclusions.generateConclusionSuggestions(context: context)
@@ -1591,11 +1503,6 @@ final class AppState: ObservableObject {
             // stand-in instead of reintroducing that same staleness.
             chapters: [Chapter(title: opening.chapterTitle ?? Chapter.randomOpeningTitleFallback(), fragments: [Fragment(text: opening.text, authorID: AuthorIdentity.current)])],
             coverPalette: CoverPalette.allCases.randomElement() ?? .duskBlue,
-            // Every new story starts out with its theme's default
-            // illustrated cover — see StoryTheme.coverArtAssetName. The
-            // reader can replace it with an AI-generated one afterward via
-            // the Cover Art editor.
-            coverImageName: theme.coverArtAssetName,
             suggestedNextIdeas: opening.suggestions,
             lastResponseID: session.lastResponseID,
             totalTokensUsed: opening.tokensUsed,
@@ -1610,7 +1517,6 @@ final class AppState: ObservableObject {
         )
         // Saved with the story so a relaunch keeps the same name pool.
         story.namePool = session.namePool
-        story.templateState = session.templateState
         story.authorID = AuthorIdentity.current
         // "Myself" as the hero (see `Story.heroIsSelf`): only recorded when the feature is on and the reader chose it.
         story.heroIsSelf = (AppConfig.heroSelfEnabled && heroIsSelf) ? true : nil

@@ -104,8 +104,13 @@ struct MockCoverArtGenerationService: CoverArtGenerationService {
     }
 
     private func bundledArt(for theme: StoryTheme) throws -> Data {
-        guard let image = UIImage(named: theme.coverArtAssetName), let data = image.pngData() else {
-            throw MockCoverArtError.missingAsset(theme.coverArtAssetName)
+        // The stock genre covers are gone (step 7b), so the mock draws a plain tinted square.
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { ctx in
+            UIColor.systemTeal.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+        }
+        guard let data = image.pngData() else {
+            throw MockCoverArtError.missingAsset("mock cover")
         }
         return data
     }

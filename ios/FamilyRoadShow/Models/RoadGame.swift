@@ -21,23 +21,6 @@ enum StoryTheme: String, CaseIterable, Identifiable, Codable, Equatable, Hashabl
         case .horror: return "moon.stars"
         }
     }
-
-    /// Name of the default illustrated cover art asset for this theme, in
-    /// Assets.xcassets — see other/generate_cover_art.py, which is what
-    /// generated them. Every new story starts out with its theme's
-    /// illustration as its cover (see `AppState.newStory`); "Regenerate
-    /// from Story" replaces it with the procedural gradient look instead
-    /// of another themed illustration, since there's only one per theme.
-    var coverArtAssetName: String {
-        switch self {
-        case .fantasy: return "CoverArtFantasy"
-        case .mystery: return "CoverArtMystery"
-        case .sciFi: return "CoverArtSciFi"
-        case .adventure: return "CoverArtAdventure"
-        case .romance: return "CoverArtRomance"
-        case .horror: return "CoverArtHorror"
-        }
-    }
 }
 
 enum StoryTone: String, CaseIterable, Identifiable, Codable, Equatable, Hashable {
@@ -357,10 +340,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// keeps offering the same ones. Optional, so stories saved before this field
     /// existed still load. Nil for Open AI stories.
     var namePool: [String]?
-    /// Mode 2 ("Advanced Templating"): what code decided when the story began and
-    /// which choices the reader made. Optional, so stories saved before this field
-    /// existed still load. Nil for a story not written by templates.
-    var templateState: TemplateStoryState?
     /// Which AI provider actually generated this story's text —
     /// `.openAI` or `.local` — captured from `AIProviderPreference
     /// .selected` at creation time (nil for a story created under

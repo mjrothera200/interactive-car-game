@@ -243,10 +243,6 @@ final class StoryGenerationSession {
     /// reopened story keeps offering the same names.
     private(set) var namePool: [String]
 
-    /// Mode 2 ("Advanced Templating"): everything code decided for this story and
-    /// the reader's choices so far. Seeded from `Story.templateState` and written
-    /// back to it by `AppState`. Nil for any story not written by templates.
-    var templateState: TemplateStoryState?
 
     /// Puts back the name pool a story had when it was last saved, so a
     /// reopened story keeps offering the same names.
@@ -518,9 +514,6 @@ struct StoryTitleContext {
     /// one. Used by the on-device ending-ideas prompt so both people are in
     /// every suggested ending. Defaulted so existing call sites compile.
     var romanticInterest: String? = nil
-    /// Mode 2: the story's template state, so the ending ideas can be the code-written
-    /// ones. Defaulted so existing call sites compile.
-    var templateState: TemplateStoryState? = nil
     /// The story's setup, set (with `previousResponseID`) for an Open AI story so the title and ending-idea services
     /// can send the story's own instructions and reply schema and reuse its prompt cache. Nil for every other story.
     var setup: StorySetupContext? = nil

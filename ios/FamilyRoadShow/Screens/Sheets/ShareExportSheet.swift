@@ -13,11 +13,6 @@ struct ShareExportSheet: View {
     @State private var isPreparingPDF = false
     @State private var exportError: String?
 
-
-    /// Mini Story Markup Mode (debug): the marked-up text file, see `MiniStoryMarkupExport`.
-    @State private var markupFileURL: URL?
-    @State private var markupExportError: String?
-
     private enum Scope: String, CaseIterable, Identifiable, Hashable {
         case wholeStory = "Whole Story"
         case thisChapter = "This Chapter"
@@ -123,31 +118,6 @@ struct ShareExportSheet: View {
                             }
                         }
 
-                        if scope == .wholeStory, MiniStoryMarkupExport.isAvailable(for: story) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("DEBUG: Mini Story markup. A text file of the story with the model's words, the code's values and the stock sentences tagged, plus the case, the prompts, the model's replies and the checks for each part, to share for analysis. Shown only while a Markup Mode switch is on in AppConfig.")
-                                    .font(.wpSans(11.5))
-                                    .foregroundStyle(WPColor.inkSoft)
-                                if let markupFileURL {
-                                    ShareLink(item: markupFileURL) {
-                                        HStack {
-                                            Image(systemName: "square.and.arrow.up")
-                                            Text("Export Marked-Up Text (debug)").fontWeight(.bold)
-                                        }
-                                        .font(.wpSans(15.5))
-                                        .foregroundStyle(WPColor.onAccent)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, WPMetrics.pillPadding)
-                                        .background(WPColor.inkSoft, in: Capsule())
-                                    }
-                                } else if let markupExportError {
-                                    Text(markupExportError)
-                                        .font(.wpSans(12, weight: .semibold))
-                                        .foregroundStyle(WPColor.error)
-                                }
-                            }
-                        }
-
                         if AppConfig.showAITokenUsageDebugInfo {
                             tokenUsageDebugPanel(for: story)
                         }
@@ -163,7 +133,6 @@ struct ShareExportSheet: View {
                 .presentationDetents([.large])
         }
         .task(id: storyID) {
-            prepareMarkupFile()
             await preparePDF()
         }
     }
@@ -202,20 +171,6 @@ struct ShareExportSheet: View {
         let cleaned = String(String.UnicodeScalarView(title.unicodeScalars.filter { allowed.contains($0) }))
             .trimmingCharacters(in: .whitespaces)
         return (cleaned.isEmpty ? "Story" : cleaned) + ".pdf"
-    }
-
-    /// Writes the Mini Story Markup Mode text file (see `MiniStoryMarkupExport`) when a switch is on. Plain string work,
-    /// quick enough to do on the main actor.
-    private func prepareMarkupFile() {
-        guard let story, MiniStoryMarkupExport.isAvailable(for: story) else { return }
-        markupExportError = nil
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(MiniStoryMarkupExport.filename(for: story.title))
-        do {
-            try MiniStoryMarkupExport.text(for: story).write(to: url, atomically: true, encoding: .utf8)
-            markupFileURL = url
-        } catch {
-            markupExportError = "Couldn't prepare the marked-up text. Try again."
-        }
     }
 
     /// The precise per-bucket text cost for `story` when it tracked a

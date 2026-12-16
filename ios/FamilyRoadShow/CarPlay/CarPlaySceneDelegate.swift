@@ -277,7 +277,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let chosenScope = usedScope
         SharedApp.nav.presentAudioMode(creating: {
             try await SurpriseLauncher.create(pick, scope: chosenScope, appState: appState)
-        }, placeholderCoverName: pick.theme.coverArtAssetName)
+        })
         openPhoneWindowIfNeeded()
         showNowPlaying()
     }

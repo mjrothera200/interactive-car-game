@@ -340,26 +340,22 @@ extension UpgradeCarouselSheet {
                 UpgradeCarouselSlide(
                     systemImage: "photo.artframe",
                     title: "Real Generated Cover Art",
-                    detail: "A unique cover, generated to match your story's own characters and setting — like these two.",
-                    sampleImageNames: ["CoverArtSample1", "CoverArtSample2"]
+                    detail: "A unique cover, generated to match your story's own characters and setting."
                 ),
                 UpgradeCarouselSlide(
                     systemImage: "pencil.and.outline",
                     title: "Titles, Generated Too",
-                    detail: "Along with your cover, get a title suggested from your story's own content — edit both together, right from this same screen.",
-                    screenshotImageName: "SampleTitleView"
+                    detail: "Along with your cover, get a title suggested from your story's own content — edit both together, right from this same screen."
                 ),
                 UpgradeCarouselSlide(
                     systemImage: "book.closed",
                     title: "Works With Every Story",
-                    detail: "Cover art credits apply to any story you finish, including free Mini Stories.",
-                    screenshotImageName: "SampleGalleryView"
+                    detail: "Cover art credits apply to any story you finish, including free Mini Stories."
                 ),
                 UpgradeCarouselSlide(
                     systemImage: "wand.and.stars",
                     title: "Shows Up Everywhere",
-                    detail: "Your cover art appears on exported PDFs, right on the main screen, and in Audio Mode — giving every story a polished, professional feel.",
-                    screenshotImageName: "SampleAudioView"
+                    detail: "Your cover art appears on exported PDFs, right on the main screen, and in Audio Mode — giving every story a polished, professional feel."
                 ),
             ] + [UpgradeCarouselSlide.putYourselfInTheStory].compactMap { $0 }
         )

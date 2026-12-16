@@ -141,7 +141,6 @@ struct StoryWork: Codable, Equatable {
     var adjustmentIdeasPartCount: Int?
     var generatedTitleSuggestions: [String]?
     var lastResponseID: String?
-    var templateState: TemplateStoryState?
     var totalTokensUsed: Int?
     var totalImageTokensUsed: Int?
     var totalImageCostUSD: Double?
@@ -159,7 +158,6 @@ struct StoryWork: Codable, Equatable {
         adjustmentIdeasPartCount = story.adjustmentIdeasPartCount
         generatedTitleSuggestions = story.generatedTitleSuggestions
         lastResponseID = story.lastResponseID
-        templateState = story.templateState
         totalTokensUsed = story.totalTokensUsed
         totalImageTokensUsed = story.totalImageTokensUsed
         totalImageCostUSD = story.totalImageCostUSD
@@ -178,7 +176,6 @@ struct StoryWork: Codable, Equatable {
         story.adjustmentIdeasPartCount = adjustmentIdeasPartCount
         story.generatedTitleSuggestions = generatedTitleSuggestions
         story.lastResponseID = lastResponseID
-        story.templateState = templateState
         story.totalTokensUsed = totalTokensUsed
         story.totalImageTokensUsed = totalImageTokensUsed
         story.totalImageCostUSD = totalImageCostUSD

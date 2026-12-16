@@ -50,9 +50,9 @@ enum NowPlayingArtwork {
     private static var lastTracedKey = ""
 
     /// The stock cover shown while a new story is still being made (there is no story, so no cover, yet). `coverName` is
-    /// the asset of the story's theme when it is known, else the Fantasy cover.
+    /// an asset name when the caller has one; nil gives no picture.
     static func placeholder(coverName: String?) -> MPMediaItemArtwork? {
-        let name = coverName ?? StoryTheme.fantasy.coverArtAssetName
+        guard let name = coverName else { return nil }
         let key = "placeholder|\(name)"
         if let cached, cached.key == key { return cached.artwork }
         guard let image = UIImage(named: name) else { return nil }
