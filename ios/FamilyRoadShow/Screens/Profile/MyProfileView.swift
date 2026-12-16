@@ -146,7 +146,7 @@ struct MyProfileView: View {
     /// Everything on the screen, shared by the sheet and the Settings page.
     @ViewBuilder
     private var content: some View {
-        Text("Put yourself in your stories. Add your first name and a selfie, then choose “Myself” when you start a story. Both are optional, and both are used only for this.")
+        Text("Join the show. Add your first name and a selfie so the host can call you by name and you can star in the games. Both are optional, and both are used only for this.")
             .font(.wpSans(13.5))
             .foregroundStyle(WPColor.inkSoft)
             .fixedSize(horizontal: false, vertical: true)

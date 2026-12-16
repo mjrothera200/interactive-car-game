@@ -24,16 +24,16 @@ struct HardwareRequirementSheet: View {
                 .padding(.top, 4)
 
             VStack(spacing: 10) {
-                Text("More Memory Needed for Free Stories")
+                Text("More Memory Needed for Free Games")
                     .font(.wpSerifItalic(20, weight: .semibold))
                     .multilineTextAlignment(.center)
 
-                Text("The free Mini Story tier runs its story generator right on your device, which needs at least \(DeviceCapability.minimumMemoryDisplayString) of memory to do that reliably. This device doesn't meet that requirement, so Mini Stories aren't available here.")
+                Text("The free games run their AI right on your device, which needs at least \(DeviceCapability.minimumMemoryDisplayString) of memory to do that reliably. This device doesn't meet that requirement, so the free games aren't available here.")
                     .font(.wpSans(13.5))
                     .foregroundStyle(WPColor.inkSoft)
                     .multilineTextAlignment(.center)
 
-                Text("Short Story and Long Story use our cloud AI instead of your device's own memory, so they work great here too — and offer an even richer story-writing experience.")
+                Text("Some games added later will use our cloud AI instead of your device's own memory, so they will work here.")
                     .font(.wpSans(13.5))
                     .foregroundStyle(WPColor.inkSoft)
                     .multilineTextAlignment(.center)

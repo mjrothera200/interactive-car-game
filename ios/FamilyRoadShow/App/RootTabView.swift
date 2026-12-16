@@ -39,7 +39,7 @@ struct RootTabView: View {
     var body: some View {
         TabView {
             StoryLibraryView(mode: .solo)
-                .tabItem { Label("My Stories", systemImage: "book.closed") }
+                .tabItem { Label("My Games", systemImage: "square.stack") }
 
             // "Wandering Together" (StoryLibraryView(mode: .together)) is
             // hidden for now rather than removed — multi-user stories
@@ -76,7 +76,7 @@ struct RootTabView: View {
                 openedFileAlertMessage = error.localizedDescription
             }
         }
-        .alert("Import Story", isPresented: isShowingOpenedFileAlert) {
+        .alert("Import Game", isPresented: isShowingOpenedFileAlert) {
             Button("OK") { openedFileAlertMessage = nil }
         } message: {
             Text(openedFileAlertMessage ?? "")

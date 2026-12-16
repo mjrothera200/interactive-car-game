@@ -55,15 +55,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let continueTemplate = CPListTemplate(title: "Continue", sections: continueSections())
         continueTemplate.tabTitle = "Continue"
         continueTemplate.tabImage = UIImage(systemName: "play.circle")
-        continueTemplate.emptyViewTitleVariants = ["No stories in progress"]
-        continueTemplate.emptyViewSubtitleVariants = ["Stories you have started and not finished appear here. Start one in Family Road Show on your iPhone, try Surprise Me, or open My Stories."]
+        continueTemplate.emptyViewTitleVariants = ["No games in progress"]
+        continueTemplate.emptyViewSubtitleVariants = ["Games you have started and not finished appear here. Start one in Family Road Show on your iPhone, try Surprise Me, or open My Games."]
         self.continueTemplate = continueTemplate
 
-        let storiesTemplate = CPListTemplate(title: "My Stories", sections: storySections())
-        storiesTemplate.tabTitle = "My Stories"
+        let storiesTemplate = CPListTemplate(title: "My Games", sections: storySections())
+        storiesTemplate.tabTitle = "My Games"
         storiesTemplate.tabImage = UIImage(systemName: "books.vertical")
-        storiesTemplate.emptyViewTitleVariants = ["No stories yet"]
-        storiesTemplate.emptyViewSubtitleVariants = ["Create a story in Family Road Show on your iPhone. It will be here the next time you drive."]
+        storiesTemplate.emptyViewTitleVariants = ["No games yet"]
+        storiesTemplate.emptyViewSubtitleVariants = ["Create a game in Family Road Show on your iPhone. It will be here the next time you drive."]
         self.storiesTemplate = storiesTemplate
 
         var tabs: [CPTemplate] = [continueTemplate, storiesTemplate]

@@ -46,7 +46,7 @@ struct ICloudSyncDetailView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Text("Keeps your stories, covers and plan usage the same on every iPhone and iPad signed in to your iCloud. Your stories are stored in your own iCloud account, not on a Three Coves server, and Three Coves cannot see them. They use a little of your iCloud storage.")
+                    Text("Keeps your games, covers and plan usage the same on every iPhone and iPad signed in to your iCloud. Your games are stored in your own iCloud account, not on a Three Coves server, and Three Coves cannot see them. They use a little of your iCloud storage.")
                         .font(.wpSans(12))
                         .foregroundStyle(WPColor.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -60,7 +60,7 @@ struct ICloudSyncDetailView: View {
                         Text("The iCloud account changed")
                             .font(.wpSans(14.5, weight: .semibold))
                             .foregroundStyle(WPColor.ink)
-                        Text("Sync stopped because a different iCloud account is signed in on this iPhone. Your stories here are untouched. Choose Sync with this account to merge them with the stories in the new account.")
+                        Text("Sync stopped because a different iCloud account is signed in on this iPhone. Your games here are untouched. Choose Sync with this account to merge them with the games in the new account.")
                             .font(.wpSans(12.5))
                             .foregroundStyle(WPColor.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -85,7 +85,7 @@ struct ICloudSyncDetailView: View {
                     Text("How it works")
                         .font(.wpSans(14.5, weight: .semibold))
                         .foregroundStyle(WPColor.ink)
-                    Text("Changes sync in the background. If you continue the same story on two devices at once, the newer version stays as the story and the other is kept as a copy named “(other device)”. A deleted story goes to Recently Deleted for 7 days, on every device, before it is erased. Turning sync off keeps your stories on this iPhone and leaves the copy in iCloud until you remove it below.")
+                    Text("Changes sync in the background. If you continue the same game on two devices at once, the newer version stays as the game and the other is kept as a copy named “(other device)”. A deleted game goes to Recently Deleted for 7 days, on every device, before it is erased. Turning sync off keeps your games on this iPhone and leaves the copy in iCloud until you remove it below.")
                         .font(.wpSans(12.5))
                         .foregroundStyle(WPColor.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -95,10 +95,10 @@ struct ICloudSyncDetailView: View {
 
             DetailCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Remove my stories from iCloud")
+                    Text("Remove my games from iCloud")
                         .font(.wpSans(14.5, weight: .semibold))
                         .foregroundStyle(WPColor.ink)
-                    Text("Deletes every story, cover and usage number that Family Road Show keeps in your iCloud, and turns sync off. The stories on this iPhone are not touched. Stories on your other devices stay there too, until you remove them from those devices.")
+                    Text("Deletes every game, cover and usage number that Family Road Show keeps in your iCloud, and turns sync off. The games on this iPhone are not touched. Games on your other devices stay there too, until you remove them from those devices.")
                         .font(.wpSans(12.5))
                         .foregroundStyle(WPColor.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -130,13 +130,13 @@ struct ICloudSyncDetailView: View {
                 Task {
                     let done = await sync.removeEverythingFromICloud()
                     removeResult = done
-                        ? "Removed. Sync is off and your stories stay on this iPhone."
-                        : (sync.lastProblem ?? "Couldn't remove your stories from iCloud. Try again.")
+                        ? "Removed. Sync is off and your games stay on this iPhone."
+                        : (sync.lastProblem ?? "Couldn't remove your games from iCloud. Try again.")
                     working = false
                 }
             }
         } message: {
-            Text("This deletes your Family Road Show data from iCloud and turns sync off. The stories on this iPhone stay.")
+            Text("This deletes your Family Road Show data from iCloud and turns sync off. The games on this iPhone stay.")
         }
     }
 
@@ -174,13 +174,13 @@ enum ICloudSyncText {
     static func statusLine(for status: CloudSyncStatus, lastSync: Date?) -> String {
         switch status {
         case .off:
-            return "Off. Your stories stay on this iPhone only."
+            return "Off. Your games stay on this iPhone only."
         case .needsDecision:
             return "Waiting for your answer. Nothing has been sent to iCloud."
         case .starting:
             return "Starting…"
         case .restoring:
-            return "Restoring your stories from iCloud…"
+            return "Restoring your games from iCloud…"
         case .syncing:
             return "Syncing…"
         case .upToDate:
@@ -218,14 +218,14 @@ struct RecentlyDeletedView: View {
 
     var body: some View {
         SettingsDetailScaffold(title: "Recently Deleted") {
-            Text("Deleted stories stay here for \(AppState.recentlyDeletedRetentionDays) days. After that they are erased for good\(sync.syncOn ? ", from every device and from iCloud" : "").")
+            Text("Deleted games stay here for \(AppState.recentlyDeletedRetentionDays) days. After that they are erased for good\(sync.syncOn ? ", from every device and from iCloud" : "").")
                 .font(.wpSans(12.5))
                 .foregroundStyle(WPColor.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
 
             if stories.isEmpty {
                 DetailCard {
-                    Text("No deleted stories.")
+                    Text("No deleted games.")
                         .font(.wpSans(14))
                         .foregroundStyle(WPColor.inkFaint)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -15,10 +15,10 @@ struct ICloudSyncNoticeCard: View {
         if kind == .notice, sync.noticePending {
             card {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Your stories can now sync with iCloud")
+                    Text("Your games can now sync with iCloud")
                         .font(.wpSans(15, weight: .bold))
                         .foregroundStyle(WPColor.ink)
-                    Text("Family Road Show can keep your stories, covers and plan usage the same on all your devices, and bring them back if you ever reinstall the app. They are stored in your own iCloud account, not on a Three Coves server. A backup copy of your library is saved on this iPhone first. You can change this any time in Settings > iCloud Sync.")
+                    Text("Family Road Show can keep your games, covers and plan usage the same on all your devices, and bring them back if you ever reinstall the app. They are stored in your own iCloud account, not on a Three Coves server. A backup copy of your library is saved on this iPhone first. You can change this any time in Settings > iCloud Sync.")
                         .font(.wpSans(12.5))
                         .foregroundStyle(WPColor.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +54,7 @@ struct ICloudSyncNoticeCard: View {
                 HStack(spacing: 10) {
                     ProgressView()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Restoring your stories")
+                        Text("Restoring your games")
                             .font(.wpSans(14.5, weight: .bold))
                             .foregroundStyle(WPColor.ink)
                         Text("They're coming back from your iCloud. This can take a minute.")

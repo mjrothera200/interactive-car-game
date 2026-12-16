@@ -7,7 +7,7 @@ enum LibraryMode: Equatable {
 
     var title: String {
         switch self {
-        case .solo: return "My Stories"
+        case .solo: return "My Games"
         case .together: return "Wandering Together"
         }
     }
@@ -82,10 +82,10 @@ struct StoryLibraryView: View {
     /// The big title at the top of the library, in the website's style: bold serif, with the last word in italic amber
     /// ("Let your story *wander.*").
     private var libraryHeading: some View {
-        (Text("Let your story ")
+        (Text("Come on ")
             .font(.wpSerif(36, weight: .bold))
             .foregroundColor(WPColor.ink)
-         + Text("roadshow.")
+         + Text("down!")
             .font(.wpSerifItalic(36, weight: .bold))
             .foregroundColor(WPColor.amberDeep))
             .lineSpacing(2)
@@ -110,7 +110,7 @@ struct StoryLibraryView: View {
                         HStack(spacing: 6) {
                             Image(systemName: "magnifyingglass")
                                 .foregroundStyle(WPColor.inkFaint)
-                            TextField("Search stories", text: $searchText)
+                            TextField("Search games", text: $searchText)
                                 .font(.wpSans(14))
                                 .focused($searchFocused)
                                 .submitLabel(.search)
@@ -195,11 +195,12 @@ struct StoryLibraryView: View {
                 // eligible) at the exact moment a reader starts a story.
                 // See `NewStoryTypePickerView`, which handles its own
                 // lock state and upgrade sheets per type.
-                if case .live = AppConfig.dataMode {
-                    NewStoryTypePickerView(isMultiUser: route.isMultiUser, path: $path)
-                } else {
-                    StorySetupView(isMultiUser: route.isMultiUser, path: $path)
-                }
+                // Family Road Show (step 3a): New Game always opens the game catalog. The old Wander Story setup
+                // destinations below stay reachable from nothing and are deleted in step 3b.
+                GameCatalogView(path: $path)
+            }
+            .navigationDestination(for: GameSetupRoute.self) { route in
+                GameSetupPlaceholderView(gameType: route.gameType)
             }
             .navigationDestination(for: NewStoryTypeRoute.self) { route in
                 if route.storyType == .microfiction {
@@ -288,7 +289,7 @@ struct StoryLibraryView: View {
                     importAlertMessage = error.localizedDescription
                 }
             }
-            .alert("Import Story", isPresented: isShowingImportAlert) {
+            .alert("Import Game", isPresented: isShowingImportAlert) {
                 Button("OK") { importAlertMessage = nil }
             } message: {
                 Text(importAlertMessage ?? "")
@@ -336,7 +337,7 @@ struct StoryLibraryView: View {
     private var newStoryButtonLabel: some View {
         HStack {
             Image(systemName: "plus.circle.fill")
-            Text("New Story").fontWeight(.bold)
+            Text("New Game").fontWeight(.bold)
         }
         .font(.wpSans(15))
         .foregroundStyle(WPColor.onAccent)
@@ -357,10 +358,10 @@ struct StoryLibraryView: View {
             Image(systemName: "book")
                 .font(.system(size: 32))
                 .foregroundStyle(WPColor.inkFaint)
-            Text(mode == .solo ? "No stories yet" : "No shared stories yet")
+            Text(mode == .solo ? "No games yet" : "No shared stories yet")
                 .font(.wpSerif(17, weight: .semibold))
                 .foregroundStyle(WPColor.ink)
-            Text("Tap “New Story” to begin one.")
+            Text("Tap “New Game” to start one.")
                 .font(.wpSans(13))
                 .foregroundStyle(WPColor.inkSoft)
         }

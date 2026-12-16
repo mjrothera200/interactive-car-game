@@ -920,7 +920,7 @@ struct AboutFamilyRoadShowView: View {
     var body: some View {
         SettingsDetailScaffold(title: "About") {
             VStack(spacing: 10) {
-                Image(systemName: "book.pages")
+                Image(systemName: "steeringwheel")
                     .font(.system(size: 40))
                     .foregroundStyle(WPColor.amberDeep)
                 Text("Family Road Show")
@@ -941,14 +941,14 @@ struct AboutFamilyRoadShowView: View {
             // index.html) so the marketing message is in sync. If the site's
             // hero changes, change this too.
             VStack(spacing: 8) {
-                Text("STORIES THAT WANDER WHERE YOU DO")
+                Text("THE FAMILY GAME SHOW FOR THE ROAD")
                     .font(.wpSans(10.5, weight: .bold))
                     .tracking(1.2)
                     .foregroundStyle(WPColor.amberDeep)
-                Text("Let your story wander.")
+                Text("Come on down!")
                     .font(.wpSerif(24, weight: .semibold))
                     .foregroundStyle(WPColor.ink)
-                Text("Family Road Show is an audiobook you steer. Take it on a walk, a hike, or a drive, and say what happens next. Your iPhone writes and narrates each part, but you decide where the story goes.")
+                Text("Family Road Show turns the drive into a game show. A host runs each game out loud, so everyone in the car can play, even the driver. Play on your iPhone or in CarPlay; the free games need no signal.")
                     .font(.wpSans(13))
                     .foregroundStyle(WPColor.inkSoft)
             }
