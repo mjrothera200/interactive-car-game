@@ -432,7 +432,7 @@ enum CoverArtLog {
     /// `AppConfig.logCoverArt` off (about six rows for a cover that works, a few more for one that does not): the hero
     /// decision, the request and what came back, any failure with its code, the network at that moment, and the save. Every
     /// other line needs the switch. The Xcode console only prints with the switch on.
-    static func log(_ stage: String, story: Story.ID? = nil, type: StoryType? = nil, essential: Bool = false,
+    static func log(_ stage: String, story: RoadGame.ID? = nil, type: StoryType? = nil, essential: Bool = false,
                     _ detail: @autoclosure () -> String = "") {
         guard AppConfig.logCoverArt || essential else { return }
         let ref = story.map { String($0.uuidString.prefix(8)) } ?? ""

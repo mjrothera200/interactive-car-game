@@ -396,7 +396,7 @@ final class SubscriptionManager: ObservableObject {
 
     /// Called once a new story has actually been created and saved (see `AppState.createStory`); never call it
     /// speculatively. Charges the live grant of this type that expires soonest and still has room.
-    func recordStoryCreated(of type: StoryType, storyID: Story.ID? = nil, detail: String = "") {
+    func recordStoryCreated(of type: StoryType, storyID: RoadGame.ID? = nil, detail: String = "") {
         var chargedPlan: PlanID?
         var chargedGrant = ""
         var note = detail
@@ -456,7 +456,7 @@ final class SubscriptionManager: ObservableObject {
 
     /// Called once a cover-art generation call has actually been made (see `AppState.generateCoverArtPreview`).
     /// Charges the live grant that expires soonest and still has a cover left.
-    func recordCoverArtGenerated(storyID: Story.ID? = nil, storyType: StoryType? = nil, detail: String = "") {
+    func recordCoverArtGenerated(storyID: RoadGame.ID? = nil, storyType: StoryType? = nil, detail: String = "") {
         let current = now
         let candidates = grants.indices.filter {
             grants[$0].expiryDate > current
@@ -488,7 +488,7 @@ final class SubscriptionManager: ObservableObject {
     /// Writes one row to the support audit log (`AuditLog`, Help & Support > Send Audit Log to Support). Never put story
     /// text or anything the reader typed in `detail`.
     func auditEvent(_ category: String, _ event: String, plan: PlanID? = nil, product: String = "", transaction: String = "",
-                    storyType: StoryType? = nil, storyID: Story.ID? = nil, detail: String = "", expires: Date? = nil) {
+                    storyType: StoryType? = nil, storyID: RoadGame.ID? = nil, detail: String = "", expires: Date? = nil) {
         AuditLog.shared.record(
             category: category, event: event, plan: plan?.rawValue ?? "", product: product, transaction: transaction,
             storyType: AuditLog.label(for: storyType), story: storyID.map { String($0.uuidString.prefix(8)) } ?? "",

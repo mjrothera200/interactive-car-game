@@ -165,14 +165,14 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// narration stops, the microphone closes and the audio session is released, so the car can have its other sources back.
     /// Nothing plays until a row ("Continue where you left off", "Play the whole story" or a chapter) is chosen. Opening the
     /// list of the story that is playing leaves it playing, so its chapters can be looked at while listening.
-    private func stopPlaybackIfAnotherStory(than id: Story.ID) {
+    private func stopPlaybackIfAnotherStory(than id: RoadGame.ID) {
         let audio = SharedApp.audio
         guard audio.isActive, audio.storyID != id else { return }
         audio.exitAudioMode()
     }
 
     /// One story's list: "Continue where you left off" (or "Play the whole story" for a finished one), then its chapters.
-    private func showChapters(of id: Story.ID) {
+    private func showChapters(of id: RoadGame.ID) {
         guard let story = SharedApp.appState.story(with: id) else { return }
         stopPlaybackIfAnotherStory(than: id)
         var items: [CPListItem] = []
@@ -295,7 +295,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     /// Asks Audio Mode to open on `id` (from `chapter` when given), makes sure the phone has a window to host it, and shows
     /// the system Now Playing screen.
-    private func play(_ id: Story.ID, startingAtChapter chapter: Int?) {
+    private func play(_ id: RoadGame.ID, startingAtChapter chapter: Int?) {
         SharedApp.nav.presentAudioMode(for: id, startingAtChapter: chapter)
         openPhoneWindowIfNeeded()
         showNowPlaying()

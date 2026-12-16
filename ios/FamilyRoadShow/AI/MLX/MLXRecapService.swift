@@ -73,14 +73,14 @@ struct MLXRecapService {
     // MARK: Public API
 
     /// The recap kept on this phone for this story and kind, if one exists and the story has not changed since.
-    static func cachedRecap(for story: Story, part: Int) -> StoryRecap? {
+    static func cachedRecap(for story: RoadGame, part: Int) -> StoryRecap? {
         guard let scope = Scope(story: story, part: part) else { return nil }
         return RecapStore.recap(storyID: story.id, key: scope.cacheKey, signature: scope.signature)
     }
 
     /// Writes (or finds) the recap. Returns nil only when there is nothing to recap (no text, or a part number the
     /// story does not have) or the task was cancelled. `forceFresh` skips the recap kept on the phone.
-    func recap(for story: Story, part: Int, forceFresh: Bool = false) async -> StoryRecap? {
+    func recap(for story: RoadGame, part: Int, forceFresh: Bool = false) async -> StoryRecap? {
         guard let scope = Scope(story: story, part: part) else { return nil }
         if !forceFresh, let cached = RecapStore.recap(storyID: story.id, key: scope.cacheKey, signature: scope.signature) {
             Self.log("recap \(scope.cacheKey) for \"\(story.title)\": served from the copy kept on this phone.")
@@ -175,7 +175,7 @@ struct MLXRecapService {
         let title: String
         let signature: String
 
-        init?(story: Story, part: Int) {
+        init?(story: RoadGame, part: Int) {
             let all = story.chapters.flatMap(\.fragments).map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
             guard part >= 1, part <= all.count else { return nil }
             let covered = [all[part - 1]]
@@ -726,7 +726,7 @@ struct MLXRecapService {
 
     // MARK: Quick (no-model) pieces
 
-    private static func quickCharacters(scope: Scope, story: Story, textLower: String) -> [RecapCharacter] {
+    private static func quickCharacters(scope: Scope, story: RoadGame, textLower: String) -> [RecapCharacter] {
         var result: [RecapCharacter] = []
         if textLower.contains(scope.heroFirst.lowercased()) {
             result.append(RecapCharacter(name: scope.heroFirst, note: scope.heroRole.isEmpty ? "the hero" : scope.heroRole))

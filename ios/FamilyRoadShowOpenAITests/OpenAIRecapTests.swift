@@ -29,7 +29,7 @@ final class OpenAIRecapTests: XCTestCase {
         let capture = try StdoutCapture(to: resultsDir.appendingPathComponent("console_raw.log"))
         var summary: [String] = []
         var thrownError: Error?
-        var storyID: Story.ID?
+        var storyID: RoadGame.ID?
         let appState = AppState()
         AIProviderPreference.selected = .openAI
 
@@ -47,7 +47,7 @@ final class OpenAIRecapTests: XCTestCase {
         do {
             var story = try await appState.newStory(
                 richDetails: Self.defaultRichSetupDetails(genre: StoryGenreCategory.allCases.randomElement()!),
-                heroName: "", setting: "", isMultiUser: false, storyType: .shortStory
+                heroName: "", setting: "", storyType: .shortStory
             )
             storyID = story.id
             summary.append("Hero: \(story.heroName), Setting: \(story.setting)")
@@ -121,7 +121,7 @@ final class OpenAIRecapTests: XCTestCase {
     }
 
     /// A new part has a recap of 30 to 200 words and a part line of up to 40 words; the ending's is saved as the ending.
-    private func assertRecap(_ story: Story, partNumber: Int, isEnding: Bool, summary: inout [String]) {
+    private func assertRecap(_ story: RoadGame, partNumber: Int, isEnding: Bool, summary: inout [String]) {
         let parts = story.chapters.flatMap(\.fragments)
         guard parts.indices.contains(partNumber - 1), let extra = story.recapExtra(forPart: parts[partNumber - 1].id) else {
             XCTFail("Part \(partNumber) has no recap")

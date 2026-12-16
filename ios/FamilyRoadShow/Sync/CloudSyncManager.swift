@@ -258,13 +258,13 @@ final class CloudSyncManager: ObservableObject {
         default: status = .unavailable; return
         }
 
-        let libraryIsEmpty = appState.soloStories.isEmpty && appState.togetherStories.isEmpty && appState.recentlyDeleted.isEmpty
+        let libraryIsEmpty = appState.soloStories.isEmpty && appState.recentlyDeleted.isEmpty
         if !state.firstFetchDone && libraryIsEmpty {
             await adoptCloudPreference()
             guard state.userWantsSync == true else { status = .off; publish(); return }
         }
         if state.backupName == nil && !libraryIsEmpty {
-            state.backupName = StoryPersistence.backUpLibrary() ?? "none"
+            state.backupName = RoadGamePersistence.backUpLibrary() ?? "none"
             persistNow()
         }
         guard engine == nil else { return }
@@ -355,7 +355,7 @@ final class CloudSyncManager: ObservableObject {
         return Array(waiting.values)
     }
 
-    private func parts(of story: Story) -> StoryParts {
+    private func parts(of story: RoadGame) -> StoryParts {
         var parts = StoryParts(story: story)
         for orphan in orphanParts(for: story.id.uuidString) where parts.parts[orphan.id] == nil {
             parts.parts[orphan.id] = orphan
@@ -372,7 +372,7 @@ final class CloudSyncManager: ObservableObject {
             isFetching = false
         }
 
-        var byID: [UUID: Story] = [:]
+        var byID: [UUID: RoadGame] = [:]
         for story in appState.storiesForSync { byID[story.id] = story }
         let stories = byID.values.sorted { $0.updatedAt > $1.updatedAt }
 
@@ -631,7 +631,7 @@ final class CloudSyncManager: ObservableObject {
             isFetching = true
             fetchStartedAt = Date()
             pendingEngineState = nil
-            if !state.firstFetchDone, let appState, appState.soloStories.isEmpty, appState.togetherStories.isEmpty {
+            if !state.firstFetchDone, let appState, appState.soloStories.isEmpty {
                 status = .restoring
             } else if status != .quotaFull {
                 status = .syncing
@@ -725,7 +725,7 @@ final class CloudSyncManager: ObservableObject {
     /// CloudKit deletes a downloaded picture soon after the event, so keep a copy until the fetch is applied.
     private func keepPicture(of record: CKRecord) {
         guard let asset = record["image"] as? CKAsset, let url = asset.fileURL else { return }
-        let copy = StoryPersistence.syncDirectory.appendingPathComponent("incoming-\(UUID().uuidString).bin")
+        let copy = RoadGamePersistence.syncDirectory.appendingPathComponent("incoming-\(UUID().uuidString).bin")
         if (try? FileManager.default.copyItem(at: url, to: copy)) != nil {
             record["image"] = CKAsset(fileURL: copy)
             tempFiles.append(copy)

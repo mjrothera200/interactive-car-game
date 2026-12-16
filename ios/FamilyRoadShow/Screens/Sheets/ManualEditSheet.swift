@@ -8,7 +8,7 @@ import SwiftUI
 /// verbatim via `AppState.setFragmentText`, which never touches the
 /// generation service at all.
 struct ManualEditSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var chapterIndex: Int
     var fragmentIndex: Int
     var initialText: String
@@ -101,7 +101,7 @@ private struct KeyboardDoneBar: ViewModifier {
 /// The manual-edit editor itself (explanation, text box, Save button), without a sheet around it, so the Change
 /// dialog's "Manual Edit" tab shows exactly the editor `ManualEditSheet` has always shown.
 struct ManualEditPanel: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var chapterIndex: Int
     var fragmentIndex: Int
     var initialText: String

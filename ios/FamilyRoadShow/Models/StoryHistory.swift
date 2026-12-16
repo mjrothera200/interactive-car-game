@@ -7,7 +7,7 @@ import Foundation
 /// The log records WHAT happened, never the old wording: a changed part is logged as "Part 4 changed" only. Edits made
 /// by hand and edits made with the AI both appear as "changed" (telling them apart is a later refinement).
 enum StoryHistory {
-    static func events(from before: Story, to after: Story, now: Date = Date()) -> [StoryEvent] {
+    static func events(from before: RoadGame, to after: RoadGame, now: Date = Date()) -> [StoryEvent] {
         var events: [StoryEvent] = []
 
         if before.title != after.title {

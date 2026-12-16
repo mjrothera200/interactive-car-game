@@ -12,7 +12,7 @@ enum CarPlayLibrary {
 
     /// The stories CarPlay can play: the reader's own (solo) stories, newest change first. "Wandering Together" stories are
     /// hidden in the app, so they are left out here too.
-    static func stories() -> [Story] {
+    static func stories() -> [RoadGame] {
         let all = SharedApp.appState.soloStories
             .filter { !$0.chapters.isEmpty }
             .sorted { $0.updatedAt > $1.updatedAt }
@@ -21,11 +21,11 @@ enum CarPlayLibrary {
 
     /// The stories the Continue tab offers: every story still in progress (not finished, with something written), newest
     /// change first, at most 12. Wherever it was started (the phone's reading screen, Audio Mode, the car) it is here.
-    static func activeStories() -> [Story] {
+    static func activeStories() -> [RoadGame] {
         activeStories(from: SharedApp.appState.soloStories)
     }
 
-    static func activeStories(from stories: [Story]) -> [Story] {
+    static func activeStories(from stories: [RoadGame]) -> [RoadGame] {
         let active = stories
             .filter { !$0.isComplete && !$0.chapters.isEmpty }
             .sorted { $0.updatedAt > $1.updatedAt }
@@ -33,7 +33,7 @@ enum CarPlayLibrary {
     }
 
     /// "3 parts" / "1 part", with "Finished" in front for a story that is complete.
-    static func summary(of story: Story) -> String {
+    static func summary(of story: RoadGame) -> String {
         let count = story.fragmentCount
         let parts = "\(count) \(count == 1 ? "part" : "parts")"
         return story.isComplete ? "Finished, \(parts)" : parts
@@ -48,7 +48,7 @@ enum CarPlayLibrary {
     /// The chapter rows for the story's own list, at most `maximumRows - 1` (the first row is always "Continue" or "Play the
     /// whole story"). A story with more chapters than fit shows "Start from the beginning" and then its most recent chapters.
     /// Each entry is (index into `story.chapters`, label, detail), always in ascending chapter order; the "Start from the beginning" row, when there is one, has index 0.
-    static func chapterRows(of story: Story) -> [(index: Int, label: String, detail: String)] {
+    static func chapterRows(of story: RoadGame) -> [(index: Int, label: String, detail: String)] {
         let room = maximumRows - 1
         let indices = Array(story.chapters.indices).sorted()
         var rows: [(index: Int, label: String, detail: String)] = []
@@ -68,7 +68,7 @@ enum CarPlayLibrary {
     }
 
     /// The story's cover as a small square image for a list row, or nil when it has none the app can draw cheaply.
-    static func listImage(for story: Story, side: CGFloat = 90) -> UIImage? {
+    static func listImage(for story: RoadGame, side: CGFloat = 90) -> UIImage? {
         guard let image = NowPlayingArtwork.image(for: story, surface: "carplay-list") else { return nil }
         let size = CGSize(width: side, height: side)
         let format = UIGraphicsImageRendererFormat.default()

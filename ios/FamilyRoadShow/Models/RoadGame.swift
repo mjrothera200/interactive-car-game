@@ -167,26 +167,13 @@ struct Chapter: Identifiable, Codable, Equatable, Hashable {
     }
 }
 
-/// A lightweight stand-in for another person collaborating on a Together story.
-struct Collaborator: Identifiable, Codable, Equatable {
-    let id: UUID
-    var name: String
-    var initials: String
-
-    init(id: UUID = UUID(), name: String) {
-        self.id = id
-        self.name = name
-        self.initials = String(name.split(separator: " ").compactMap { $0.first }.prefix(2))
-    }
-}
-
 /// Which underlying gradient/motif MockCoverArtView should render for a
 /// story's generated cover illustration.
 enum CoverPalette: String, Codable, CaseIterable, Equatable, Hashable {
     case duskBlue, emberOrange, mossGreen, plumViolet
 }
 
-struct Story: Identifiable, Codable, Equatable {
+struct RoadGame: Identifiable, Codable, Equatable {
     /// A `var` only so iCloud Sync can make the copy it keeps when two devices continued one story at once (see
     /// `StoryParts.compose()`); nothing else ever changes a story's id.
     var id: UUID
@@ -196,8 +183,6 @@ struct Story: Identifiable, Codable, Equatable {
     var heroName: String
     var setting: String
     var chapters: [Chapter]
-    var isMultiUser: Bool
-    var collaborators: [Collaborator]
     var coverPalette: CoverPalette
     /// The story's theme illustration (an Assets.xcassets image name, e.g.
     /// "CoverArtFantasy") shown instead of the procedural `coverPalette`
@@ -466,13 +451,18 @@ struct Story: Identifiable, Codable, Equatable {
     /// The audit log of who did what to this story and when (see `StoryEvent`). Written by `AppState`, synced
     /// through iCloud, and NOT part of a `.wander` file.
     var history: [StoryEvent]?
-    /// The people in this story and where each stands (see `StoryPlayer`). Today just its author, created with the
-    /// story; stories made before this existed have none. Synced through iCloud, one record per player; NOT part of a
-    /// `.wander` file.
-    var players: [StoryPlayer]?
-    /// Whose turn it is and since when (see `TurnAssignment`). Today always the author at the start; stories made before
-    /// this existed have none. Synced as its own record; NOT part of a `.wander` file.
-    var turn: TurnAssignment?
+    // MARK: - Game setup
+    //
+    // What was picked in New Game: the game, the trip (see `Trip`, `TripStore`) and who played (see `Player`,
+    // `PlayerStore`). Stored as ids; a trip or player deleted later just stops resolving.
+
+    /// Which game this is (see `GameType`).
+    var gameType: GameType = .sillyStory
+    /// The saved trip or everyday drive this game was played on; nil when none was picked.
+    var tripID: UUID?
+    /// The players picked for this game, in the order they were shown.
+    var playerIDs: [UUID] = []
+
     /// When the reader deleted this story. A story with a date here lives in Recently Deleted (see
     /// `AppState.recentlyDeleted`) until it is erased for good; nil for every story in the library.
     var deletedAt: Date?
@@ -485,8 +475,6 @@ struct Story: Identifiable, Codable, Equatable {
         heroName: String,
         setting: String,
         chapters: [Chapter],
-        isMultiUser: Bool = false,
-        collaborators: [Collaborator] = [],
         coverPalette: CoverPalette = .duskBlue,
         coverImageName: String? = nil,
         coverImageData: Data? = nil,
@@ -508,7 +496,7 @@ struct Story: Identifiable, Codable, Equatable {
         aiModelName: String? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
-        schemaVersion: String = Story.currentSchemaVersion,
+        schemaVersion: String = RoadGame.currentSchemaVersion,
         appVersionCreated: String = AppEnvironmentInfo.appVersion,
         appVersionUpdated: String? = nil,
         iosVersionCreated: String = AppEnvironmentInfo.osVersion,
@@ -522,8 +510,6 @@ struct Story: Identifiable, Codable, Equatable {
         self.heroName = heroName
         self.setting = setting
         self.chapters = chapters
-        self.isMultiUser = isMultiUser
-        self.collaborators = collaborators
         self.coverPalette = coverPalette
         self.coverImageName = coverImageName
         self.coverImageData = coverImageData
@@ -621,73 +607,10 @@ struct Story: Identifiable, Codable, Equatable {
     /// The most recent chapter/fragment — where "Continue Reading" resumes.
     var lastChapterIndex: Int { max(0, chapters.count - 1) }
 
-    /// A copy of this story under a freshly minted `id`, every other field
-    /// unchanged — `id` is a `let`, so this is the only way to change it on
-    /// a value that already exists, short of reconstructing it field by
-    /// field at every call site. Used by `AppState.importStory(from:)`: an
-    /// imported `.wander` file (see `StoryPortableFile`) is always a COPY,
-    /// never a live link back to wherever it was exported from, so it
-    /// needs its own identity — reusing the exported story's original `id`
-    /// risks colliding with (or silently overwriting) a story already
-    /// sitting in the library under that id, including the very story it
-    /// was exported from, if re-imported back onto the same device as a
-    /// manual backup.
-    func withFreshID() -> Story {
-        var copy = Story(
-            id: UUID(),
-            title: title,
-            theme: theme,
-            tone: tone,
-            heroName: heroName,
-            setting: setting,
-            chapters: chapters,
-            isMultiUser: isMultiUser,
-            collaborators: collaborators,
-            coverPalette: coverPalette,
-            coverImageName: coverImageName,
-            coverImageData: coverImageData,
-            isComplete: isComplete,
-            suggestedNextIdeas: suggestedNextIdeas,
-            lastResponseID: lastResponseID,
-            totalTokensUsed: totalTokensUsed,
-            totalImageTokensUsed: totalImageTokensUsed,
-            totalImageCostUSD: totalImageCostUSD,
-            generatedTitleSuggestions: generatedTitleSuggestions,
-            totalInputTokens: totalInputTokens,
-            totalCachedTokens: totalCachedTokens,
-            totalCacheWriteTokens: totalCacheWriteTokens,
-            richDetails: richDetails,
-            romanticInterest: romanticInterest,
-            aiProviderKind: aiProviderKind,
-            aiModelName: aiModelName,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            schemaVersion: schemaVersion,
-            appVersionCreated: appVersionCreated,
-            appVersionUpdated: appVersionUpdated,
-            iosVersionCreated: iosVersionCreated,
-            iosVersionUpdated: iosVersionUpdated,
-            lastUpdatedBy: lastUpdatedBy
-        )
-        copy.namePool = namePool
-        copy.lastIdeaOptions = lastIdeaOptions
-        copy.lastChosenIdea = lastChosenIdea
-        copy.conclusionIdeas = conclusionIdeas
-        copy.adjustmentIdeas = adjustmentIdeas
-        copy.adjustmentIdeasPartCount = adjustmentIdeasPartCount
-        copy.templateState = templateState
-        // Extras (a podcast transcript, say) travel with the story. The history and the deleted date do not: an
-        // imported story is a new story with its own log.
-        copy.extras = extras
-        // Who started the story is not carried into a copy: the caller decides (see `makeMine(_:)`).
-        return copy
-    }
-
     /// True when the story, or any of its parts, has no author id yet (see `AuthorIdentity`).
     var hasMissingAuthor: Bool {
         authorID == nil
             || chapters.contains { chapter in chapter.fragments.contains { $0.authorID == nil } }
-            || (players ?? []).contains { $0.isOwner && $0.userID == nil }
     }
 
     /// Gives the story and every part that has no author id the given one. Parts that already name a writer are left
@@ -698,27 +621,6 @@ struct Story: Identifiable, Codable, Equatable {
             for f in chapters[c].fragments.indices where chapters[c].fragments[f].authorID == nil {
                 chapters[c].fragments[f].authorID = id
             }
-        }
-        // The author's own entry in the list of players names them too (the story's author, which is `authorID`).
-        if var list = players {
-            for i in list.indices where list[i].isOwner && list[i].userID == nil { list[i].userID = id }
-            players = list
-        }
-    }
-
-    /// Makes the whole story this reader's own: the story, every part and every extra name `id` (or none, when it is
-    /// not known yet). Used for an imported `.wander` file, which carries no ids: an imported story is a new story
-    /// that belongs to whoever imported it, unlike a story shared by a friend.
-    mutating func makeMine(_ id: String?) {
-        authorID = id
-        // "Myself" means the reader who started the story on their own phone; an imported copy is not that.
-        heroIsSelf = nil
-        for c in chapters.indices {
-            for f in chapters[c].fragments.indices { chapters[c].fragments[f].authorID = id }
-        }
-        if var list = extras {
-            for i in list.indices { list[i].creatorID = id }
-            extras = list
         }
     }
 }
@@ -732,7 +634,7 @@ extension String {
     /// mid-word cutoff. Live typing (the Cover Art editor's title field)
     /// enforces the limit differently — a hard stop at the character
     /// count, the way a normal text field with a length limit behaves.
-    func truncatedTitle(to limit: Int = Story.maxTitleLength) -> String {
+    func truncatedTitle(to limit: Int = RoadGame.maxTitleLength) -> String {
         guard count > limit else { return self }
         let prefix = String(self.prefix(limit))
         if let lastSpace = prefix.range(of: " ", options: .backwards) {

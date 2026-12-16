@@ -3,8 +3,8 @@ import ImageIO
 import SwiftUI
 
 /// Central in-memory store for this prototype. Every mutation is applied to
-/// the in-memory `soloStories`/`togetherStories` arrays first — there's
-/// still no real backend — but those two arrays are now also saved to disk
+/// the in-memory `soloStories` array first — there's
+/// still no real backend — but it is also saved to disk
 /// on every change (see `StoryPersistence`), so the library survives
 /// quitting and relaunching the app; it just doesn't sync anywhere. AI
 /// generation (story text, cover art, titles) is real once `AppConfig
@@ -18,23 +18,17 @@ final class AppState: ObservableObject {
     // there's nothing persisted yet — a genuinely first launch — does this
     // fall back to MockData in `.mock` mode, or an empty library in `.live`
     // mode, the same seeding behavior as before persistence existed.
-    @Published var soloStories: [Story] = AppState.initialSolo() {
+    @Published var soloStories: [RoadGame] = AppState.initialSolo() {
         didSet {
-            StoryPersistence.saveSolo(soloStories)
-            CloudSyncManager.shared.libraryChanged()
-        }
-    }
-    @Published var togetherStories: [Story] = AppState.initialTogether() {
-        didSet {
-            StoryPersistence.saveTogether(togetherStories)
+            RoadGamePersistence.saveSolo(soloStories)
             CloudSyncManager.shared.libraryChanged()
         }
     }
     /// Stories the reader deleted. They stay here, out of the library, for `recentlyDeletedRetentionDays` days
     /// (restorable from Settings > Recently Deleted) and are then erased everywhere. Each has `deletedAt` set.
-    @Published var recentlyDeleted: [Story] = AppState.initialDeleted() {
+    @Published var recentlyDeleted: [RoadGame] = AppState.initialDeleted() {
         didSet {
-            StoryPersistence.saveDeleted(recentlyDeleted)
+            RoadGamePersistence.saveDeleted(recentlyDeleted)
             CloudSyncManager.shared.libraryChanged()
         }
     }
@@ -42,16 +36,12 @@ final class AppState: ObservableObject {
     /// How long a deleted story is kept before it is erased for good, here and in iCloud.
     static let recentlyDeletedRetentionDays = 7
 
-    private static func initialDeleted() -> [Story] {
-        StoryPersistence.loadDeleted() ?? []
+    private static func initialDeleted() -> [RoadGame] {
+        RoadGamePersistence.loadDeleted() ?? []
     }
 
-    private static func initialSolo() -> [Story] {
-        StoryPersistence.loadSolo() ?? (AppConfig.dataMode == .mock ? MockData.soloStories : [])
-    }
-
-    private static func initialTogether() -> [Story] {
-        StoryPersistence.loadTogether() ?? (AppConfig.dataMode == .mock ? MockData.togetherStories : [])
+    private static func initialSolo() -> [RoadGame] {
+        RoadGamePersistence.loadSolo() ?? (AppConfig.dataMode == .mock ? MockData.soloStories : [])
     }
 
     /// Simple free-text -> proposal used for the "Continue the Story" mock.
@@ -75,11 +65,11 @@ final class AppState: ObservableObject {
     /// than eagerly for every story, since a story that already existed
     /// before this session object was introduced (every seeded mock story,
     /// or anything from a previous app launch) doesn't have one yet.
-    private var textSessions: [Story.ID: StoryGenerationSession] = [:]
+    private var textSessions: [RoadGame.ID: StoryGenerationSession] = [:]
 
     /// The stories whose podcast episode is being written right now (hidden test feature, see `generatePodcast`).
     /// Published so the Podcast sheet shows "recording" if it is closed and opened again while the request runs.
-    @Published private(set) var podcastGenerating: Set<Story.ID> = []
+    @Published private(set) var podcastGenerating: Set<RoadGame.ID> = []
 
     /// Set once, right after launch, by `FamilyRoadShowApp` (see its
     /// `.onAppear`) — `weak` because `SubscriptionManager` is owned by
@@ -100,7 +90,7 @@ final class AppState: ObservableObject {
     /// `endStory(_:withPrompt:)`), not just relied on client-side, so
     /// paging back into an already-capped story later — or any other
     /// call site added in the future — can't add past the limit.
-    private func guardFragmentCapNotReached(for id: Story.ID) throws {
+    private func guardFragmentCapNotReached(for id: RoadGame.ID) throws {
         guard let story = story(with: id) else { return }
         if story.fragmentCount >= effectiveFragmentCap(for: story) {
             throw FragmentLimitError.capReached
@@ -121,7 +111,7 @@ final class AppState: ObservableObject {
     /// backstop for anything created before that was true, or by mistake).
     /// `storyType == nil` (a story saved before this field existed) falls
     /// back to Microfiction's cap, same as a Local story would.
-    private func effectiveFragmentCap(for story: Story) -> Int {
+    private func effectiveFragmentCap(for story: RoadGame) -> Int {
         if story.aiProviderKind == .local { return AppConfig.freeTierFragmentCap }
         return (story.storyType ?? .microfiction).fragmentCap
     }
@@ -133,7 +123,7 @@ final class AppState: ObservableObject {
     /// the last such plan lapses the story stays readable and listenable, but it can no longer be continued, extended,
     /// changed or edited. Reads the live entitlement ledger (`SubscriptionManager.granted(for:)`), so it is right even
     /// before an expired grant has been purged.
-    func lockedStoryType(for id: Story.ID) -> StoryType? {
+    func lockedStoryType(for id: RoadGame.ID) -> StoryType? {
         guard let story = story(with: id), story.aiProviderKind != .local,
               let type = story.storyType, type != .microfiction,
               let subscriptionManager else { return nil }
@@ -141,10 +131,10 @@ final class AppState: ObservableObject {
     }
 
     /// True when `id`'s story can't be written to or edited because its plan has ended (see `lockedStoryType(for:)`).
-    func isWritingLocked(_ id: Story.ID) -> Bool { lockedStoryType(for: id) != nil }
+    func isWritingLocked(_ id: RoadGame.ID) -> Bool { lockedStoryType(for: id) != nil }
 
     /// The hard backstop behind every UI check: throws `StoryEditError.planEnded` before any AI call or edit.
-    private func guardPlanActive(for id: Story.ID) throws {
+    private func guardPlanActive(for id: RoadGame.ID) throws {
         if let type = lockedStoryType(for: id) {
             subscriptionManager?.auditEvent("usage", "write_blocked_plan_ended", storyType: type, storyID: id,
                                             detail: "no active plan for \(type.displayName)")
@@ -153,7 +143,7 @@ final class AppState: ObservableObject {
     }
 
     /// Support audit log: one row each time a part is added to a story (continue, ending or new chapter).
-    private func auditPartAdded(_ id: Story.ID, kind: String) {
+    private func auditPartAdded(_ id: RoadGame.ID, kind: String) {
         guard let story = story(with: id) else { return }
         subscriptionManager?.auditEvent("usage", "story_part_added", storyType: story.storyType, storyID: id,
                                         detail: "\(kind); part \(story.fragmentCount) of \(effectiveFragmentCap(for: story))")
@@ -164,7 +154,7 @@ final class AppState: ObservableObject {
     /// (`effectiveFragmentCap(for:)`), or its plan has ended (`isWritingLocked`).
     /// Audio Mode uses this to stop after the last narration instead of
     /// asking "What happens next?".
-    func isStoryFinished(_ id: Story.ID) -> Bool {
+    func isStoryFinished(_ id: RoadGame.ID) -> Bool {
         guard let story = story(with: id) else { return false }
         return story.isComplete || story.fragmentCount >= effectiveFragmentCap(for: story) || isWritingLocked(id)
     }
@@ -172,7 +162,7 @@ final class AppState: ObservableObject {
     /// True when writing one more part would land `id`'s story on its fragment cap, so the only thing left to
     /// offer is how the story ends (the same rule the Reading Pane applies with `mustEndStoryOnly`). Audio Mode
     /// uses this to offer ending options instead of "what happens next" options.
-    func mustEndStoryOnly(_ id: Story.ID) -> Bool {
+    func mustEndStoryOnly(_ id: RoadGame.ID) -> Bool {
         guard let story = story(with: id) else { return false }
         return story.fragmentCount >= effectiveFragmentCap(for: story) - 1
     }
@@ -180,7 +170,7 @@ final class AppState: ObservableObject {
     /// The chapter title the model proposed with the latest part (`GeneratedFragment.nextChapterTitle`), when it gave one
     /// and it is not a title the story already has; nil otherwise. The New Chapter box and Audio Mode prefer this to the
     /// flow's own code-written names (`StoryFlowKind.suggestedChapterTitle`), which stay as the fallback.
-    func modelSuggestedChapterTitle(for id: Story.ID) -> String? {
+    func modelSuggestedChapterTitle(for id: RoadGame.ID) -> String? {
         guard let story = story(with: id), let raw = textSessions[id]?.suggestedNextChapterTitle else { return nil }
         let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
@@ -194,7 +184,7 @@ final class AppState: ObservableObject {
     /// Story), at least one part is written, the next part is not the story's last (only ways to end it are offered
     /// then), the story is not written from code-made choices (Mode 2), and the next part starts a new phase. Audio
     /// Mode uses it to announce and create the chapter without a screen to tap.
-    func suggestedNewChapterTitle(for id: Story.ID) -> String? {
+    func suggestedNewChapterTitle(for id: RoadGame.ID) -> String? {
         guard let story = story(with: id), story.fragmentCount > 0, !mustEndStoryOnly(id),
               !(AppConfig.localLLMMode == .template && story.templateState != nil),
               let flow = story.richDetails?.storyFlow,
@@ -224,7 +214,7 @@ final class AppState: ObservableObject {
     /// story (or cannot be shown) the story would be locked out of a cover it does not have. When the cap is used up but
     /// the story has no usable picture, one more generation is allowed. The reader's plan allowance is still charged for
     /// it, so the real spend stays bounded by what they own.
-    func coverArtGenerationsRemaining(for id: Story.ID) -> Int {
+    func coverArtGenerationsRemaining(for id: RoadGame.ID) -> Int {
         guard let story = story(with: id) else { return AppConfig.maxCoverArtGenerationsPerStory }
         return Self.generationsRemaining(counted: story.coverArtGenerationCount, cap: AppConfig.maxCoverArtGenerationsPerStory,
                                          picture: story.coverImageData)
@@ -246,7 +236,7 @@ final class AppState: ObservableObject {
         return true
     }
 
-    private func guardCoverArtCapNotReached(for id: Story.ID) throws {
+    private func guardCoverArtCapNotReached(for id: RoadGame.ID) throws {
         guard let story = story(with: id) else { return }
         if coverArtGenerationsRemaining(for: id) <= 0 {
             subscriptionManager?.auditEvent("usage", "cover_art_blocked", storyType: story.storyType, storyID: id,
@@ -271,8 +261,8 @@ final class AppState: ObservableObject {
         }
     }
 
-    func story(with id: Story.ID) -> Story? {
-        soloStories.first(where: { $0.id == id }) ?? togetherStories.first(where: { $0.id == id })
+    func story(with id: RoadGame.ID) -> RoadGame? {
+        soloStories.first(where: { $0.id == id })
     }
 
     /// Every mutation channel (continue, change a fragment, end, rename, new
@@ -280,22 +270,18 @@ final class AppState: ObservableObject {
     /// metadata — timestamp, app version, iOS version, and who made the
     /// change — so that stays correct without every caller having to
     /// remember to do it itself.
-    private func updateStory(_ id: Story.ID, _ mutate: (inout Story) -> Void) {
+    private func updateStory(_ id: RoadGame.ID, _ mutate: (inout RoadGame) -> Void) {
         // Changed on a copy and stored back once, so the library is saved (and handed to iCloud Sync) once per change.
         if let i = soloStories.firstIndex(where: { $0.id == id }) {
             var story = soloStories[i]
             finishUpdate(&story, mutate)
             soloStories[i] = story
-        } else if let i = togetherStories.firstIndex(where: { $0.id == id }) {
-            var story = togetherStories[i]
-            finishUpdate(&story, mutate)
-            togetherStories[i] = story
         }
     }
 
     /// Applies one change to a story, then stamps the "last updated" metadata, keeps the newest part's OpenAI reply
     /// id in step with `lastResponseID`, and adds the matching entries to the story's history (audit log).
-    private func finishUpdate(_ story: inout Story, _ mutate: (inout Story) -> Void) {
+    private func finishUpdate(_ story: inout RoadGame, _ mutate: (inout RoadGame) -> Void) {
         let before = story
         mutate(&story)
         if AppConfig.logCoverArt,
@@ -311,7 +297,7 @@ final class AppState: ObservableObject {
         if !events.isEmpty { story.history = (story.history ?? []) + events }
     }
 
-    private func stampUpdateMetadata(_ story: inout Story) {
+    private func stampUpdateMetadata(_ story: inout RoadGame) {
         story.updatedAt = Date()
         story.appVersionUpdated = AppEnvironmentInfo.appVersion
         story.iosVersionUpdated = AppEnvironmentInfo.osVersion
@@ -334,7 +320,7 @@ final class AppState: ObservableObject {
     /// single assistant turn, so the very next generated fragment still
     /// has the whole story as context instead of picking up with no memory
     /// of what's already happened.
-    private func session(for id: Story.ID) -> StoryGenerationSession {
+    private func session(for id: RoadGame.ID) -> StoryGenerationSession {
         let story = story(with: id)
         if let existing = textSessions[id] {
             // Refreshed on every call, cache hit or not — this is read
@@ -426,7 +412,7 @@ final class AppState: ObservableObject {
     /// are treated identically. A no-op call (0 tokens, e.g. every MLX
     /// call) still writes the same value back — harmless, and simpler
     /// than special-casing it away.
-    private func addTokenUsage(_ tokens: Int, usage: TokenUsageBreakdown?, to story: inout Story) {
+    private func addTokenUsage(_ tokens: Int, usage: TokenUsageBreakdown?, to story: inout RoadGame) {
         story.totalTokensUsed = (story.totalTokensUsed ?? 0) + tokens
         // `usage` is nil for Mock/MLX calls (see `TokenUsageBreakdown`'s
         // own doc comment) — a no-op here, same as `tokens` being 0 for
@@ -443,7 +429,7 @@ final class AppState: ObservableObject {
     /// kept in a separate running total (`Story.totalImageTokensUsed`)
     /// since they're priced at a completely different rate. See that
     /// property's doc comment and `TokenCostEstimator.imageBlendedPricePerMillionTokensUSD`.
-    private func addImageTokenUsage(_ tokens: Int, costUSD: Double?, to story: inout Story) {
+    private func addImageTokenUsage(_ tokens: Int, costUSD: Double?, to story: inout RoadGame) {
         story.totalImageTokensUsed = (story.totalImageTokensUsed ?? 0) + tokens
         if let costUSD { story.totalImageCostUSD = (story.totalImageCostUSD ?? 0) + costUSD }
         story.coverArtGenerationCount = (story.coverArtGenerationCount ?? 0) + 1
@@ -454,7 +440,7 @@ final class AppState: ObservableObject {
     /// nothing when the reply had no usable recap (Mini Story, another provider, a blank or malformed recap): the
     /// part is saved normally and the recap is simply missing, which every screen tolerates. A recap failure never
     /// blocks a part. No history line is written for it (see `StoryHistory`).
-    private func saveRecap(from generated: GeneratedFragment, forNewPart part: Fragment, isEnding: Bool, in story: inout Story) {
+    private func saveRecap(from generated: GeneratedFragment, forNewPart part: Fragment, isEnding: Bool, in story: inout RoadGame) {
         if AppConfig.logRecap { Self.logRecapResult(generated, part: part, partNumber: story.fragmentCount, isEnding: isEnding) }
         guard let text = StoryExtra.usableRecap(generated.recap) else { return }
         storeRecap(StoryExtra.recap(forPart: part, partNumber: story.fragmentCount, text: text,
@@ -482,7 +468,7 @@ final class AppState: ObservableObject {
 
     /// Adds a recap Extra, or replaces the one already saved for the same part (only the ending's recap is ever
     /// replaced, when the ending is rewritten).
-    private func storeRecap(_ extra: StoryExtra, in story: inout Story) {
+    private func storeRecap(_ extra: StoryExtra, in story: inout RoadGame) {
         var list = story.extras ?? []
         if let i = list.firstIndex(where: { $0.id == extra.id }) { list[i] = extra } else { list.append(extra) }
         story.extras = list.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
@@ -490,7 +476,7 @@ final class AppState: ObservableObject {
 
     /// "AI continues the story" — appends a generated fragment built from
     /// whatever idea (possibly empty) the reader gave, to the last chapter.
-    func continueStory(_ id: Story.ID, withPrompt prompt: String, moderateInput: Bool = true) async throws {
+    func continueStory(_ id: RoadGame.ID, withPrompt prompt: String, moderateInput: Bool = true) async throws {
         try guardPlanActive(for: id)
         try guardFragmentCapNotReached(for: id)
         if moderateInput {
@@ -524,7 +510,7 @@ final class AppState: ObservableObject {
         auditPartAdded(id, kind: "continue")
     }
 
-    func endStory(_ id: Story.ID) {
+    func endStory(_ id: RoadGame.ID) {
         updateStory(id) { $0.isComplete = true }
     }
 
@@ -535,7 +521,7 @@ final class AppState: ObservableObject {
     /// the plain `endStory(_:)` above is a separate, simpler action (still
     /// used by the Outline's "Finish Story" flow) that just flips the flag
     /// on whatever's already been written, with no new text generated.
-    func endStory(_ id: Story.ID, withPrompt prompt: String, moderateInput: Bool = true) async throws {
+    func endStory(_ id: RoadGame.ID, withPrompt prompt: String, moderateInput: Bool = true) async throws {
         try guardPlanActive(for: id)
         try guardFragmentCapNotReached(for: id)
         if moderateInput {
@@ -570,9 +556,9 @@ final class AppState: ObservableObject {
     ///
     /// Deleting moves the story to Recently Deleted, where it can be restored for `recentlyDeletedRetentionDays`
     /// days before it is erased everywhere (see `restoreStory`, `eraseDeletedStory`, `purgeExpiredDeletedStories`).
-    func deleteStory(_ id: Story.ID) {
+    func deleteStory(_ id: RoadGame.ID) {
         textSessions.removeValue(forKey: id)
-        guard var story = soloStories.first(where: { $0.id == id }) ?? togetherStories.first(where: { $0.id == id }) else { return }
+        guard var story = soloStories.first(where: { $0.id == id }) else { return }
         let now = Date()
         story.deletedAt = now
         story.updatedAt = now
@@ -582,28 +568,22 @@ final class AppState: ObservableObject {
         recentlyDeleted.removeAll { $0.id == id }
         recentlyDeleted.insert(story, at: 0)
         soloStories.removeAll { $0.id == id }
-        togetherStories.removeAll { $0.id == id }
     }
 
     /// Brings a story back from Recently Deleted into the library.
-    func restoreStory(_ id: Story.ID) {
+    func restoreStory(_ id: RoadGame.ID) {
         guard var story = recentlyDeleted.first(where: { $0.id == id }) else { return }
         let now = Date()
         story.deletedAt = nil
         story.updatedAt = now
         story.history = (story.history ?? []) + [StoryEvent(kind: StoryEventKind.storyRestored, date: now)]
-        if story.isMultiUser {
-            togetherStories.removeAll { $0.id == id }
-            togetherStories.insert(story, at: 0)
-        } else {
-            soloStories.removeAll { $0.id == id }
-            soloStories.insert(story, at: 0)
-        }
+        soloStories.removeAll { $0.id == id }
+        soloStories.insert(story, at: 0)
         recentlyDeleted.removeAll { $0.id == id }
     }
 
     /// "Delete Now" in Recently Deleted: erases the story for good, on this device and in iCloud.
-    func eraseDeletedStory(_ id: Story.ID) {
+    func eraseDeletedStory(_ id: RoadGame.ID) {
         recentlyDeleted.removeAll { $0.id == id }
         textSessions.removeValue(forKey: id)
     }
@@ -619,7 +599,7 @@ final class AppState: ObservableObject {
     }
 
     /// Days left before a story in Recently Deleted is erased (at least 0).
-    func daysUntilErased(_ story: Story, now: Date = Date()) -> Int {
+    func daysUntilErased(_ story: RoadGame, now: Date = Date()) -> Int {
         guard let deleted = story.deletedAt else { return Self.recentlyDeletedRetentionDays }
         let elapsed = now.timeIntervalSince(deleted) / 86_400
         return max(0, Self.recentlyDeletedRetentionDays - Int(elapsed))
@@ -629,19 +609,18 @@ final class AppState: ObservableObject {
 
     /// Every story the sync layer cares about: the library plus Recently Deleted. Later lists win when the same id
     /// is briefly in two of them during a move.
-    var storiesForSync: [Story] { soloStories + togetherStories + recentlyDeleted }
+    var storiesForSync: [RoadGame] { soloStories + recentlyDeleted }
 
-    func storyForSync(_ id: Story.ID) -> Story? {
+    func storyForSync(_ id: RoadGame.ID) -> RoadGame? {
         recentlyDeleted.first(where: { $0.id == id })
             ?? soloStories.first(where: { $0.id == id })
-            ?? togetherStories.first(where: { $0.id == id })
     }
 
     /// Stores a story that iCloud Sync just assembled (a new one, or an updated one from another device). It goes to
     /// Recently Deleted when `deletedAt` is set, otherwise to the library list it belongs to. The story's own
     /// `updatedAt` is kept as it came, and the cached text session is dropped so the next AI request is built from
     /// the story as it is now (including parts another device wrote).
-    func applySyncedStory(_ story: Story) {
+    func applySyncedStory(_ story: RoadGame) {
         textSessions.removeValue(forKey: story.id)
         if story.deletedAt != nil {
             if let i = recentlyDeleted.firstIndex(where: { $0.id == story.id }) {
@@ -650,36 +629,25 @@ final class AppState: ObservableObject {
                 recentlyDeleted.insert(story, at: 0)
             }
             soloStories.removeAll { $0.id == story.id }
-            togetherStories.removeAll { $0.id == story.id }
             return
         }
-        if story.isMultiUser {
-            if let i = togetherStories.firstIndex(where: { $0.id == story.id }) {
-                togetherStories[i] = story
-            } else {
-                togetherStories.insert(story, at: 0)
-            }
-            soloStories.removeAll { $0.id == story.id }
+        if let i = soloStories.firstIndex(where: { $0.id == story.id }) {
+            soloStories[i] = story
         } else {
-            if let i = soloStories.firstIndex(where: { $0.id == story.id }) {
-                soloStories[i] = story
-            } else {
-                soloStories.insert(story, at: 0)
-            }
-            togetherStories.removeAll { $0.id == story.id }
+            soloStories.insert(story, at: 0)
         }
         recentlyDeleted.removeAll { $0.id == story.id }
     }
 
     /// Removes a story because it was erased from iCloud on another device (only a story that was already in
     /// Recently Deleted is removed; a story still in the library is kept and uploaded again).
-    func removeDeletedStoryFromSync(_ id: Story.ID) {
+    func removeDeletedStoryFromSync(_ id: RoadGame.ID) {
         recentlyDeleted.removeAll { $0.id == id }
     }
 
     /// One-time pass for stories saved before history existed: gives each a first "History starts here" entry.
     func startHistoryForExistingStories() {
-        func started(_ list: [Story]) -> [Story]? {
+        func started(_ list: [RoadGame]) -> [RoadGame]? {
             guard list.contains(where: { $0.history == nil }) else { return nil }
             return list.map { story in
                 guard story.history == nil else { return story }
@@ -689,7 +657,6 @@ final class AppState: ObservableObject {
             }
         }
         if let updated = started(soloStories) { soloStories = updated }
-        if let updated = started(togetherStories) { togetherStories = updated }
         if let updated = started(recentlyDeleted) { recentlyDeleted = updated }
     }
 
@@ -697,7 +664,7 @@ final class AppState: ObservableObject {
     /// before the id was known, and ones made while iCloud was not available. Does not count as a change to a story
     /// (`updatedAt` and the history are left alone). Safe to call again.
     func fillMissingAuthors(_ id: String) {
-        func filled(_ list: [Story]) -> [Story]? {
+        func filled(_ list: [RoadGame]) -> [RoadGame]? {
             guard list.contains(where: \.hasMissingAuthor) else { return nil }
             return list.map { story in
                 guard story.hasMissingAuthor else { return story }
@@ -707,7 +674,6 @@ final class AppState: ObservableObject {
             }
         }
         if let updated = filled(soloStories) { soloStories = updated }
-        if let updated = filled(togetherStories) { togetherStories = updated }
         if let updated = filled(recentlyDeleted) { recentlyDeleted = updated }
     }
 
@@ -717,7 +683,7 @@ final class AppState: ObservableObject {
     /// the literal final text — so this stays consistent with how every
     /// other generation in the app works. Jumps the story back to Active,
     /// same reasoning as any other addition.
-    func startNewChapter(_ id: Story.ID, title: String, openingPrompt: String, moderateInput: Bool = true) async throws {
+    func startNewChapter(_ id: RoadGame.ID, title: String, openingPrompt: String, moderateInput: Bool = true) async throws {
         try guardPlanActive(for: id)
         try guardFragmentCapNotReached(for: id)
         // The chapter name is always typed; the opening idea only needs checking when it was typed or spoken.
@@ -755,7 +721,7 @@ final class AppState: ObservableObject {
     /// Renames one chapter in place. Purely a label change — unlike adding
     /// or changing a fragment, this doesn't revert a "Complete" story back
     /// to Active.
-    func renameChapter(_ id: Story.ID, chapterIndex: Int, title: String) {
+    func renameChapter(_ id: RoadGame.ID, chapterIndex: Int, title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         updateStory(id) { story in
@@ -768,21 +734,21 @@ final class AppState: ObservableObject {
     /// the sheet the user is most likely to be in right after ending a
     /// story (via "Update Cover Art"), but it also works mid-story from the
     /// Reading Pane's cover art icon.
-    func renameStory(_ id: Story.ID, to title: String) {
+    func renameStory(_ id: RoadGame.ID, to title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // Defense in depth: the Cover Art editor's title field already
         // enforces this live while typing, but this is the one place every
         // rename actually lands, so it's capped here too regardless of
         // where the text came from.
-        updateStory(id) { $0.title = String(trimmed.prefix(Story.maxTitleLength)) }
+        updateStory(id) { $0.title = String(trimmed.prefix(RoadGame.maxTitleLength)) }
     }
 
     /// "AI changes an existing part of the story" — replaces the text of
     /// one already-written fragment in place, rather than appending a new
     /// one. Used when the reader has paged back to an earlier fragment and
     /// asks to change it, as opposed to continuing at the end.
-    func changeFragment(_ id: Story.ID, chapterIndex: Int, fragmentIndex: Int, withPrompt prompt: String, moderateInput: Bool = true, asAdjustments: Bool = false) async throws {
+    func changeFragment(_ id: RoadGame.ID, chapterIndex: Int, fragmentIndex: Int, withPrompt prompt: String, moderateInput: Bool = true, asAdjustments: Bool = false) async throws {
         try guardPlanActive(for: id)
         // One AI-driven change per fragment, on every plan — checked
         // before spending an API call. Manual editing
@@ -851,7 +817,7 @@ final class AppState: ObservableObject {
     /// Adjustments). Fetched the first time the tab is opened and kept on the story, so closing and reopening the
     /// dialog does not ask again; the saved ideas are only valid while the story still has the same number of parts.
     /// Not part of the story's OpenAI chain, so later parts never see this call.
-    func suggestAdjustments(for id: Story.ID) async throws -> [String] {
+    func suggestAdjustments(for id: RoadGame.ID) async throws -> [String] {
         try guardPlanActive(for: id)
         guard let current = story(with: id), current.richDetails != nil else { return [] }
         let partCount = current.fragmentCount
@@ -871,24 +837,24 @@ final class AppState: ObservableObject {
     // MARK: Renaming characters (Mini Story, Mode 2)
 
     /// All the text of a story that can mention a character: every part and the offered choices.
-    private func storyTexts(of story: Story) -> [String] {
+    private func storyTexts(of story: RoadGame) -> [String] {
         story.chapters.flatMap { $0.fragments.map(\.text) } + (story.suggestedNextIdeas ?? [])
     }
 
     /// Whether the Change dialog's Adjustments tab should offer renaming: a Mode 2 Mini Story with a saved state.
-    func canRenameCharacters(in id: Story.ID) -> Bool {
+    func canRenameCharacters(in id: RoadGame.ID) -> Bool {
         guard let story = story(with: id) else { return false }
         return story.richDetails == nil && story.templateState != nil && AppConfig.localLLMMode == .template
     }
 
     /// The characters (never the hero) who have appeared so far and can be given a new name.
-    func renameCandidates(for id: Story.ID) -> [TemplateCharacterRenamer.Candidate] {
+    func renameCandidates(for id: RoadGame.ID) -> [TemplateCharacterRenamer.Candidate] {
         guard canRenameCharacters(in: id), let story = story(with: id), let state = story.templateState else { return [] }
         return TemplateCharacterRenamer.candidates(in: state, storyText: story.chapters.flatMap { $0.fragments.map(\.text) })
     }
 
     /// nil when `name` can be used for `old`, else what to tell the reader.
-    func renameProblem(for id: Story.ID, name: String, replacing old: String, otherNewNames: [String]) -> String? {
+    func renameProblem(for id: RoadGame.ID, name: String, replacing old: String, otherNewNames: [String]) -> String? {
         guard let story = story(with: id), let state = story.templateState else { return CharacterRenameError.notAvailable.errorDescription }
         // A full name (first name + surname) must never get through; titles and places are fine.
         if let problem = NameCheck.problem(forName: name) { return problem }
@@ -896,7 +862,7 @@ final class AppState: ObservableObject {
     }
 
     /// A built-in name of the same gender as `old` that nothing in the story uses.
-    func suggestedName(for id: Story.ID, replacing old: TemplateCharacterRenamer.Candidate, excluding: [String]) -> String? {
+    func suggestedName(for id: RoadGame.ID, replacing old: TemplateCharacterRenamer.Candidate, excluding: [String]) -> String? {
         guard let story = story(with: id), let state = story.templateState else { return nil }
         let used = [state.mystery.hero, state.mystery.ally, state.mystery.decoy, state.mystery.culprit] + excluding
         return TemplateCharacterRenamer.suggestion(gender: old.gender, storyText: storyTexts(of: story), excluding: used)
@@ -905,7 +871,7 @@ final class AppState: ObservableObject {
     /// Gives characters new names everywhere in the story, with no AI call: the saved story state (so every part written
     /// from now on uses them), all finished parts and chapter titles, the story title and the offered choices. Only on
     /// the latest part, and it uses up that part's one change like every other kind of change.
-    func renameCharacters(_ id: Story.ID, chapterIndex: Int, fragmentIndex: Int, renames: [(old: String, new: String)]) throws {
+    func renameCharacters(_ id: RoadGame.ID, chapterIndex: Int, fragmentIndex: Int, renames: [(old: String, new: String)]) throws {
         guard !renames.isEmpty, canRenameCharacters(in: id), let current = story(with: id), let state = current.templateState,
               current.chapters.indices.contains(chapterIndex),
               current.chapters[chapterIndex].fragments.indices.contains(fragmentIndex) else {
@@ -950,7 +916,7 @@ final class AppState: ObservableObject {
     }
 
     /// True when the fragment is the last one of the last chapter, the only one that may be changed.
-    func isLatestFragment(of story: Story, chapterIndex: Int, fragmentIndex: Int) -> Bool {
+    func isLatestFragment(of story: RoadGame, chapterIndex: Int, fragmentIndex: Int) -> Bool {
         guard chapterIndex == story.chapters.count - 1, let last = story.chapters.last else { return false }
         return fragmentIndex == last.fragments.count - 1
     }
@@ -968,7 +934,7 @@ final class AppState: ObservableObject {
     /// sent to the story's chain (`syncEditedFragment`) so later parts are written from it; if that call fails
     /// nothing is saved and the reader can try again. On-device stories just update the saved text. Text that is
     /// the same as what is already there changes nothing and does not use up the part's one change.
-    func setFragmentText(_ id: Story.ID, chapterIndex: Int, fragmentIndex: Int, to text: String) async throws {
+    func setFragmentText(_ id: RoadGame.ID, chapterIndex: Int, fragmentIndex: Int, to text: String) async throws {
         try guardPlanActive(for: id)
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let current = story(with: id),
@@ -1013,7 +979,7 @@ final class AppState: ObservableObject {
     /// Safety check for text the reader wrote by hand in the Change dialog's Manual Edit tab. Open AI stories go
     /// through OpenAI's moderation (a stand-in in mock mode); on-device stories go through `LocalLLMGuard`, the same
     /// screen their typed ideas get. Throws, and the edit is not saved, when the text can't be used.
-    private func moderateEditedText(_ text: String, for story: Story) async throws {
+    private func moderateEditedText(_ text: String, for story: RoadGame) async throws {
         if story.aiProviderKind == .local, case .live = AppConfig.dataMode {
             if LocalLLMGuard.screenInput(text) != nil {
                 throw LocalLLMGuard.blockedError(LocalLLMGuard.blockedEditMessage)
@@ -1028,7 +994,7 @@ final class AppState: ObservableObject {
     /// edit (or an AI change to an earlier piece) was invisible to every later
     /// piece, suggestion and ending until the app was relaunched. Open AI
     /// stories keep theirs: their state lives in the server-side chain.
-    private func forgetCachedTextSession(for id: Story.ID) {
+    private func forgetCachedTextSession(for id: RoadGame.ID) {
         guard let story = story(with: id), story.aiProviderKind != .openAI else { return }
         textSessions.removeValue(forKey: id)
     }
@@ -1037,7 +1003,7 @@ final class AppState: ObservableObject {
     /// plus wherever `coverArtSource(for:)` says its content should come
     /// from, so a generated cover can reflect what's actually happened
     /// rather than just the initial premise.
-    private func artContext(for story: Story) -> StoryArtContext {
+    private func artContext(for story: RoadGame) -> StoryArtContext {
         StoryArtContext(
             storyName: story.title,
             theme: story.theme,
@@ -1055,7 +1021,7 @@ final class AppState: ObservableObject {
     /// Mini Story) -- the cover-art "brief" (teaser synopsis and picture scene) written by the on-device model. It is
     /// off by default: OpenAI writes the brief for every story (the cover-art service does it when `prewrittenBrief`
     /// is nil), reading the story from the prompt cache where there is one.
-    private func artContextWithLocalBrief(for story: Story) async -> StoryArtContext {
+    private func artContextWithLocalBrief(for story: RoadGame) async -> StoryArtContext {
         var context = artContext(for: story)
         if AppConfig.coverBriefOnDevice, story.aiProviderKind == .local, case .live = AppConfig.dataMode {
             context.prewrittenBrief = await MLXCoverBriefService().writeBrief(context: context)
@@ -1072,7 +1038,7 @@ final class AppState: ObservableObject {
     /// request too. Keyed on `story.aiProviderKind` — a fact recorded
     /// about THIS story at creation time — never on the app's current
     /// global `AIProviderPreference.selected`.
-    private func coverArtSource(for story: Story) -> CoverArtSource {
+    private func coverArtSource(for story: RoadGame) -> CoverArtSource {
         if story.aiProviderKind == .openAI, let responseID = story.lastResponseID {
             return .previousResponse(id: responseID)
         }
@@ -1089,18 +1055,18 @@ final class AppState: ObservableObject {
     /// services themselves decide whether to chain or replay, the same
     /// way `OpenAIResponsesStoryTextGenerationService.callResponses` picks
     /// between the two for fragment generation.
-    private func responseIDToChainFrom(for story: Story) -> String? {
+    private func responseIDToChainFrom(for story: RoadGame) -> String? {
         story.aiProviderKind == .openAI ? story.lastResponseID : nil
     }
 
     /// The story's setup (the same one its story-writing calls use), only when `responseIDToChainFrom` has an id:
     /// lets the title and ending-idea calls send the story's own instructions and reply schema so OpenAI reuses
     /// the story's prompt cache.
-    private func chainedSetup(for story: Story) -> StorySetupContext? {
+    private func chainedSetup(for story: RoadGame) -> StorySetupContext? {
         responseIDToChainFrom(for: story) != nil ? session(for: story.id).setup : nil
     }
 
-    private func fullText(of story: Story) -> String {
+    private func fullText(of story: RoadGame) -> String {
         story.chapters.flatMap(\.fragments).map(\.text).joined(separator: "\n\n")
     }
 
@@ -1115,7 +1081,7 @@ final class AppState: ObservableObject {
     /// When the story's hero is Myself and the reader has a saved selfie they allowed to be shared (see
     /// `coverWouldUseSelfie(for:)`), the cover is painted from the selfie so the hero looks like them, unless
     /// `usingSelfie` is false (the reader turned it off for this cover, or is retrying without their photo).
-    func generateCoverArtPreview(for id: Story.ID, usingSelfie: Bool = true) async throws -> Data {
+    func generateCoverArtPreview(for id: RoadGame.ID, usingSelfie: Bool = true) async throws -> Data {
         guard let story = story(with: id) else {
             throw NSError(domain: "AppState", code: 1, userInfo: [NSLocalizedDescriptionKey: "That story couldn't be found."])
         }
@@ -1166,25 +1132,25 @@ final class AppState: ObservableObject {
     /// "Upload a Photo" — same as above, but the reader's photo is worked
     /// into the generated illustration as a customization, not used as-is.
     /// Also returns a preview only; nothing is committed until Save.
-    func generateCoverArtPreview(for id: Story.ID, usingPhoto photo: Data) async throws -> Data {
+    func generateCoverArtPreview(for id: RoadGame.ID, usingPhoto photo: Data) async throws -> Data {
         try await generateCoverArtPreview(for: id, usingPhoto: photo, detail: "with reference photo")
     }
 
     /// True when "Regenerate from Story" for this story would use the reader's selfie: the feature is on, the story's
     /// hero is Myself, and the reader has a selfie saved and has tapped Allow on the My Profile screen. The Cover Art
     /// screen shows its "your selfie will be used" line (and the switch to turn it off for this cover) from this.
-    func coverWouldUseSelfie(for id: Story.ID) -> Bool {
+    func coverWouldUseSelfie(for id: RoadGame.ID) -> Bool {
         guard let story = story(with: id) else { return false }
         return selfieForCoverArt(of: story) != nil
     }
 
     /// The reader's selfie for this story's cover, or nil when it must not be used (feature off, hero is someone else,
     /// no selfie, or sharing not allowed).
-    private func selfieForCoverArt(of story: Story) -> Data? {
+    private func selfieForCoverArt(of story: RoadGame) -> Data? {
         UserProfile.shared.selfie(forCoverOf: story)
     }
 
-    private func generateCoverArtPreview(for id: Story.ID, usingPhoto photo: Data, detail: String) async throws -> Data {
+    private func generateCoverArtPreview(for id: RoadGame.ID, usingPhoto photo: Data, detail: String) async throws -> Data {
         guard let story = story(with: id) else {
             throw NSError(domain: "AppState", code: 1, userInfo: [NSLocalizedDescriptionKey: "That story couldn't be found."])
         }
@@ -1223,7 +1189,7 @@ final class AppState: ObservableObject {
 
     /// A generation whose picture cannot be drawn is not counted against the story or the reader's plan and is never
     /// saved: it throws, so the reader can simply try again.
-    private func requireUsablePicture(_ data: Data, for story: Story) throws {
+    private func requireUsablePicture(_ data: Data, for story: RoadGame) throws {
         let usable = Self.hasUsablePicture(data)
         CoverArtLog.log("decode_check", story: story.id, type: story.storyType, essential: !usable,
                         "full decode of the returned picture: \(usable ? "OK, it can be drawn" : "FAILED, it cannot be drawn"); \(CoverArtLog.describePicture(data))")
@@ -1241,7 +1207,7 @@ final class AppState: ObservableObject {
     /// it. Pass `nil` for either to leave that half of the story untouched;
     /// generating a preview (via `generateCoverArtPreview`) or picking a
     /// suggested title never reaches the story itself until this runs.
-    func commitCoverArtEdits(_ id: Story.ID, title: String?, coverImageData: Data?) {
+    func commitCoverArtEdits(_ id: RoadGame.ID, title: String?, coverImageData: Data?) {
         let existing = story(with: id)
         CoverArtLog.log("commit_start", story: id, type: existing?.storyType,
                         "story found=\(existing != nil); new picture: \(CoverArtLog.describePicture(coverImageData)); new title given=\(title != nil); cover before: \(CoverArtLog.describePicture(existing?.coverImageData))")
@@ -1254,7 +1220,7 @@ final class AppState: ObservableObject {
             if let title {
                 let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
-                    story.title = String(trimmed.prefix(Story.maxTitleLength))
+                    story.title = String(trimmed.prefix(RoadGame.maxTitleLength))
                     // Keeps an already-in-memory session's `storyName` (used
                     // only for `AppConfig.logAIUsageCSV`'s CSV logging) from
                     // going stale after a rename — without this, every later
@@ -1277,7 +1243,7 @@ final class AppState: ObservableObject {
     /// titles than the on-device model, instead of the on-device model.
     /// Free readers keep on-device titles at no API cost. Stories written
     /// on OpenAI already get OpenAI titles through `services.title`.
-    private func usesCloudTitles(for story: Story) -> Bool {
+    private func usesCloudTitles(for story: RoadGame) -> Bool {
         guard story.aiProviderKind == .local else { return false }
         return (story.coverArtGenerationCount ?? 0) > 0 || (subscriptionManager?.coverArtGrantedTotal ?? 0) > 0
     }
@@ -1292,7 +1258,7 @@ final class AppState: ObservableObject {
     /// later call just returns it, with no network request and no cost. A
     /// failed request saves nothing, so it can be retried. On-device titles
     /// are free, so they are neither saved nor reused.
-    func suggestTitles(for id: Story.ID) async throws -> [String] {
+    func suggestTitles(for id: RoadGame.ID) async throws -> [String] {
         guard let story = story(with: id) else { return [] }
         if let saved = story.generatedTitleSuggestions, !saved.isEmpty { return saved }
         let context = StoryTitleContext(
@@ -1320,7 +1286,7 @@ final class AppState: ObservableObject {
     /// Story" mode. Doesn't end the story itself — that only happens once
     /// the reader picks (or writes) an idea and submits, via
     /// `endStory(_:withPrompt:)`.
-    func suggestConclusions(for id: Story.ID) async throws -> [String] {
+    func suggestConclusions(for id: RoadGame.ID) async throws -> [String] {
         try guardPlanActive(for: id)
         guard let story = story(with: id) else { return [] }
         let context = StoryTitleContext(
@@ -1348,13 +1314,13 @@ final class AppState: ObservableObject {
 
     /// True when the Podcast button shows for this story: the feature is switched on (`AppConfig.podcastEnabled`),
     /// the story is finished, and it is a Short or Long Story. Never a Mini Story.
-    func podcastAvailable(for id: Story.ID) -> Bool {
+    func podcastAvailable(for id: RoadGame.ID) -> Bool {
         guard AppConfig.podcastEnabled, let story = story(with: id), story.isComplete else { return false }
         return story.storyType == .shortStory || story.storyType == .novelette
     }
 
     /// The story's finished podcast episode, or nil while none has been made.
-    func savedPodcast(for id: Story.ID) -> StoryExtra? {
+    func savedPodcast(for id: RoadGame.ID) -> StoryExtra? {
         story(with: id)?.podcasts.first { !$0.isEmpty }
     }
 
@@ -1362,7 +1328,7 @@ final class AppState: ObservableObject {
     /// Sync and `.wander` files already carry). One episode per story: when one exists it is returned and nothing is
     /// sent. The request rides the story's own OpenAI response chain, so the story itself is not sent again.
     @discardableResult
-    func generatePodcast(for id: Story.ID) async throws -> StoryExtra {
+    func generatePodcast(for id: RoadGame.ID) async throws -> StoryExtra {
         if let saved = savedPodcast(for: id) { return saved }
         guard podcastAvailable(for: id), let story = story(with: id) else { throw PodcastError.notAvailable }
         try guardPlanActive(for: id)
@@ -1409,7 +1375,7 @@ final class AppState: ObservableObject {
 
     /// Test builds only (`AppConfig.logPodcast`): empties the story's podcast so a new episode can be made, to compare
     /// prompt changes on the same story. The extra stays (same id), it is just empty again, like a new story's.
-    func clearPodcastForTesting(for id: Story.ID) {
+    func clearPodcastForTesting(for id: RoadGame.ID) {
         guard AppConfig.logPodcast else { return }
         updateStory(id) { story in
             story.extras = (story.extras ?? []).map { extra in
@@ -1437,7 +1403,7 @@ final class AppState: ObservableObject {
     /// The plain, Local-and-Open-AI-alike story creation path — unchanged
     /// by the richer Open AI setup flow existing. `StorySetupView` (used
     /// by `.local` always, and still available as-is) calls this directly.
-    func newStory(theme: StoryTheme, tone: StoryTone, heroName: String, romanticInterest: String? = nil, setting: String, isMultiUser: Bool, heroIsSelf: Bool = false) async throws -> Story {
+    func newStory(theme: StoryTheme, tone: StoryTone, heroName: String, romanticInterest: String? = nil, setting: String, heroIsSelf: Bool = false) async throws -> RoadGame {
         let resolvedHero = heroName.isEmpty ? "A New Wanderer" : heroName
         let resolvedSetting = setting.isEmpty ? "a place not yet named" : setting
         let trimmedInterest = romanticInterest?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -1459,7 +1425,7 @@ final class AppState: ObservableObject {
         return try await createStory(
             setup: setup, theme: theme, tone: tone,
             heroName: resolvedHero, setting: resolvedSetting,
-            richDetails: nil, isMultiUser: isMultiUser, storyType: .microfiction, heroIsSelf: heroIsSelf
+            richDetails: nil, storyType: .microfiction, heroIsSelf: heroIsSelf
         )
     }
 
@@ -1476,7 +1442,7 @@ final class AppState: ObservableObject {
     /// closest analogue (`.heartwarming` is the plain flow's own default,
     /// but `.epic` reads as the more neutral of the two for a story this
     /// flow otherwise treats as more serious by default).
-    func newStory(richDetails: StoryRichSetupDetails, heroName: String, setting: String, isMultiUser: Bool, storyType: StoryType, heroIsSelf: Bool = false) async throws -> Story {
+    func newStory(richDetails: StoryRichSetupDetails, heroName: String, setting: String, storyType: StoryType, heroIsSelf: Bool = false) async throws -> RoadGame {
         let resolvedHero = heroName.isEmpty ? "A New Wanderer" : heroName
         let resolvedSetting = setting.isEmpty ? "a place not yet named" : setting
         let theme = richDetails.primaryGenre.nearestStoryTheme
@@ -1500,7 +1466,7 @@ final class AppState: ObservableObject {
         return try await createStory(
             setup: setup, theme: theme, tone: tone,
             heroName: resolvedHero, setting: resolvedSetting,
-            richDetails: richDetails, isMultiUser: isMultiUser, storyType: storyType, heroIsSelf: heroIsSelf
+            richDetails: richDetails, storyType: storyType, heroIsSelf: heroIsSelf
         )
     }
 
@@ -1512,8 +1478,8 @@ final class AppState: ObservableObject {
     private func createStory(
         setup: StorySetupContext, theme: StoryTheme, tone: StoryTone,
         heroName: String, setting: String,
-        richDetails: StoryRichSetupDetails?, isMultiUser: Bool, storyType: StoryType, heroIsSelf: Bool = false
-    ) async throws -> Story {
+        richDetails: StoryRichSetupDetails?, storyType: StoryType, heroIsSelf: Bool = false
+    ) async throws -> RoadGame {
         // `.mock`-mode stories record no provider at all — `AIProviderKind`
         // only has the two real choices, and `AIProviderPreference.selected`
         // isn't even consulted to build `services` in that mode (see
@@ -1612,7 +1578,7 @@ final class AppState: ObservableObject {
         let session = StoryGenerationSession(setup: setup, storyName: title)
         let opening = try requireNonEmptyText(try await services.text.generateOpening(session: session))
 
-        var story = Story(
+        var story = RoadGame(
             title: title,
             theme: theme,
             tone: tone,
@@ -1624,7 +1590,6 @@ final class AppState: ObservableObject {
             // or call that doesn't supply one falls back to a randomized
             // stand-in instead of reintroducing that same staleness.
             chapters: [Chapter(title: opening.chapterTitle ?? Chapter.randomOpeningTitleFallback(), fragments: [Fragment(text: opening.text, authorID: AuthorIdentity.current)])],
-            isMultiUser: isMultiUser,
             coverPalette: CoverPalette.allCases.randomElement() ?? .duskBlue,
             // Every new story starts out with its theme's default
             // illustrated cover — see StoryTheme.coverArtAssetName. The
@@ -1657,10 +1622,6 @@ final class AppState: ObservableObject {
         if let openingPart = story.newestPart {
             saveRecap(from: opening, forNewPart: openingPart, isEnding: false, in: &story)
         }
-        // The story's one player so far: its author (see `StoryPlayer`).
-        story.players = [StoryPlayer.owner(of: story)]
-        // And whose turn it is: the author's (see `TurnAssignment`).
-        story.turn = TurnAssignment.start(of: story)
         textSessions[story.id] = session
         if let flowPlan = richDetails?.flowPlan, let flow = richDetails?.storyFlow {
             MysteryFlowPlanner.recordUse(of: flowPlan, flow: flow)
@@ -1668,11 +1629,7 @@ final class AppState: ObservableObject {
                 GenreSeedPlanner.recordUse(of: flowPlan, category: category)
             }
         }
-        if isMultiUser {
-            togetherStories.insert(story, at: 0)
-        } else {
-            soloStories.insert(story, at: 0)
-        }
+        soloStories.insert(story, at: 0)
         // Only counted once the story is actually created and saved —
         // never speculatively before, so a failed generation (caught
         // above via `requireNonEmptyText`/a thrown network error) never
@@ -1688,7 +1645,7 @@ final class AppState: ObservableObject {
     // MARK: - Automatic cover for a Myself story
 
     /// Stories whose automatic cover is being made right now, so it is never started twice for one story.
-    private var automaticCoversInFlight = Set<Story.ID>()
+    private var automaticCoversInFlight = Set<RoadGame.ID>()
 
     /// Right after the first scene of a story whose hero is Myself is written, starts making its cover from the reader's
     /// selfie, in the background (nothing waits for it: narration starts at once and the cover appears in Audio Mode, the
@@ -1696,7 +1653,7 @@ final class AppState: ObservableObject {
     /// uses one cover-art credit, like a cover made by hand. It starts only when: the hero is Myself, a name and a selfie are
     /// saved, the reader allowed the selfie to be shared, a cover-art credit is left, and no cover has been made for the
     /// story yet. Otherwise nothing happens and the cover stays as it is (the reader can still make one by hand).
-    private func startLikenessCoverIfNeeded(for story: Story) {
+    private func startLikenessCoverIfNeeded(for story: RoadGame) {
         UserProfile.shared.reloadSelfieIfMissing()
         let profile = UserProfile.shared
         let selfieNow = selfieForCoverArt(of: story)
@@ -1726,7 +1683,7 @@ final class AppState: ObservableObject {
     /// The title is asked for at the same time: the first of the three suggestions replaces the placeholder "<name>'s Story"
     /// (only while the reader has not renamed the story meanwhile). All three are saved on the story
     /// (`generatedTitleSuggestions`), so the Cover Art & Title editor still offers the three, or the reader's own text.
-    private func makeLikenessCover(for id: Story.ID, selfie: Data) async {
+    private func makeLikenessCover(for id: RoadGame.ID, selfie: Data) async {
         async let firstTitle = firstSuggestedTitleForAutomaticCover(of: id)
         do {
             let image = try await generateCoverArtPreview(for: id, usingPhoto: selfie, detail: "automatic, after the first scene, with the reader's selfie")
@@ -1743,7 +1700,7 @@ final class AppState: ObservableObject {
     }
 
     /// The first title suggestion for a story, or nil when the request fails (the placeholder title then stays).
-    private func firstSuggestedTitleForAutomaticCover(of id: Story.ID) async -> String? {
+    private func firstSuggestedTitleForAutomaticCover(of id: RoadGame.ID) async -> String? {
         do {
             return try await suggestTitles(for: id).first
         } catch {
@@ -1753,113 +1710,11 @@ final class AppState: ObservableObject {
     }
 
     /// The title every new story starts with (see `createStory`), so the automatic title never overwrites a rename.
-    private func placeholderTitle(for story: Story) -> String {
+    private func placeholderTitle(for story: RoadGame) -> String {
         "\(story.heroName.trimmingCharacters(in: .whitespacesAndNewlines))'s Story".truncatedTitle()
-    }
-
-    // MARK: - Import (.wander files)
-
-    /// Reads and restores a `.wander` file (see `StoryPortableFile`) picked
-    /// via `StoryLibraryView`'s Import button, and adds it to the library —
-    /// `togetherStories` if the exported story itself is marked
-    /// `isMultiUser`, `soloStories` otherwise, regardless of which of the
-    /// two library tabs the reader happened to tap Import from.
-    ///
-    /// Deliberately does NOT touch `textSessions` — an imported story is
-    /// left exactly the way every OTHER story with no in-memory session
-    /// yet already is (every seeded mock story, and any story left over
-    /// from a previous app launch): the next time the reader continues it,
-    /// `session(for:)`'s existing lazy path rebuilds one from the story's
-    /// own `chapters` and `lastResponseID`. No separate import-time
-    /// reconstruction step exists because none is needed.
-    @discardableResult
-    func importStory(from url: URL) throws -> Story {
-        // `url` comes from a `.fileImporter` picker outside this app's own
-        // sandbox — this security-scoped access call is what actually
-        // allows `Data(contentsOf:)` below to read its bytes at all, not
-        // just resolve its path.
-        let didStartAccessing = url.startAccessingSecurityScopedResource()
-        defer { if didStartAccessing { url.stopAccessingSecurityScopedResource() } }
-
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            throw StoryImportError.unreadableFile
-        }
-
-        let file: StoryPortableFile
-        do {
-            file = try StoryPortableFile.decode(from: data)
-        } catch {
-            throw StoryImportError.invalidFormat
-        }
-
-        guard file.formatVersion <= StoryPortableFile.currentFormatVersion else {
-            throw StoryImportError.unsupportedFormatVersion(file.formatVersion)
-        }
-
-        // Always a fresh id — an import is a COPY, never a live link back
-        // to wherever it was exported from (including this same device,
-        // if the reader is restoring a manual backup) — see
-        // `Story.withFreshID()`'s own doc comment.
-        var imported = file.story.withFreshID()
-        // Stamped the same way any other change to a story is (see
-        // `stampUpdateMetadata(_:)`) — a freshly imported copy is its own
-        // thing from this point on, not still carrying the exporting
-        // device's own "last updated" metadata forward as if it were
-        // current here.
-        stampUpdateMetadata(&imported)
-
-        let targetList = imported.isMultiUser ? togetherStories : soloStories
-        // Disambiguated against whichever list it's actually landing in —
-        // re-importing the same story (or a story that happens to share a
-        // title with one already in the library) shouldn't read as if it
-        // silently replaced or merged with the existing one; a distinct
-        // title makes it obvious the library now holds two separate
-        // copies.
-        imported.title = uniqueImportTitle(imported.title, avoiding: targetList)
-        // A .wander file does not carry the history or the deleted date: an imported story is a new story with its
-        // own log.
-        imported.deletedAt = nil
-        // A .wander file carries no author ids either: an imported story is a new story that belongs to the reader
-        // who imported it (not a shared story), so the story, its parts and its extras all name this reader.
-        imported.makeMine(AuthorIdentity.current)
-        imported.history = [StoryEvent(kind: StoryEventKind.storyImported)]
-
-        if imported.isMultiUser {
-            togetherStories.insert(imported, at: 0)
-        } else {
-            soloStories.insert(imported, at: 0)
-        }
-        return imported
-    }
-
-    /// Returns `title` unchanged if nothing in `existing` already uses it,
-    /// or the first "`title` (1)", "`title` (2)", … that doesn't — the
-    /// same disambiguation shape Finder/Files uses for a duplicate
-    /// filename. Trims `title` itself first, reserving room for the " (n)"
-    /// suffix, so the result never exceeds `Story.maxTitleLength` the way
-    /// simply appending the suffix to an already-maximum-length title
-    /// could.
-    private func uniqueImportTitle(_ title: String, avoiding existing: [Story]) -> String {
-        let existingTitles = Set(existing.map(\.title))
-        guard existingTitles.contains(title) else { return title }
-        var suffixNumber = 1
-        while true {
-            let suffix = " (\(suffixNumber))"
-            let candidate = title.truncatedTitle(to: Story.maxTitleLength - suffix.count) + suffix
-            if !existingTitles.contains(candidate) { return candidate }
-            suffixNumber += 1
-        }
     }
 }
 
-/// Reader-facing failures from `AppState.importStory(from:)` — deliberately
-/// as few, plain-language cases as `OpenAIClient.ClientError` collapses its
-/// own failures into, for the same reason: the reader needs to know what to
-/// do next (try a different file, or nothing — this file's just too new),
-/// not a technical decoding error message.
 /// Thrown by `AppState.createStory` when the reader's plan has no more
 /// stories left for the current period — see `SubscriptionManager
 /// .canCreateStory`. `StoryLibraryView` is expected to catch this same
@@ -1947,23 +1802,6 @@ enum CoverArtGenerationError: LocalizedError {
             return "You've used all the cover art generations included in your plans for this period. Add Cover Art Only or another plan to get more, or wait for your plans to renew."
         case .unusablePicture:
             return "We couldn't make a usable cover this time. It did not use up your cover art, so please try again."
-        }
-    }
-}
-
-enum StoryImportError: LocalizedError {
-    case unreadableFile
-    case invalidFormat
-    case unsupportedFormatVersion(Int)
-
-    var errorDescription: String? {
-        switch self {
-        case .unreadableFile:
-            return "Couldn't read that file."
-        case .invalidFormat:
-            return "That doesn't look like a Family Road Show file."
-        case .unsupportedFormatVersion:
-            return "This file was exported by a newer version of Family Road Show and can't be opened here yet."
         }
     }
 }

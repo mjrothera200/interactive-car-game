@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct StoryCardView: View {
-    var story: Story
+    var story: RoadGame
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -27,20 +27,6 @@ struct StoryCardView: View {
             }
             .font(.wpSans(11, weight: .semibold))
             .foregroundStyle(WPColor.inkFaint)
-
-            if story.isMultiUser, !story.collaborators.isEmpty {
-                HStack(spacing: -6) {
-                    ForEach(story.collaborators.prefix(3)) { collaborator in
-                        Text(collaborator.initials)
-                            .font(.wpSans(9, weight: .bold))
-                            .foregroundStyle(WPColor.onAccent)
-                            .frame(width: 20, height: 20)
-                            .background(WPColor.tealDeep, in: Circle())
-                            .overlay(Circle().stroke(WPColor.cream, lineWidth: 1.5))
-                    }
-                }
-                .padding(.top, 2)
-            }
         }
         .contentShape(Rectangle())
     }

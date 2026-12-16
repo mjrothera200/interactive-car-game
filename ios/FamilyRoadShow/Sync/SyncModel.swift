@@ -17,8 +17,6 @@ import CryptoKit
 ///   cover            the cover picture, when the reader made or uploaded one (as an asset)
 ///   extra-<id>       one per Extra (the podcast placeholder and anything added later)
 ///   event-<id>       one per history entry (audit log)
-///   turn             whose turn it is to write, and since when (moves forward only; see TurnAssignment)
-///   player-<id>      one per person in the story: name, role, and where they stand (author, invited, accepted ...)
 ///
 /// A zone per story is what lets a story be shared with friends later (CloudKit shares work per zone).
 enum SyncNames {
@@ -26,23 +24,20 @@ enum SyncNames {
     static let accountZoneName = "account"
 
     enum RecordType {
-        static let story = "WSStory"
-        static let setup = "WSSetup"
-        static let work = "WSWork"
-        static let chapter = "WSChapter"
-        static let part = "WSPart"
-        static let cover = "WSCover"
-        static let extra = "WSExtra"
-        static let event = "WSEvent"
-        static let player = "WSPlayer"
-        static let turn = "WSTurn"
-        static let usage = "WSUsage"
-        static let prefs = "WSPrefs"
+        static let story = "RGGame"
+        static let setup = "RGSetup"
+        static let work = "RGWork"
+        static let chapter = "RGChapter"
+        static let part = "RGPart"
+        static let cover = "RGCover"
+        static let extra = "RGExtra"
+        static let event = "RGEvent"
+        static let usage = "RGUsage"
+        static let prefs = "RGPrefs"
     }
 
-    static let storyRecordName = "story"
+    static let storyRecordName = "game"
     static let setupRecordName = "setup"
-    static let turnRecordName = "turn"
     static let workRecordName = "work"
     static let coverRecordName = "cover"
     static let prefsRecordName = "prefs"
@@ -50,7 +45,6 @@ enum SyncNames {
     static let partPrefix = "part-"
     static let extraPrefix = "extra-"
     static let eventPrefix = "event-"
-    static let playerPrefix = "player-"
     static let usagePrefix = "usage-"
 
     static func storyZoneID(_ id: UUID) -> CKRecordZone.ID {
@@ -68,7 +62,6 @@ enum SyncNames {
     static func partName(_ id: UUID) -> String { partPrefix + id.uuidString }
     static func extraName(_ id: UUID) -> String { extraPrefix + id.uuidString }
     static func eventName(_ id: UUID) -> String { eventPrefix + id.uuidString }
-    static func playerName(_ id: UUID) -> String { playerPrefix + id.uuidString }
     static func usageName(_ grantID: String) -> String { usagePrefix + grantID }
 
     /// The id inside a record name such as "part-<uuid>".
@@ -89,8 +82,6 @@ enum SyncNames {
         RecordType.cover: ["imageHash"],
         RecordType.extra: ["body"],
         RecordType.event: ["body", "date"],
-        RecordType.player: ["body"],
-        RecordType.turn: ["body"],
         RecordType.usage: ["storiesUsed", "coversUsed", "expires"],
         RecordType.prefs: ["syncOff"]
     ]
@@ -274,19 +265,17 @@ struct SyncPart: Codable, Equatable {
 /// taken apart (`init(story:)`), records from iCloud are merged into it, and it is put back together (`compose()`).
 struct StoryParts {
     /// The story without its chapters, cover picture, extras and history.
-    var header: Story
+    var header: RoadGame
     var chapters: [UUID: SyncChapter] = [:]
     var parts: [UUID: SyncPart] = [:]
     var cover: Data?
     var coverEditedAt: Date
     var extras: [UUID: StoryExtra] = [:]
     var events: [UUID: StoryEvent] = [:]
-    var players: [UUID: StoryPlayer] = [:]
-    var turn: TurnAssignment?
 
     var storyID: UUID { header.id }
 
-    init(header: Story) {
+    init(header: RoadGame) {
         var stripped = header
         stripped.chapters = []
         stripped.coverImageData = nil
@@ -298,7 +287,7 @@ struct StoryParts {
 
     /// Takes a story apart. `editedAt` on each piece is the story's `updatedAt`: the moment of its last change, which
     /// is what decides who wins when two devices changed the same piece.
-    init(story: Story) {
+    init(story: RoadGame) {
         self.init(header: story)
         let editedAt = story.updatedAt
         var previous: UUID?
@@ -315,15 +304,13 @@ struct StoryParts {
         cover = story.coverImageData
         for extra in story.extras ?? [] { extras[extra.id] = extra }
         for event in story.history ?? [] { events[event.id] = event }
-        for player in story.players ?? [] { players[player.id] = player }
-        turn = story.turn
     }
 
     // MARK: Drafts
 
     /// The story record: what every reader should see the same (see StorySplit.swift). `title`, `updatedAt`,
     /// `deletedAt` and `isComplete` are also kept as plain fields so they can be read in the CloudKit Console.
-    static func draft(state header: Story) -> SyncDraft {
+    static func draft(state header: RoadGame) -> SyncDraft {
         let state = StoryState(of: header)
         var fields: [String: SyncValue] = [
             "title": .string(state.title),
@@ -337,7 +324,7 @@ struct StoryParts {
 
     /// The setup record: what the author chose when starting. The plain fields are for reading in the Console; the
     /// full setup is `body`. `editedAt` only decides who wins if two devices changed the setup at once.
-    static func draft(setup header: Story) -> SyncDraft {
+    static func draft(setup header: RoadGame) -> SyncDraft {
         let setup = StorySetup(of: header)
         var fields: [String: SyncValue] = [
             "theme": .string(header.theme.rawValue),
@@ -354,7 +341,7 @@ struct StoryParts {
     }
 
     /// The work record: the writer's ideas on screen, the OpenAI reply id and the cost totals.
-    static func draft(work header: Story) -> SyncDraft {
+    static func draft(work header: RoadGame) -> SyncDraft {
         var fields: [String: SyncValue] = ["editedAt": SyncValue.moment(header.updatedAt)]
         if let data = SyncCodec.encode(StoryWork(of: header)) { fields["body"] = .data(data) }
         return SyncDraft(recordName: SyncNames.workRecordName, recordType: SyncNames.RecordType.work, fields: fields)
@@ -406,38 +393,6 @@ struct StoryParts {
         ])
     }
 
-    static func draft(_ player: StoryPlayer) -> SyncDraft? {
-        guard let body = SyncCodec.encode(player) else { return nil }
-        // The plain fields are for reading in the CloudKit Console; the whole entry is `body`.
-        var fields: [String: SyncValue] = [
-            "role": .string(player.role),
-            "status": .string(player.status),
-            "editedAt": SyncValue.moment(player.updatedAt),
-            "body": .data(body)
-        ]
-        if let name = player.displayName, !name.isEmpty { fields["displayName"] = .string(name) }
-        if let userID = player.userID, !userID.isEmpty { fields["userID"] = .string(userID) }
-        if let order = player.turnOrder { fields["turnOrder"] = .int(order) }
-        if let joined = player.joinedAt { fields["joinedAt"] = SyncValue.moment(joined) }
-        return SyncDraft(recordName: SyncNames.playerName(player.id), recordType: SyncNames.RecordType.player, fields: fields)
-    }
-
-    /// The turn record. `turnNumber`, `playerID`, `assignedAt`, `dueAt` and `reason` are also plain fields for reading in
-    /// the CloudKit Console; the whole turn is `body`.
-    static func draft(_ turn: TurnAssignment) -> SyncDraft? {
-        guard let body = SyncCodec.encode(turn) else { return nil }
-        var fields: [String: SyncValue] = [
-            "turnNumber": .int(turn.turnNumber),
-            "playerID": .string(turn.playerID.uuidString),
-            "assignedAt": SyncValue.moment(turn.assignedAt),
-            "reason": .string(turn.reason),
-            "editedAt": SyncValue.moment(turn.assignedAt),
-            "body": .data(body)
-        ]
-        if let due = turn.dueAt { fields["dueAt"] = SyncValue.moment(due) }
-        return SyncDraft(recordName: SyncNames.turnRecordName, recordType: SyncNames.RecordType.turn, fields: fields)
-    }
-
     /// Every record this story should have in iCloud, by record name.
     func drafts() -> [String: SyncDraft] {
         var out: [String: SyncDraft] = [:]
@@ -449,24 +404,18 @@ struct StoryParts {
         if let cover { let d = Self.draft(cover: cover, editedAt: coverEditedAt); out[d.recordName] = d }
         for extra in extras.values { if let d = Self.draft(extra) { out[d.recordName] = d } }
         for event in events.values { if let d = Self.draft(event) { out[d.recordName] = d } }
-        for player in players.values { if let d = Self.draft(player) { out[d.recordName] = d } }
-        if let turn, let d = Self.draft(turn) { out[d.recordName] = d }
         return out
     }
 
     /// A story that is new on this device, built from the records that arrived for it. nil while the records it
-    /// cannot do without (its state and its setup) have not both arrived. A story written by the first test builds of
-    /// iCloud Sync (one `header` field holding all the details) is still understood.
+    /// cannot do without (its state and its setup) have not both arrived.
     static func bootstrap(from records: [CKRecord]) -> StoryParts? {
         guard let storyRecord = records.first(where: { $0.recordType == SyncNames.RecordType.story }) else { return nil }
-        if storyRecord["body"] == nil, let data = storyRecord["header"] as? Data, let legacy = SyncCodec.decode(Story.self, from: data) {
-            return StoryParts(header: legacy)
-        }
         guard let stateData = storyRecord["body"] as? Data, let state = SyncCodec.decode(StoryState.self, from: stateData),
               let setupRecord = records.first(where: { $0.recordType == SyncNames.RecordType.setup }),
               let setupData = setupRecord["body"] as? Data, let setup = SyncCodec.decode(StorySetup.self, from: setupData),
               let id = SyncNames.storyID(of: storyRecord.recordID.zoneID) else { return nil }
-        var story = Story(id: id, title: state.title, theme: setup.theme, tone: setup.tone,
+        var story = RoadGame(id: id, title: state.title, theme: setup.theme, tone: setup.tone,
                           heroName: setup.heroName, setting: setup.setting, chapters: [])
         setup.apply(to: &story)
         state.apply(to: &story)
@@ -481,9 +430,9 @@ struct StoryParts {
 
     struct Composed {
         /// The story as it reads now.
-        var story: Story
+        var story: RoadGame
         /// Copies kept when two devices continued the same story at once (each is a complete story of its own).
-        var forks: [Story]
+        var forks: [RoadGame]
         /// Parts that cannot be placed yet because the part they follow, or their chapter, has not arrived.
         var orphans: [SyncPart]
     }
@@ -530,7 +479,7 @@ struct StoryParts {
             return Composed(story: build(chain: []), forks: [], orphans: orphans)
         }
         let mainStory = build(chain: chain(to: winner))
-        var forks: [Story] = []
+        var forks: [RoadGame] = []
         for loser in tips.dropFirst() {
             forks.append(forkStory(chain: chain(to: loser), tip: loser))
         }
@@ -538,7 +487,7 @@ struct StoryParts {
     }
 
     /// Builds the story for one line of parts (root to tip).
-    private func build(chain: [SyncPart]) -> Story {
+    private func build(chain: [SyncPart]) -> RoadGame {
         var story = header
         let used = Set(chain.map(\.chapterID))
         let anyPartChapters = Set(parts.values.map(\.chapterID))
@@ -555,22 +504,18 @@ struct StoryParts {
         story.coverImageData = cover
         story.extras = extras.isEmpty ? nil : extras.values.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         story.history = events.isEmpty ? nil : events.values.sorted { ($0.date, $0.id.uuidString) < ($1.date, $1.id.uuidString) }
-        story.players = players.isEmpty ? nil : players.values.sorted { $0.id.uuidString < $1.id.uuidString }
-        story.turn = turn
         return story
     }
 
     /// The copy kept for the line that lost: its own story with a name that says where it came from. Every field is
     /// worked out from the data (never from the clock or a random id), so every device that sees the same fork makes
     /// the very same copy and the copies merge instead of piling up.
-    private func forkStory(chain: [SyncPart], tip: SyncPart) -> Story {
+    private func forkStory(chain: [SyncPart], tip: SyncPart) -> RoadGame {
         var story = build(chain: chain)
         story.id = SyncHash.derivedUUID("fork", header.id.uuidString, tip.id.uuidString)
-        story.title = String(header.title.prefix(Story.maxTitleLength - 15)) + " (other device)"
+        story.title = String(header.title.prefix(RoadGame.maxTitleLength - 15)) + " (other device)"
         story.updatedAt = tip.editedAt
         story.extras = nil
-        story.players = nil
-        story.turn = nil
         story.deletedAt = nil
         var history = story.history ?? []
         let eventID = SyncHash.derivedUUID("forkEvent", header.id.uuidString, tip.id.uuidString)
@@ -612,20 +557,6 @@ enum SyncMerge {
 
         switch record.recordType {
         case SyncNames.RecordType.story:
-            // A record from the first test builds: all the details in one `header` field. It is an older snapshot of
-            // the same story, so it only replaces this device's details when it is newer. The next upload rewrites it
-            // in the current form.
-            if record["body"] == nil {
-                guard let data = record["header"] as? Data, let legacy = SyncCodec.decode(Story.self, from: data) else { return nil }
-                guard legacy.updatedAt > parts.header.updatedAt else { return .keptLocal }
-                var header = legacy
-                header.chapters = []
-                header.coverImageData = nil
-                header.extras = nil
-                header.history = nil
-                parts.header = header
-                return .appliedRemote
-            }
             guard let data = record["body"] as? Data, let remote = SyncCodec.decode(StoryState.self, from: data) else { return nil }
             let local = StoryState(of: parts.header)
             let localHash = StoryParts.draft(state: parts.header).hash
@@ -716,32 +647,6 @@ enum SyncMerge {
             if outcome == .appliedRemote { parts.extras[id] = remote }
             return outcome
 
-        case SyncNames.RecordType.turn:
-            // Moves forward only: the higher turn number is always right, whatever the edit times say. At the same
-            // number, a device that has not changed it since it last agreed with iCloud takes iCloud's copy, and a
-            // device that has keeps its own (iCloud then refuses its save and the app reads the winner).
-            guard let body = record["body"] as? Data, let remote = SyncCodec.decode(TurnAssignment.self, from: body) else { return nil }
-            guard let local = parts.turn else {
-                parts.turn = remote
-                return .appliedRemote
-            }
-            let localHash = StoryParts.draft(local)?.hash
-            if localHash == remoteHash { return .same }
-            if remote.turnNumber > local.turnNumber || (remote.turnNumber == local.turnNumber && cachedHash == localHash) {
-                parts.turn = remote
-                return .appliedRemote
-            }
-            return .keptLocal
-
-        case SyncNames.RecordType.player:
-            guard let id = SyncNames.uuid(in: name, prefix: SyncNames.playerPrefix),
-                  let body = record["body"] as? Data, let remote = SyncCodec.decode(StoryPlayer.self, from: body) else { return nil }
-            let local = parts.players[id]
-            let outcome = decide(localHash: local.flatMap { StoryParts.draft($0)?.hash }, cachedHash: cachedHash,
-                                 remoteHash: remoteHash, localEdited: local?.updatedAt ?? .distantPast, remoteEdited: remote.updatedAt)
-            if outcome == .appliedRemote { parts.players[id] = remote }
-            return outcome
-
         case SyncNames.RecordType.event:
             guard let id = SyncNames.uuid(in: name, prefix: SyncNames.eventPrefix),
                   let body = record["body"] as? Data, let remote = SyncCodec.decode(StoryEvent.self, from: body) else { return nil }
@@ -769,9 +674,6 @@ enum SyncMerge {
         case SyncNames.RecordType.extra:
             guard let id = SyncNames.uuid(in: name, prefix: SyncNames.extraPrefix), let local = parts.extras[id] else { return }
             if StoryParts.draft(local)?.hash == cachedHash { parts.extras[id] = nil }
-        case SyncNames.RecordType.player:
-            guard let id = SyncNames.uuid(in: name, prefix: SyncNames.playerPrefix), let local = parts.players[id] else { return }
-            if StoryParts.draft(local)?.hash == cachedHash { parts.players[id] = nil }
         default:
             break // the story, setup and work records and the history are only ever removed with the whole story
         }

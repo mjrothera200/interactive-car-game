@@ -1,17 +1,5 @@
 import SwiftUI
 import StoreKit
-import UniformTypeIdentifiers
-
-enum LibraryMode: Equatable {
-    case solo, together
-
-    var title: String {
-        switch self {
-        case .solo: return "My Games"
-        case .together: return "Wandering Together"
-        }
-    }
-}
 
 /// Ways to order the story grid. Newest/Oldest First go by when a story was
 /// begun; Recently Updated goes by the last time anyone actually touched it
@@ -28,7 +16,7 @@ enum LibrarySortOption: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    func sorted(_ stories: [Story]) -> [Story] {
+    func sorted(_ stories: [RoadGame]) -> [RoadGame] {
         switch self {
         case .newestFirst:
             return stories.sorted { $0.createdAt > $1.createdAt }
@@ -44,15 +32,12 @@ enum LibrarySortOption: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-/// Shared implementation behind both the "My Stories" and "Wandering
-/// Together" tabs — same chrome, different backing story list.
+/// The My Games tab: New Game, search and sort, and the grid of saved games.
 struct StoryLibraryView: View {
-    var mode: LibraryMode
-
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var nav: NavCoordinator
 
-    private struct ContinueSheetTarget: Identifiable { let id: Story.ID }
+    private struct ContinueSheetTarget: Identifiable { let id: RoadGame.ID }
 
     @State private var path = NavigationPath()
     @Environment(\.requestReview) private var requestReview
@@ -62,19 +47,9 @@ struct StoryLibraryView: View {
     @State private var continueSheetTarget: ContinueSheetTarget?
     @State private var sortOption: LibrarySortOption = .newestFirst
 
-    // MARK: Import (.wander files)
-    @State private var isShowingImporter = false
-    /// Drives a single result `.alert` for both success and failure —
-    /// success shows the imported title, failure shows `StoryImportError`'s
-    /// own plain-language message. One `String?` either way keeps this
-    /// screen from needing two near-identical alert modifiers.
-    @State private var importAlertMessage: String?
-    private var isShowingImportAlert: Binding<Bool> {
-        Binding(get: { importAlertMessage != nil }, set: { if !$0 { importAlertMessage = nil } })
-    }
 
-    private var stories: [Story] {
-        let all = mode == .solo ? appState.soloStories : appState.togetherStories
+    private var stories: [RoadGame] {
+        let all = appState.soloStories
         let filtered = searchText.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(searchText) }
         return sortOption.sorted(filtered)
     }
@@ -132,22 +107,6 @@ struct StoryLibraryView: View {
                             }
                         } label: {
                             Image(systemName: "arrow.up.arrow.down")
-                                .foregroundStyle(WPColor.ink)
-                                .padding(10)
-                                .background(WPColor.paper, in: Circle())
-                                .overlay(Circle().stroke(WPColor.line, lineWidth: 1.5))
-                        }
-
-                        // Restores a ".wander" file exported from
-                        // `ShareExportSheet` — same down-arrow-import glyph
-                        // paired with that sheet's own up-arrow-export one.
-                        // Lands in whichever of the two library tabs the
-                        // imported story's own `isMultiUser` says it
-                        // belongs in (see `AppState.importStory(from:)`),
-                        // regardless of which tab this button was tapped
-                        // from.
-                        Button { isShowingImporter = true } label: {
-                            Image(systemName: "square.and.arrow.down")
                                 .foregroundStyle(WPColor.ink)
                                 .padding(10)
                                 .background(WPColor.paper, in: Circle())
@@ -237,47 +196,12 @@ struct StoryLibraryView: View {
                 guard newValue != nil else { return }
                 path = NavigationPath()
             }
-            .fileImporter(
-                isPresented: $isShowingImporter,
-                // Filters by this app's OWN declared type (see
-                // `StoryPortableFile.utTypeIdentifier` and project.yml's
-                // `UTExportedTypeDeclarations`) — the same type
-                // Files/iCloud Drive/Mail already show a `.wander`
-                // attachment as, now that it's a properly registered
-                // document type rather than an ad hoc one built on the
-                // fly. Both fallbacks only matter if that registration
-                // somehow isn't visible yet (a fresh install before the
-                // system has indexed it, say) — `.fileImporter` still
-                // needs SOME content type to filter by either way.
-                allowedContentTypes: [
-                    UTType(StoryPortableFile.utTypeIdentifier)
-                        ?? UTType(filenameExtension: StoryPortableFile.fileExtension)
-                        ?? .json
-                ]
-            ) { result in
-                switch result {
-                case .success(let url):
-                    do {
-                        let story = try appState.importStory(from: url)
-                        importAlertMessage = "“\(story.title)” has been added to your library."
-                    } catch {
-                        importAlertMessage = error.localizedDescription
-                    }
-                case .failure(let error):
-                    importAlertMessage = error.localizedDescription
-                }
-            }
-            .alert("Import Game", isPresented: isShowingImportAlert) {
-                Button("OK") { importAlertMessage = nil }
-            } message: {
-                Text(importAlertMessage ?? "")
-            }
         }
     }
 
     /// How tall the story sheet opens: three buttons normally; taller when the plan-ended card shows, and taller again
     /// when the story has no generated cover and so also offers "Update Cover Art and Title".
-    private func libraryDetents(for storyID: Story.ID) -> Set<PresentationDetent> {
+    private func libraryDetents(for storyID: RoadGame.ID) -> Set<PresentationDetent> {
         let locked = appState.lockedStoryType(for: storyID) != nil
         let needsCover = appState.story(with: storyID)?.coverImageData == nil
         // The Podcast button (hidden test feature) adds one more row.
@@ -330,7 +254,7 @@ struct StoryLibraryView: View {
             Image(systemName: "book")
                 .font(.system(size: 32))
                 .foregroundStyle(WPColor.inkFaint)
-            Text(mode == .solo ? "No games yet" : "No shared stories yet")
+            Text("No games yet")
                 .font(.wpSerif(17, weight: .semibold))
                 .foregroundStyle(WPColor.ink)
             Text("Tap “New Game” to start one.")

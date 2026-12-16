@@ -15,9 +15,9 @@ import CloudKit
 
 final class SyncMergeTests: XCTestCase {
 
-    private func makeStory(parts: Int = 3, updated: Date = Date(timeIntervalSince1970: 1_000)) -> Story {
+    private func makeStory(parts: Int = 3, updated: Date = Date(timeIntervalSince1970: 1_000)) -> RoadGame {
         let fragments = (0..<parts).map { Fragment(text: "Part \($0 + 1) text.") }
-        var story = Story(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
+        var story = RoadGame(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
                           chapters: [Chapter(title: "Chapter One", fragments: fragments)])
         story.updatedAt = updated
         story.history = [StoryEvent(kind: StoryEventKind.storyStarted, date: updated)]
@@ -65,7 +65,7 @@ final class SyncMergeTests: XCTestCase {
         let fork = composed.forks[0]
         XCTAssertEqual(fork.chapters[0].fragments.last?.text, "Older line.")
         XCTAssertTrue(fork.title.hasSuffix("(other device)"))
-        XCTAssertLessThanOrEqual(fork.title.count, Story.maxTitleLength)
+        XCTAssertLessThanOrEqual(fork.title.count, RoadGame.maxTitleLength)
         XCTAssertNotEqual(fork.id, base.id)
 
         // Every device works out the same copy.
@@ -124,7 +124,7 @@ final class SyncMergeTests: XCTestCase {
     }
 
     /// The story, setup and work records of a story, as iCloud would hand them back.
-    private func detailRecords(of story: Story) -> [CKRecord] {
+    private func detailRecords(of story: RoadGame) -> [CKRecord] {
         let zone = SyncNames.storyZoneID(story.id)
         let header = StoryParts(story: story).header
         return [StoryParts.draft(state: header), StoryParts.draft(setup: header), StoryParts.draft(work: header)].map { draft in
@@ -145,99 +145,6 @@ final class SyncMergeTests: XCTestCase {
         // Same ids on every device, and the story composes back to exactly itself.
         XCTAssertEqual(StoryExtra.placeholders(for: story).map(\.id), story.extras?.map(\.id))
         XCTAssertEqual(StoryParts(story: story).compose().story, story)
-    }
-
-    func testTheAuthorIsTheStorysFirstPlayerAndSyncsAsItsOwnRecord() {
-        var story = makeStory()
-        story.authorID = nil // not known yet
-        story.players = [StoryPlayer.owner(of: story)]
-        XCTAssertTrue(story.hasMissingAuthor)
-
-        let drafts = StoryParts(story: story).drafts()
-        let playerDrafts = drafts.values.filter { $0.recordType == SyncNames.RecordType.player }
-        XCTAssertEqual(playerDrafts.count, 1)
-        XCTAssertEqual(playerDrafts.first?.fields["role"], .string("owner"))
-        XCTAssertEqual(playerDrafts.first?.fields["status"], .string("accepted"))
-        XCTAssertNil(playerDrafts.first?.fields["userID"], "no id until iCloud has said who the reader is")
-        XCTAssertEqual(StoryParts(story: story).compose().story, story)
-
-        // Once the reader's id is known it is filled in everywhere without counting as an edit.
-        let before = story.updatedAt
-        story.fillMissingAuthors("_owner")
-        XCTAssertEqual(story.players?.first?.userID, "_owner")
-        XCTAssertEqual(story.updatedAt, before)
-        XCTAssertFalse(story.hasMissingAuthor)
-        let filled = StoryParts(story: story).drafts().values.first { $0.recordType == SyncNames.RecordType.player }
-        XCTAssertEqual(filled?.fields["userID"], .string("_owner"))
-    }
-
-    func testAnInvitedFriendsAnswerComesBackFromICloudWithoutTouchingTheOwner() {
-        var story = makeStory()
-        story.players = [StoryPlayer.owner(of: story)]
-        var parts = StoryParts(story: story)
-
-        let friendID = SyncHash.derivedUUID("player", story.id.uuidString, "_friend")
-        let invited = StoryPlayer(id: friendID, userID: "_friend", displayName: "Sam", role: "editor", status: "invited",
-                                  invitedByID: "_owner", invitedAt: Date(timeIntervalSince1970: 2_000),
-                                  updatedAt: Date(timeIntervalSince1970: 2_000))
-        func record(_ player: StoryPlayer) -> CKRecord {
-            let r = CKRecord(recordType: SyncNames.RecordType.player,
-                             recordID: CKRecord.ID(recordName: SyncNames.playerName(player.id), zoneID: SyncNames.storyZoneID(story.id)))
-            SyncCodec.fill(r, from: StoryParts.draft(player)!, assetURL: nil)
-            return r
-        }
-        XCTAssertEqual(SyncMerge.merge(record(invited), into: &parts, cachedHash: nil), SyncMergeOutcome.appliedRemote)
-        var accepted = invited
-        accepted.status = "accepted"
-        accepted.respondedAt = Date(timeIntervalSince1970: 3_000)
-        accepted.joinedAt = Date(timeIntervalSince1970: 3_000)
-        accepted.updatedAt = Date(timeIntervalSince1970: 3_000)
-        let invitedHash = StoryParts.draft(invited)!.hash
-        XCTAssertEqual(SyncMerge.merge(record(accepted), into: &parts, cachedHash: invitedHash), SyncMergeOutcome.appliedRemote)
-
-        let players = parts.compose().story.players ?? []
-        XCTAssertEqual(players.count, 2)
-        XCTAssertEqual(players.first { $0.id == friendID }?.status, "accepted")
-        XCTAssertEqual(players.first { $0.isOwner }, story.players?.first)
-    }
-
-    func testEveryNewStoryStartsWithTheAuthorsTurn() {
-        var story = makeStory()
-        story.players = [StoryPlayer.owner(of: story)]
-        story.turn = TurnAssignment.start(of: story)
-        XCTAssertEqual(story.turn?.playerID, story.players?.first?.id)
-        XCTAssertEqual(story.turn?.turnNumber, 0)
-        XCTAssertNil(story.turn?.dueAt)
-        XCTAssertEqual(story.players?.first?.turnOrder, 0)
-
-        let drafts = StoryParts(story: story).drafts()
-        XCTAssertEqual(drafts[SyncNames.turnRecordName]?.recordType, SyncNames.RecordType.turn)
-        XCTAssertEqual(StoryParts(story: story).compose().story, story)
-    }
-
-    func testTheTurnOnlyMovesForward() {
-        var story = makeStory()
-        story.players = [StoryPlayer.owner(of: story)]
-        story.turn = TurnAssignment.start(of: story)
-        let friend = SyncHash.derivedUUID("player", story.id.uuidString, "_friend")
-        var parts = StoryParts(story: story)
-
-        func record(_ turn: TurnAssignment) -> CKRecord {
-            let r = CKRecord(recordType: SyncNames.RecordType.turn,
-                             recordID: CKRecord.ID(recordName: SyncNames.turnRecordName, zoneID: SyncNames.storyZoneID(story.id)))
-            SyncCodec.fill(r, from: StoryParts.draft(turn)!, assetURL: nil)
-            return r
-        }
-        let start = story.turn!
-        let second = TurnAssignment(turnNumber: 1, playerID: friend, assignedAt: Date(timeIntervalSince1970: 5_000),
-                               dueAt: Date(timeIntervalSince1970: 5_000 + 86_400), previousPlayerID: start.playerID,
-                               reason: TurnAssignment.reasonCompleted)
-        // A higher number replaces this device's turn even though this device has changed nothing and even if it had.
-        XCTAssertEqual(SyncMerge.merge(record(second), into: &parts, cachedHash: "something-else"), SyncMergeOutcome.appliedRemote)
-        XCTAssertEqual(parts.turn?.turnNumber, 1)
-        // An older number never moves it back.
-        XCTAssertEqual(SyncMerge.merge(record(start), into: &parts, cachedHash: "something-else"), SyncMergeOutcome.keptLocal)
-        XCTAssertEqual(parts.turn?.playerID, friend)
     }
 
     func testWorkCountersTakeTheLargerNumberWhenBothChanged() {
@@ -324,17 +231,8 @@ final class SyncMergeTests: XCTestCase {
             .union(Mirror(reflecting: StoryState(of: story)).children.compactMap(\.label))
             .union(Mirror(reflecting: StoryWork(of: story)).children.compactMap(\.label))
         let storyFields = Set(Mirror(reflecting: story).children.compactMap(\.label))
-        let travelSeparately: Set<String> = ["id", "chapters", "coverImageData", "extras", "history", "players", "turn"]
+        let travelSeparately: Set<String> = ["id", "chapters", "coverImageData", "extras", "history"]
         XCTAssertEqual(storyFields.subtracting(carried).subtracting(travelSeparately), [])
-    }
-
-    func testAStoryFromTheFirstTestBuildsStillReads() throws {
-        let story = makeStory()
-        let header = StoryParts(story: story).header
-        let record = CKRecord(recordType: SyncNames.RecordType.story,
-                              recordID: CKRecord.ID(recordName: SyncNames.storyRecordName, zoneID: SyncNames.storyZoneID(story.id)))
-        record["header"] = try XCTUnwrap(SyncCodec.encode(header)) as CKRecordValue
-        XCTAssertEqual(StoryParts.bootstrap(from: [record])?.header.heroName, "Mara")
     }
 
     func testAuthorIdsTravelThroughSyncAndAreFilledOnlyWhereMissing() {
@@ -360,20 +258,6 @@ final class SyncMergeTests: XCTestCase {
         let filledHashes = StoryParts(story: filled).drafts().mapValues(\.hash)
         XCTAssertNotEqual(hashes[SyncNames.partName(story.chapters[0].fragments[2].id)],
                           filledHashes[SyncNames.partName(story.chapters[0].fragments[2].id)])
-    }
-
-    func testAnImportedStoryBelongsToTheImporter() {
-        var story = makeStory()
-        story.authorID = "_owner"
-        story.chapters[0].fragments[1].authorID = "_friend"
-        story.extras = [StoryExtra(kind: "podcast", creatorID: "_friend")]
-        story.makeMine("_me")
-        XCTAssertEqual(story.authorID, "_me")
-        XCTAssertEqual(Set(story.chapters[0].fragments.map(\.authorID)), ["_me"])
-        XCTAssertEqual(story.extras?.first?.creatorID, "_me")
-        story.makeMine(nil)
-        XCTAssertNil(story.authorID)
-        XCTAssertTrue(story.hasMissingAuthor)
     }
 
     func testHistoryRecordsWhatChanged() {

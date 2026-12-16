@@ -5,14 +5,14 @@ import SwiftUI
 /// the story (and shared through iCloud like the story's other extras), and this sheet only shows it. It is text only
 /// for now. See the "Family Road Show Podcast Feature Design" doc.
 struct PodcastSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
 
     @State private var errorMessage: String?
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
     private var episode: StoryExtra? { appState.savedPodcast(for: storyID) }
     private var isGenerating: Bool { appState.podcastGenerating.contains(storyID) }
 

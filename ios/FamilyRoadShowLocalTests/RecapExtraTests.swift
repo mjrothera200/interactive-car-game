@@ -18,9 +18,9 @@ final class RecapExtraTests: XCTestCase {
         + "Captain Voss wants it for the smugglers, and Mara has hidden it in the lighthouse. "
         + "Tonight she must decide whether to trust the old keeper, Idris, who knows more than he says."
 
-    private func makeStory(parts: Int = 3) -> Story {
+    private func makeStory(parts: Int = 3) -> RoadGame {
         let fragments = (0..<parts).map { Fragment(text: "Part \($0 + 1) text.") }
-        var story = Story(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
+        var story = RoadGame(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
                           chapters: [Chapter(title: "Chapter One", fragments: fragments)])
         story.updatedAt = Date(timeIntervalSince1970: 1_000)
         story.history = [StoryEvent(kind: StoryEventKind.storyStarted, date: story.updatedAt)]
@@ -28,7 +28,7 @@ final class RecapExtraTests: XCTestCase {
         return story
     }
 
-    private func addRecap(to story: inout Story, partIndex: Int, text: String? = nil, line: String? = "Mara hides the lantern.", ending: Bool = false) {
+    private func addRecap(to story: inout RoadGame, partIndex: Int, text: String? = nil, line: String? = "Mara hides the lantern.", ending: Bool = false) {
         let part = story.chapters[0].fragments[partIndex]
         let extra = StoryExtra.recap(forPart: part, partNumber: partIndex + 1, text: text ?? recapText, line: line, isEnding: ending)
         var list = story.extras ?? []

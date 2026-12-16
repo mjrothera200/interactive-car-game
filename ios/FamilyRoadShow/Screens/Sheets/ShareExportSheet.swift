@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct ShareExportSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
@@ -13,15 +13,6 @@ struct ShareExportSheet: View {
     @State private var isPreparingPDF = false
     @State private var exportError: String?
 
-    /// The ".wander" file — see `StoryPortableFile` — prepared alongside
-    /// the PDF above, from the same `.task(id: storyID)`. Kept entirely
-    /// separate from `pdfURL`/`isPreparingPDF`/`exportError`: the two
-    /// exports are independent and one failing (a bad write to the temp
-    /// directory, say) shouldn't block the other from still offering
-    /// itself.
-    @State private var wanderFileURL: URL?
-    @State private var isPreparingWanderFile = false
-    @State private var wanderExportError: String?
 
     /// Mini Story Markup Mode (debug): the marked-up text file, see `MiniStoryMarkupExport`.
     @State private var markupFileURL: URL?
@@ -33,7 +24,7 @@ struct ShareExportSheet: View {
         var id: String { rawValue }
     }
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// The line added to the message when the story is shared (the subject of an email is the story's title), followed by
     /// the app's link (`AppStoreLink.appURL`: the website until the app is listed, then the App Store page). Mail makes
@@ -90,55 +81,6 @@ struct ShareExportSheet: View {
                                     .font(.wpSans(11.5))
                                     .foregroundStyle(WPColor.inkSoft)
                                     .multilineTextAlignment(.center)
-                            }
-                        }
-
-                        // A ".wander" file is always the WHOLE story — see
-                        // `StoryPortableFile`'s own doc comment — so it
-                        // makes no sense to offer while "This Chapter" is
-                        // selected above; a single chapter has no useful
-                        // way to "continue" on its own, cut loose from
-                        // everything before it. Hidden entirely rather
-                        // than shown disabled, since there's no reading
-                        // this scope picker as applying to it at all.
-                        if scope == .wholeStory {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("A Family Road Show file keeps the whole story — every chapter, its cover art, and everything the AI needs to keep writing it — in one file you can save, AirDrop, email, or text. Bring it back in with Import on your library screen.")
-                                    .font(.wpSans(11.5))
-                                    .foregroundStyle(WPColor.inkSoft)
-
-                                if let wanderFileURL {
-                                    ShareLink(item: wanderFileURL, subject: Text(story.title), message: Text(Self.createdByLine)) {
-                                        HStack {
-                                            Image(systemName: "square.and.arrow.up")
-                                            Text("Export Story File (.wander)").fontWeight(.bold)
-                                        }
-                                        .font(.wpSans(15.5))
-                                        .foregroundStyle(WPColor.onAccent)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, WPMetrics.pillPadding)
-                                        .background(WPColor.tealDeep, in: Capsule())
-                                    }
-                                } else if isPreparingWanderFile {
-                                    HStack(spacing: 8) {
-                                        ProgressView()
-                                        Text("Preparing story file…")
-                                            .font(.wpSans(13, weight: .semibold))
-                                            .foregroundStyle(WPColor.inkFaint)
-                                    }
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, WPMetrics.pillPadding)
-                                } else if let wanderExportError {
-                                    VStack(spacing: 8) {
-                                        Text(wanderExportError)
-                                            .font(.wpSans(12, weight: .semibold))
-                                            .foregroundStyle(WPColor.error)
-                                            .multilineTextAlignment(.center)
-                                        SecondaryPillButton(title: "Try Again", systemImage: "arrow.clockwise") {
-                                            Task { await prepareWanderFile() }
-                                        }
-                                    }
-                                }
                             }
                         }
 
@@ -221,14 +163,8 @@ struct ShareExportSheet: View {
                 .presentationDetents([.large])
         }
         .task(id: storyID) {
-            // Both run from the moment this sheet appears, independently
-            // (`async let` rather than two sequential `await`s), so
-            // neither export waits on the other to finish preparing —
-            // whichever the reader reaches for first is ready sooner.
             prepareMarkupFile()
-            async let pdf: Void = preparePDF()
-            async let wanderFile: Void = prepareWanderFile()
-            _ = await (pdf, wanderFile)
+            await preparePDF()
         }
     }
 
@@ -282,38 +218,6 @@ struct ShareExportSheet: View {
         }
     }
 
-    /// Builds the ".wander" export once — see `StoryPortableFile` for the
-    /// format itself. Plain JSON encoding of one `Story` (including its
-    /// base64 cover art), so unlike `preparePDF()` above this doesn't
-    /// strictly need `Task.detached` to stay off the main thread, but does
-    /// it anyway: a very long story's full text plus a multi-megabyte
-    /// generated cover image is still enough work to not want blocking a
-    /// UI-driven `@MainActor` method on, and it costs nothing to be
-    /// consistent with the PDF path here.
-    private func prepareWanderFile() async {
-        guard let story else { return }
-        isPreparingWanderFile = true
-        wanderExportError = nil
-
-        let data = await Task.detached(priority: .userInitiated) {
-            try? StoryPortableFile(story: story).encoded()
-        }.value
-
-        isPreparingWanderFile = false
-        guard let data else {
-            wanderExportError = "Couldn't prepare the story file. Try again."
-            return
-        }
-
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(StoryPortableFile.filename(for: story.title))
-        do {
-            try data.write(to: url, options: .atomic)
-            wanderFileURL = url
-        } catch {
-            wanderExportError = "Couldn't save the story file. Try again."
-        }
-    }
-
     /// The precise per-bucket text cost for `story` when it tracked a
     /// real usage breakdown, falling back to the old single-blended-rate
     /// estimate otherwise (a story saved before `totalInputTokens`
@@ -332,7 +236,7 @@ struct ShareExportSheet: View {
     /// needed inside a `@ViewBuilder` body has to live in an ordinary
     /// function (or an immediately-invoked closure) like this one, never
     /// as a bare statement in the builder's own body.
-    private func computedTextCostUSD(for story: Story, totalTextTokens: Int, cachedTokens: Int, cacheWriteTokens: Int) -> Double {
+    private func computedTextCostUSD(for story: RoadGame, totalTextTokens: Int, cachedTokens: Int, cacheWriteTokens: Int) -> Double {
         guard let inputTokens = story.totalInputTokens else {
             return TokenCostEstimator.estimatedCostUSD(forTokens: totalTextTokens)
         }
@@ -366,7 +270,7 @@ struct ShareExportSheet: View {
     /// nil`) shows 0 cached/all net-new and falls back to the old
     /// single-blended-rate cost — see `computedTextCostUSD(...)` above.
     @ViewBuilder
-    private func tokenUsageDebugPanel(for story: Story) -> some View {
+    private func tokenUsageDebugPanel(for story: RoadGame) -> some View {
         let totalTextTokens = story.totalTokensUsed ?? 0
         let cachedTokens = story.totalCachedTokens ?? 0
         let cacheWriteTokens = story.totalCacheWriteTokens ?? 0

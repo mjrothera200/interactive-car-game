@@ -15,7 +15,7 @@ private enum ReadingSheet: String, Identifiable {
 }
 
 struct StoryReadingView: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     @Binding var path: NavigationPath
 
     @EnvironmentObject private var appState: AppState
@@ -60,7 +60,7 @@ struct StoryReadingView: View {
     /// meant, the way the old single "editingExisting" computation could.
     @State private var addInputEditingRef: PageRef?
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// Opens the Continue / Change dialog, unless this is a Short or Long Story whose plan has ended: then it explains
     /// that and offers the plans screen instead. Reading, paging and listening are never blocked.
@@ -478,7 +478,7 @@ struct StoryReadingView: View {
 
     /// The fragment's text with the model's words highlighted and tagged, or nil when the story has no saved marked
     /// part that matches this text (written before the switch was on, or edited by hand).
-    private func markupText(for fragmentText: String, story: Story) -> AttributedString? {
+    private func markupText(for fragmentText: String, story: RoadGame) -> AttributedString? {
         guard let parts = story.templateState?.markedParts else { return nil }
         let wanted = Self.markupKey(fragmentText)
         guard let marked = parts.first(where: { !$0.isEmpty && Self.markupKey(TemplateMark.strip($0)) == wanted }) else { return nil }
@@ -525,7 +525,7 @@ struct StoryReadingView: View {
     }
 
     @ViewBuilder
-    private func markupBody(_ text: String, story: Story, isChapterOpening: Bool) -> some View {
+    private func markupBody(_ text: String, story: RoadGame, isChapterOpening: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if let attributed = markupText(for: text, story: story) {
                 Text(markupCaption)
@@ -545,7 +545,7 @@ struct StoryReadingView: View {
     }
 
     @ViewBuilder
-    private func header(story: Story, chapterIndex: Int, chapterTitle: String) -> some View {
+    private func header(story: RoadGame, chapterIndex: Int, chapterTitle: String) -> some View {
         HStack {
             Button {
                 if !path.isEmpty { path.removeLast() } else { dismiss() }
@@ -646,7 +646,7 @@ struct StoryReadingView: View {
     /// The reading area: the current part, with the next or previous one underneath or turning in
     /// during a page turn, and the swipe gesture.
     @ViewBuilder
-    private func pageTurnArea(story: Story) -> some View {
+    private func pageTurnArea(story: RoadGame) -> some View {
         let progress = turnProgress
         let forward = pageTurn?.forward == true
         let backward = pageTurn?.forward == false
@@ -688,7 +688,7 @@ struct StoryReadingView: View {
     }
 
     /// One part of the story (or the blank "what happens next" page) in its own scroll view.
-    private func pageScroll(index: Int, story: Story) -> some View {
+    private func pageScroll(index: Int, story: RoadGame) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if pages.indices.contains(index) {
@@ -718,7 +718,7 @@ struct StoryReadingView: View {
     }
 
     @ViewBuilder
-    private func footer(story: Story) -> some View {
+    private func footer(story: RoadGame) -> some View {
         VStack(spacing: 14) {
             HStack {
                 Button {

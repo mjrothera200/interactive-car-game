@@ -800,7 +800,7 @@ struct AdvancedDetailView: View {
         scanSummary = nil
         scanFileURL = nil
         scanProgress = "Starting\u{2026}"
-        let sources = PronunciationScan.sources(from: appState.soloStories + appState.togetherStories)
+        let sources = PronunciationScan.sources(from: appState.soloStories)
         Task {
             let result = await Task.detached(priority: .utility) {
                 PronunciationScan.run(sources) { done, total in
@@ -1337,8 +1337,8 @@ enum HelpFAQContent {
             .paragraph("The exception is a story whose hero is Myself (your first name and a selfie are saved in My Profile, and Allow Selfie in Cover Art is on). Its cover, painted with your likeness, and a title are made for you automatically right after the first part is written, instead of at the end. Nothing waits for them: narration starts at once, and the cover shows up in your library, Audio Mode, and CarPlay when it is ready. This uses that story's one cover and one cover art credit. The first suggested title replaces the placeholder unless you have already renamed the story, and you can still choose another title or type your own."),
             .paragraph("If you have no cover art credit left, or the cover cannot be made (for example, there is no connection), nothing happens and the story keeps its placeholder cover, so you can make one yourself from the Cover Art screen once you can."),
         ]),
-        HelpFAQItem(question: "How do I share or save a story?", blocks: [
-            .paragraph("Open a story and choose Share. You can export a PDF, or export a Wander file (.wander) that holds the whole story, its cover, and what the app needs to keep writing it. Send it by AirDrop, email, or text, and open it in Family Road Show with Import."),
+        HelpFAQItem(question: "How do I share or save a game?", blocks: [
+            .paragraph("Open a game and choose Share. You can export a PDF, print it, or share its cover image."),
         ]),
         HelpFAQItem(question: "How do plans and billing work?", blocks: [
             .paragraph("Plans are annual subscriptions bought through the App Store. They renew automatically until you cancel, and plans stack, so owning more than one adds their story and cover art allowances together. Apple handles all billing. To manage or cancel, open the Settings app on your iPhone, tap your name, then Subscriptions. For a refund, visit reportaproblem.apple.com, since Apple processes refunds for App Store purchases."),

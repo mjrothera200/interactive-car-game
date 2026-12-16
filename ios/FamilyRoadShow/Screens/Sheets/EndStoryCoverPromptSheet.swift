@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct EndStoryCoverPromptSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var onFinished: () -> Void
 
     @EnvironmentObject private var appState: AppState
@@ -11,7 +11,7 @@ struct EndStoryCoverPromptSheet: View {
     @State private var showUpgradePlans = false
     @State private var showShareCover = false
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// Total cover-art credit the reader owns across every plan that
     /// grants any (Cover Art Only, plus every story plan — see

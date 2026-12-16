@@ -87,7 +87,7 @@ struct OpenAIResponsesTitleGenerationService: TitleGenerationService {
 
         A title names the story, in a few words. It is not a sentence, and it is not an idea for what should happen next.
 
-        Reply with ONLY the three titles, one per line, no numbering, no bullets, no quotation marks, no extra commentary. Each title must be at most \(Story.maxTitleLength) characters.
+        Reply with ONLY the three titles, one per line, no numbering, no bullets, no quotation marks, no extra commentary. Each title must be at most \(RoadGame.maxTitleLength) characters.
         """
     }
 

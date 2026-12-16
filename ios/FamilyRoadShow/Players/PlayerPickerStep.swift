@@ -10,9 +10,10 @@ struct PlayerPickerStep: View {
     @State private var showNewPlayer = false
     @State private var editingPlayer: Player?
 
-    /// Only players that still exist count (one may have been deleted while editing).
-    private var validSelection: [Player] { store.players.filter { selectedPlayerIDs.contains($0.id) } }
+    /// Only players that still exist count (one may have been deleted while editing). The owner (`isMe`) is always in.
+    private var validSelection: [Player] { store.players.filter { $0.isMe || selectedPlayerIDs.contains($0.id) } }
     private var allSelected: Bool { !store.players.isEmpty && validSelection.count == store.players.count }
+    private var ownerIDs: Set<Player.ID> { Set(store.players.filter(\.isMe).map(\.id)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,7 +31,7 @@ struct PlayerPickerStep: View {
 
                     if store.players.count > 1 {
                         Button(allSelected ? "Clear all" : "Everyone") {
-                            selectedPlayerIDs = allSelected ? [] : Set(store.players.map(\.id))
+                            selectedPlayerIDs = allSelected ? ownerIDs : Set(store.players.map(\.id))
                         }
                         .font(.wpSans(13.5, weight: .semibold))
                         .foregroundStyle(WPColor.amberDeep)
@@ -38,7 +39,7 @@ struct PlayerPickerStep: View {
                     }
 
                     ForEach(store.players) { player in
-                        PlayerPickRow(player: player, isSelected: selectedPlayerIDs.contains(player.id),
+                        PlayerPickRow(player: player, isSelected: player.isMe || selectedPlayerIDs.contains(player.id),
                                       onToggle: { toggle(player.id) },
                                       onEdit: { editingPlayer = player })
                     }
@@ -58,9 +59,9 @@ struct PlayerPickerStep: View {
         }
         .onAppear {
             store.ensureOwner()
-            guard validSelection.isEmpty else { return }
+            guard selectedPlayerIDs.isDisjoint(with: store.players.map(\.id)) else { return }
             let last = Set(store.lastSelection).intersection(store.players.map(\.id))
-            selectedPlayerIDs = last.isEmpty ? Set(store.players.map(\.id)) : last
+            selectedPlayerIDs = (last.isEmpty ? Set(store.players.map(\.id)) : last).union(ownerIDs)
         }
         .sheet(isPresented: $showNewPlayer) {
             PlayerEditorView(existing: nil) { saved in selectedPlayerIDs.insert(saved.id) }
@@ -77,7 +78,7 @@ struct PlayerPickerStep: View {
         if others.isEmpty {
             return "\(you) already a player (from My Profile). Add everyone else in the car once, and the host will call each player by name."
         }
-        return "\(you) already a player (from My Profile). Tap to pick who's in this game."
+        return "\(you) always in the game. Tap to pick who else is playing."
     }
 
     private var continueTitle: String {
@@ -89,11 +90,12 @@ struct PlayerPickerStep: View {
     }
 
     private func toggle(_ id: Player.ID) {
+        guard !ownerIDs.contains(id) else { return }
         if selectedPlayerIDs.contains(id) { selectedPlayerIDs.remove(id) } else { selectedPlayerIDs.insert(id) }
     }
 }
 
-/// One player in the picker: tap to pick or unpick, pencil to edit.
+/// One player in the picker: tap to pick or unpick, pencil to edit. The owner is always picked and can't be unpicked.
 private struct PlayerPickRow: View {
     let player: Player
     let isSelected: Bool
@@ -102,7 +104,7 @@ private struct PlayerPickRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            Image(systemName: player.isMe ? "lock.circle.fill" : (isSelected ? "checkmark.circle.fill" : "circle"))
                 .font(.system(size: 22))
                 .foregroundStyle(isSelected ? WPColor.amberDeep : WPColor.inkFaint)
             PlayerAvatar(player: player, size: 40)
@@ -129,6 +131,7 @@ private struct PlayerPickRow: View {
         .overlay(RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous)
             .stroke(isSelected ? WPColor.amberDeep : WPColor.line, lineWidth: isSelected ? 2 : 1.5))
         .contentShape(Rectangle())
-        .onTapGesture(perform: onToggle)
+        .onTapGesture { if !player.isMe { onToggle() } }
+        .accessibilityHint(player.isMe ? "You're always in the game" : "")
     }
 }

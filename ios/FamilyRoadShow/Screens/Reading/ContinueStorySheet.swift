@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContinueStorySheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var onContinueReading: () -> Void
     var onContinueAudioMode: () -> Void
     /// Called after the story has actually been deleted, so the presenter
@@ -22,7 +22,7 @@ struct ContinueStorySheet: View {
     @State private var showUpgradePlans = false
     @State private var showPodcast = false
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     // Cover art credit — the same three states as the end-of-story screen (`EndStoryCoverPromptSheet`): no cover-art plan
     // at all (locked, opens the upgrade pitch), a plan that is used up for now (greyed out, with the out-of-credit notice),
@@ -102,7 +102,7 @@ struct ContinueStorySheet: View {
     }
 
     /// The cover, title and (when the plan has ended) the notice card.
-    private func info(for story: Story) -> some View {
+    private func info(for story: RoadGame) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 16) {
                 CoverArtView(palette: story.coverPalette, coverImageName: story.coverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 10)
@@ -140,7 +140,7 @@ struct ContinueStorySheet: View {
     }
 
     /// Read / Audio Only Mode, Share Story, Update Cover Art and Title (only without a generated cover), and Delete.
-    private func actions(for story: Story) -> some View {
+    private func actions(for story: RoadGame) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 PrimaryPillButton(

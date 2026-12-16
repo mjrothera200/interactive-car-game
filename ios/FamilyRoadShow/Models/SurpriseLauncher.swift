@@ -37,15 +37,14 @@ enum SurpriseLauncher {
     static func create(
         _ first: SurpriseStory,
         scope: SurpriseScope,
-        isMultiUser: Bool = false,
         appState: AppState
-    ) async throws -> Story {
+    ) async throws -> RoadGame {
         var current = first
         var tried = [first.seedID]
         var attempt = 0
         while true {
             do {
-                let story = try await createExactly(current, isMultiUser: isMultiUser, appState: appState)
+                let story = try await createExactly(current, appState: appState)
                 SurpriseHistory.shared.noteUsed(current.seedID)
                 return story
             } catch let blocked as ModerationBlockedError {
@@ -60,7 +59,7 @@ enum SurpriseLauncher {
 
     /// Creates the story for exactly this pick: the same calls the setup screens make, with the AI provider set the way the
     /// story-length picker sets it.
-    static func createExactly(_ pick: SurpriseStory, isMultiUser: Bool, appState: AppState) async throws -> Story {
+    static func createExactly(_ pick: SurpriseStory, appState: AppState) async throws -> RoadGame {
         let isSelf = pick.heroIsMyself && AppConfig.heroSelfEnabled
         CoverArtLog.log("surprise_create", type: pick.storyType,
                         "creating the story: heroIsSelf=\(isSelf) (pick said Myself=\(pick.heroIsMyself)); \(UserProfile.shared.traceSummary)")
@@ -73,7 +72,6 @@ enum SurpriseLauncher {
                 heroName: pick.composedHero,
                 romanticInterest: pick.composedInterest,
                 setting: pick.settingForStory,
-                isMultiUser: isMultiUser,
                 heroIsSelf: isSelf
             )
         case .shortStory, .novelette:
@@ -82,7 +80,6 @@ enum SurpriseLauncher {
                 richDetails: pick.richDetails,
                 heroName: pick.composedHero,
                 setting: pick.settingForStory,
-                isMultiUser: isMultiUser,
                 storyType: pick.storyType,
                 heroIsSelf: isSelf
             )

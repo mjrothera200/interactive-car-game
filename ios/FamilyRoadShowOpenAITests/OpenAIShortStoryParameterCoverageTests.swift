@@ -73,7 +73,7 @@ final class OpenAIShortStoryParameterCoverageTests: XCTestCase {
 
         var summaryLines: [String] = []
         var thrownError: Error?
-        var storyID: Story.ID?
+        var storyID: RoadGame.ID?
         let appState = AppState()
 
         // Same reasoning as `OpenAIShortStoryRegressionTests`: force the
@@ -171,7 +171,7 @@ final class OpenAIShortStoryParameterCoverageTests: XCTestCase {
 
             var story = try await appState.newStory(
                 richDetails: details, heroName: hero.hero, setting: world.whereText,
-                isMultiUser: false, storyType: .shortStory
+                storyType: .shortStory
             )
             storyID = story.id
             var apiCallNumber = 1

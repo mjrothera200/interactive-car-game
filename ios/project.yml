@@ -391,58 +391,6 @@ targets:
         # Driving Tours) — intentionally no NSLocation*UsageDescription or
         # location UIBackgroundModes entry here.
 
-        # Registers the custom ".wander" document type (see
-        # Export/StoryPortableFile.swift) so a `.wander` file shows up in
-        # Files/Mail/Messages as "Family Road Show," not a generic data file,
-        # and so tapping one offers "Open in Family Road Show" directly —
-        # handled by RootTabView's `.onOpenURL`, which calls the exact
-        # same `AppState.importStory(from:)` the in-app Import button
-        # already uses. Two separate keys, both required:
-        # `UTExportedTypeDeclarations` DEFINES the type (this app is its
-        # own authority for ".wander" — nothing else on the system defines
-        # it), while `CFBundleDocumentTypes` separately DECLARES that this
-        # app can open files of that type. Declaring without exporting
-        # leaves the type unopenable system-wide; exporting without
-        # declaring leaves this app unable to open its own files. The
-        # identifier here must match `StoryPortableFile.utTypeIdentifier`
-        # in Swift exactly — there's no way to share a literal between a
-        # YAML file and Swift source, so keep the two in sync by hand if
-        # either ever changes.
-        UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.three-coves.familyroadshow.itemfile
-            UTTypeDescription: Family Road Show
-            # Conforms to `public.json` because the file's bytes genuinely
-            # are JSON (see `StoryPortableFile.encoded()`) — this also
-            # means a `.wander` file opened somewhere other than this app
-            # still degrades gracefully to readable text instead of
-            # showing as opaque unknown data.
-            UTTypeConformsTo:
-              - public.json
-            UTTypeTagSpecification:
-              public.filename-extension:
-                - wander
-        CFBundleDocumentTypes:
-          - CFBundleTypeName: Family Road Show
-            LSItemContentTypes:
-              - com.three-coves.familyroadshow.itemfile
-            # "Editor", not "Viewer" — this app both creates (Export) and
-            # consumes (Import/tap-to-open) this type, not just displays
-            # it.
-            CFBundleTypeRole: Editor
-            # This app defines the type itself (see
-            # UTExportedTypeDeclarations above), so it's the definitive
-            # handler for it, not just one app among several that happen
-            # to understand a shared format.
-            LSHandlerRank: Owner
-
-        # Xcode/the simulator warns "doesn't declare whether it supports
-        # opening [files] in place" without this — it's what actually lets
-        # a tap on a .wander file (in Files, an email, a text) hand this app
-        # a working file URL via `.onOpenURL` without the OS refusing or
-        # silently failing to launch/import. Not a document-browser app (no
-        # UIDocumentBrowserViewController), so `UISupportsDocumentBrowser`
-        # doesn't apply here — this one key is the actual fix.
-        LSSupportsOpeningDocumentsInPlace: true
         # UIFileSharingEnabled (shows the app's whole Documents folder in the Files app) is deliberately NOT set.
         # It was on for retrieving debug logs; everything a reader shares (stories, .wander files, the support audit
         # log) goes through the share sheet, so the Documents folder stays private. Do not add it back for release.
@@ -472,7 +420,7 @@ targets:
         # Changed from the old project name (com.wanderplot.app) to the final App Store
         # identifier BEFORE the first App Store Connect record existed (Oct 13, 2026). Do NOT
         # change it again after the app is created in App Store Connect: it is permanent there,
-        # and it scopes this app's sandboxed storage on-device (see StoryPersistence). In-app
+        # and it scopes this app's sandboxed storage on-device (see RoadGamePersistence). In-app
         # purchase product IDs use the same name WITHOUT the hyphen (com.threecoves.familyroadshow.plan.*), because App Store Connect product IDs may only contain letters, digits, periods and underscores.
         PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow
         PRODUCT_NAME: FamilyRoadShow

@@ -41,8 +41,8 @@ final class UserProfileTests: XCTestCase {
         }
     }
 
-    private func makeStory(heroIsSelf: Bool? = nil) -> Story {
-        var story = Story(title: "Alex's Story", theme: .fantasy, tone: .epic, heroName: "Alex, a baker", setting: "A harbor town",
+    private func makeStory(heroIsSelf: Bool? = nil) -> RoadGame {
+        var story = RoadGame(title: "Alex's Story", theme: .fantasy, tone: .epic, heroName: "Alex, a baker", setting: "A harbor town",
                           chapters: [Chapter(title: "Chapter One", fragments: [Fragment(text: "Part one.")])])
         story.heroIsSelf = heroIsSelf
         return story
@@ -174,24 +174,10 @@ final class UserProfileTests: XCTestCase {
         XCTAssertNil(object["heroIsSelf"], "Not written when it was never set")
         object["heroIsSelf"] = nil
         let older = try JSONSerialization.data(withJSONObject: object)
-        XCTAssertNil(try JSONDecoder().decode(Story.self, from: older).heroIsSelf)
+        XCTAssertNil(try JSONDecoder().decode(RoadGame.self, from: older).heroIsSelf)
 
         let withFlag = try encoder.encode(makeStory(heroIsSelf: true))
-        XCTAssertEqual(try JSONDecoder().decode(Story.self, from: withFlag).heroIsSelf, true)
-    }
-
-    func testAnExportedFileNeverCarriesTheFlag() throws {
-        let file = StoryPortableFile(story: makeStory(heroIsSelf: true))
-        let data = try file.encoded()
-        let text = String(decoding: data, as: UTF8.self)
-        XCTAssertFalse(text.contains("heroIsSelf"))
-        XCTAssertNil(try StoryPortableFile.decode(from: data).story.heroIsSelf)
-    }
-
-    func testAnImportedStoryIsNotMyself() {
-        var story = makeStory(heroIsSelf: true)
-        story.makeMine(nil)
-        XCTAssertNil(story.heroIsSelf)
+        XCTAssertEqual(try JSONDecoder().decode(RoadGame.self, from: withFlag).heroIsSelf, true)
     }
 
     func testICloudSyncRecordsDoNotCarryTheFlag() throws {

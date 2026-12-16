@@ -14,7 +14,7 @@ import Foundation
 //                                          it. A friend continuing the story reads it from here, with no need for the
 //                                          OpenAI reply id.
 //   StoryState  (record "story", WSStory)  What every reader should see the same: title, finished or not, cover
-//                                          choice, synopsis, who is in the story, last update.
+//                                          choice, synopsis, last update.
 //   StoryWork   (record "work", WSWork)    What belongs to the person writing right now: the ideas on screen, the OpenAI
 //                                          reply id, the Mini Story template position, and the token and cost totals.
 //                                          Today one record per story; for shared stories each player gets their own
@@ -40,8 +40,11 @@ struct StorySetup: Codable, Equatable {
     var iosVersionCreated: String
     /// Whoever started the story.
     var authorID: String?
+    var gameType: GameType
+    var tripID: UUID?
+    var playerIDs: [UUID]
 
-    init(of story: Story) {
+    init(of story: RoadGame) {
         theme = story.theme
         tone = story.tone
         heroName = story.heroName
@@ -57,9 +60,12 @@ struct StorySetup: Codable, Equatable {
         appVersionCreated = story.appVersionCreated
         iosVersionCreated = story.iosVersionCreated
         authorID = story.authorID
+        gameType = story.gameType
+        tripID = story.tripID
+        playerIDs = story.playerIDs
     }
 
-    func apply(to story: inout Story) {
+    func apply(to story: inout RoadGame) {
         story.theme = theme
         story.tone = tone
         story.heroName = heroName
@@ -75,6 +81,9 @@ struct StorySetup: Codable, Equatable {
         story.appVersionCreated = appVersionCreated
         story.iosVersionCreated = iosVersionCreated
         story.authorID = authorID
+        story.gameType = gameType
+        story.tripID = tripID
+        story.playerIDs = playerIDs
     }
 }
 
@@ -83,8 +92,6 @@ struct StoryState: Codable, Equatable {
     var isComplete: Bool
     var updatedAt: Date
     var deletedAt: Date?
-    var isMultiUser: Bool
-    var collaborators: [Collaborator]
     var coverPalette: CoverPalette
     var coverImageName: String?
     var storySynopsis: String?
@@ -93,13 +100,11 @@ struct StoryState: Codable, Equatable {
     var iosVersionUpdated: String
     var lastUpdatedBy: String
 
-    init(of story: Story) {
+    init(of story: RoadGame) {
         title = story.title
         isComplete = story.isComplete
         updatedAt = story.updatedAt
         deletedAt = story.deletedAt
-        isMultiUser = story.isMultiUser
-        collaborators = story.collaborators
         coverPalette = story.coverPalette
         coverImageName = story.coverImageName
         storySynopsis = story.storySynopsis
@@ -109,13 +114,11 @@ struct StoryState: Codable, Equatable {
         lastUpdatedBy = story.lastUpdatedBy
     }
 
-    func apply(to story: inout Story) {
+    func apply(to story: inout RoadGame) {
         story.title = title
         story.isComplete = isComplete
         story.updatedAt = updatedAt
         story.deletedAt = deletedAt
-        story.isMultiUser = isMultiUser
-        story.collaborators = collaborators
         story.coverPalette = coverPalette
         story.coverImageName = coverImageName
         story.storySynopsis = storySynopsis
@@ -144,7 +147,7 @@ struct StoryWork: Codable, Equatable {
     var totalCachedTokens: Int?
     var totalCacheWriteTokens: Int?
 
-    init(of story: Story) {
+    init(of story: RoadGame) {
         suggestedNextIdeas = story.suggestedNextIdeas
         lastIdeaOptions = story.lastIdeaOptions
         lastChosenIdea = story.lastChosenIdea
@@ -163,7 +166,7 @@ struct StoryWork: Codable, Equatable {
         totalCacheWriteTokens = story.totalCacheWriteTokens
     }
 
-    func apply(to story: inout Story) {
+    func apply(to story: inout RoadGame) {
         story.suggestedNextIdeas = suggestedNextIdeas
         story.lastIdeaOptions = lastIdeaOptions
         story.lastChosenIdea = lastChosenIdea

@@ -8,12 +8,12 @@ import SwiftUI
 /// Tolerant of a missing recap: if the sheet is ever opened without one (it was just replaced by a sync, say) it shows
 /// nothing and closes itself rather than showing an empty box, an error or a spinner.
 struct RecapSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// The recap saved for the newest part, with its text; nil when there is none.
     private var recap: (text: String, extra: StoryExtra)? {
@@ -81,7 +81,7 @@ struct RecapSheet: View {
 /// Small wording helpers shared by the places that show a recap.
 enum StoryRecapText {
     /// "The Lantern · through part 4", or "The Lantern · the whole story" for the ending's recap.
-    static func subtitle(story: Story, recap: StoryExtra) -> String {
+    static func subtitle(story: RoadGame, recap: StoryExtra) -> String {
         if recap.isEndingRecap { return "\(story.title) · the whole story" }
         let part = recap.builtFromPartCount ?? story.fragmentCount
         return "\(story.title) · through part \(part)"

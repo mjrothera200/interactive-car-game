@@ -110,7 +110,7 @@ final class UserProfile: ObservableObject {
     /// The selfie to paint on THIS story's cover, or nil: only when the feature is on, the story's hero is Myself
     /// (`Story.heroIsSelf`), a selfie is saved and the reader has allowed sharing it. Every cover-art request asks this,
     /// so nothing else decides whether a selfie leaves the phone.
-    func selfie(forCoverOf story: Story) -> Data? {
+    func selfie(forCoverOf story: RoadGame) -> Data? {
         guard AppConfig.heroSelfEnabled, story.heroIsSelf == true else { return nil }
         return selfieForCoverArt
     }

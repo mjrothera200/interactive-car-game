@@ -28,7 +28,7 @@ enum StoryPDFExporter {
     /// TextKit would otherwise keep handing back empty ranges forever.
     private static let maxPagesPerChapter = 500
 
-    static func makePDF(for story: Story) -> Data? {
+    static func makePDF(for story: RoadGame) -> Data? {
         let bounds = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)
         let renderer = UIGraphicsPDFRenderer(bounds: bounds)
 
@@ -45,7 +45,7 @@ enum StoryPDFExporter {
 
     // MARK: - Cover page
 
-    private static func drawCoverPage(story: Story) {
+    private static func drawCoverPage(story: RoadGame) {
         let artWidth: CGFloat = min(260, contentWidth)
         let artHeight = artWidth * (216.0 / 168.0) // same aspect ratio as CoverArtView's frame
         let artRect = CGRect(x: (pageWidth - artWidth) / 2, y: 130, width: artWidth, height: artHeight)

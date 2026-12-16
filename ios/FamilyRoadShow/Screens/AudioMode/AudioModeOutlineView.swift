@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AudioModeOutlineView: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     /// The chapter Now Playing is currently showing — highlighted here as
     /// "Now Playing" instead of always assuming it's the last chapter.
     var currentChapterIndex: Int
@@ -11,7 +11,7 @@ struct AudioModeOutlineView: View {
 
     @EnvironmentObject private var appState: AppState
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     var body: some View {
         ZStack {

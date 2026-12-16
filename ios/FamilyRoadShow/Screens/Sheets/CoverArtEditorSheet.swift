@@ -18,7 +18,7 @@ import UIKit
 /// picker shown. All the photo-path code stays in place underneath, ready
 /// to switch back on later.
 struct CoverArtEditorSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
@@ -64,7 +64,7 @@ struct CoverArtEditorSheet: View {
     /// request): the sheet then offers "Generate without my photo". A failed attempt does not use up the story's one cover.
     @State private var selfieAttemptFailed = false
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// The reader has a selfie they allowed to be shared and this story's hero is Myself, so the cover would use it.
     private var selfieIsAvailableForCover: Bool { appState.coverWouldUseSelfie(for: storyID) }
@@ -219,7 +219,7 @@ struct CoverArtEditorSheet: View {
     /// while the reader tries things, so it's the first thing under the
     /// header rather than tucked away.
     @ViewBuilder
-    private func comparisonPreview(story: Story) -> some View {
+    private func comparisonPreview(story: RoadGame) -> some View {
         HStack(spacing: 14) {
             VStack(spacing: 6) {
                 Text("Current")
@@ -341,15 +341,15 @@ struct CoverArtEditorSheet: View {
                 .foregroundStyle(WPColor.ink)
                 .submitLabel(.done)
                 .onChange(of: titleText) { _, newValue in
-                    if newValue.count > Story.maxTitleLength {
-                        titleText = String(newValue.prefix(Story.maxTitleLength))
+                    if newValue.count > RoadGame.maxTitleLength {
+                        titleText = String(newValue.prefix(RoadGame.maxTitleLength))
                     }
                 }
                 .padding(12)
                 .background(WPColor.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(WPColor.line, lineWidth: 1.5))
 
-            Text("\(titleText.count)/\(Story.maxTitleLength)")
+            Text("\(titleText.count)/\(RoadGame.maxTitleLength)")
                 .font(.wpSans(10.5))
                 .foregroundStyle(WPColor.inkFaint)
                 .frame(maxWidth: .infinity, alignment: .trailing)

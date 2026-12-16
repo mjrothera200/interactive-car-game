@@ -67,7 +67,7 @@ struct CloudSyncState: Codable {
 }
 
 enum CloudSyncStorage {
-    private static var url: URL { StoryPersistence.syncDirectory.appendingPathComponent("sync-state.json") }
+    private static var url: URL { RoadGamePersistence.syncDirectory.appendingPathComponent("sync-state.json") }
 
     /// nil when there is no state file (first launch with iCloud Sync) or it cannot be read.
     static func load() -> CloudSyncState? {

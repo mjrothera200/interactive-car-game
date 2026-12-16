@@ -210,9 +210,9 @@ enum ICloudSyncText {
 struct RecentlyDeletedView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var sync: CloudSyncManager
-    @State private var pendingErase: Story?
+    @State private var pendingErase: RoadGame?
 
-    private var stories: [Story] {
+    private var stories: [RoadGame] {
         appState.recentlyDeleted.sorted { ($0.deletedAt ?? .distantPast) > ($1.deletedAt ?? .distantPast) }
     }
 
@@ -282,7 +282,7 @@ struct RecentlyDeletedView: View {
         }
     }
 
-    private func daysLeftText(for story: Story) -> String {
+    private func daysLeftText(for story: RoadGame) -> String {
         let days = appState.daysUntilErased(story)
         switch days {
         case 0: return "Erased today"

@@ -19,7 +19,7 @@ enum NowPlayingArtwork {
     /// Side length (points, at scale 1) of the rendered procedural fallback.
     private static let fallbackSize: CGFloat = 600
 
-    static func artwork(for story: Story) -> MPMediaItemArtwork? {
+    static func artwork(for story: RoadGame) -> MPMediaItemArtwork? {
         let key = [
             story.id.uuidString,
             story.coverImageName ?? "",
@@ -61,7 +61,7 @@ enum NowPlayingArtwork {
         return artwork
     }
 
-    static func image(for story: Story, surface: String = "unknown") -> UIImage? {
+    static func image(for story: RoadGame, surface: String = "unknown") -> UIImage? {
         if let data = story.coverImageData {
             if let image = UIImage(data: data) { return image }
             CoverArtLog.log("cover_decode_failed_for_display", story: story.id, type: story.storyType, essential: true,

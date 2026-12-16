@@ -57,7 +57,7 @@ struct ShareCardView: View {
 /// so the reader's words are drawn into the picture itself. Only offered for a story with a generated cover (not the stock
 /// theme art): see `Story.coverImageData`.
 struct ShareCoverSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
@@ -68,7 +68,7 @@ struct ShareCoverSheet: View {
     private static let maxLength = 140
     private static let previewScale: CGFloat = 0.95
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// The words sent along with the picture to apps that do take text (Messages, Mail).
     private var signature: String { "Created by Family Road Show\n\(AppStoreLink.appURL.absoluteString)" }
@@ -160,7 +160,7 @@ struct ShareCoverSheet: View {
 
     /// Draws the picture at three times its point size. nil if the system could not draw it.
     @MainActor
-    private func render(for story: Story) -> UIImage? {
+    private func render(for story: RoadGame) -> UIImage? {
         let renderer = ImageRenderer(content: ShareCardView(coverImageData: story.coverImageData, title: story.title, message: message))
         renderer.scale = 3
         return renderer.uiImage

@@ -13,7 +13,7 @@ enum MockData {
     private static func daysAgo(_ n: Double) -> Date { Date().addingTimeInterval(-n * 86_400) }
     private static func hoursAgo(_ n: Double) -> Date { Date().addingTimeInterval(-n * 3_600) }
 
-    static let wanderersCompass: Story = Story(
+    static let wanderersCompass: RoadGame = RoadGame(
         title: "The Wanderer's Compass",
         theme: .fantasy,
         tone: .heartwarming,
@@ -50,7 +50,7 @@ enum MockData {
         updatedAt: daysAgo(2)
     )
 
-    static let emberMarket: Story = Story(
+    static let emberMarket: RoadGame = RoadGame(
         title: "The Ember Market",
         theme: .adventure,
         tone: .epic,
@@ -69,7 +69,7 @@ enum MockData {
         updatedAt: daysAgo(25)
     )
 
-    static let hollowOrchard: Story = Story(
+    static let hollowOrchard: RoadGame = RoadGame(
         title: "The Hollow Orchard",
         theme: .mystery,
         tone: .dark,
@@ -94,52 +94,7 @@ enum MockData {
         updatedAt: daysAgo(1)
     )
 
-    static let driftersLog: Story = Story(
-        title: "Drifter's Log",
-        theme: .sciFi,
-        tone: .heartwarming,
-        heroName: "Officer Reyes",
-        setting: "a research outpost adrift between two moons",
-        chapters: [
-            Chapter(title: "Signal Loss", fragments: [
-                Fragment(text: """
-                The outpost lost contact with home eleven days ago. Reyes kept the log anyway, on the theory that someone, eventually, would read it.
-
-                Days ran on outpost time now, which meant nothing — no sunrise between two moons, no calendar but the hum of the recycling plant cycling on and off. Reyes had taken to marking the log by meals instead: breakfast, breakfast, breakfast, in a string that told her more about her own stubbornness than about time passing.
-
-                The instruments still worked. That was the strange part. Every dial and readout insisted the relay array was healthy, transmitting, drawing the exact power it should — and yet home said nothing back, not a byte, not a ping, not even the automated static that usually filled the silence between real messages. Reyes had checked the wiring three times. She was fairly sure by now that the problem wasn't hers to fix.
-                """),
-            ])
-        ],
-        isMultiUser: true,
-        collaborators: [Collaborator(name: "Priya K."), Collaborator(name: "Sam O.")],
-        coverPalette: .plumViolet,
-        coverImageName: StoryTheme.sciFi.coverArtAssetName,
-        createdAt: daysAgo(6),
-        updatedAt: hoursAgo(1)
-    )
-
-    static let lanternRoad: Story = Story(
-        title: "The Lantern Road",
-        theme: .romance,
-        tone: .humorous,
-        heroName: "Wren",
-        setting: "a coastal town lit entirely by paper lanterns",
-        chapters: [
-            Chapter(title: "First Light", fragments: [
-                Fragment(text: "Every lantern in town was lit by hand, every evening, by whoever got there first — which was, more often than not, an argument."),
-            ])
-        ],
-        isMultiUser: true,
-        collaborators: [Collaborator(name: "Jonah P.")],
-        coverPalette: .duskBlue,
-        coverImageName: StoryTheme.romance.coverArtAssetName,
-        createdAt: daysAgo(3),
-        updatedAt: daysAgo(3)
-    )
-
-    static let soloStories: [Story] = [wanderersCompass, emberMarket, hollowOrchard]
-    static let togetherStories: [Story] = [driftersLog, lanternRoad]
+    static let soloStories: [RoadGame] = [wanderersCompass, emberMarket, hollowOrchard]
 
     static let suggestionChips: [String] = [
         "A stranger appears",

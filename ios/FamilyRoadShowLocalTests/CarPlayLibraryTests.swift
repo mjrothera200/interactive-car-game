@@ -15,13 +15,13 @@ import XCTest
 @MainActor
 final class CarPlayLibraryTests: XCTestCase {
 
-    private func makeStory(chapters: Int, partsPerChapter: Int = 2, complete: Bool = false, untitledFrom: Int? = nil) -> Story {
+    private func makeStory(chapters: Int, partsPerChapter: Int = 2, complete: Bool = false, untitledFrom: Int? = nil) -> RoadGame {
         let list = (0..<chapters).map { index -> Chapter in
             let fragments = (0..<partsPerChapter).map { Fragment(text: "Chapter \(index + 1) part \($0 + 1).") }
             let title = (untitledFrom.map { index >= $0 } ?? false) ? "  " : "Title \(index + 1)"
             return Chapter(title: title, fragments: fragments)
         }
-        return Story(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
+        return RoadGame(title: "The Lantern", theme: .fantasy, tone: .epic, heroName: "Mara", setting: "A harbor town",
                      chapters: list, isComplete: complete)
     }
 

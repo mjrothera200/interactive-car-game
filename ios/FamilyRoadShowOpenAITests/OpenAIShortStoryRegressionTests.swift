@@ -83,7 +83,7 @@ final class OpenAIShortStoryRegressionTests: XCTestCase {
 
         var summaryLines: [String] = []
         var thrownError: Error?
-        var storyID: Story.ID?
+        var storyID: RoadGame.ID?
         let appState = AppState()
 
         // Force the real OpenAI path regardless of whatever this machine's
@@ -128,7 +128,7 @@ final class OpenAIShortStoryRegressionTests: XCTestCase {
             // MARK: 2. Create the story + write all 12 fragments
 
             var story = try await appState.newStory(
-                richDetails: details, heroName: "", setting: "", isMultiUser: false, storyType: .shortStory
+                richDetails: details, heroName: "", setting: "", storyType: .shortStory
             )
             storyID = story.id
             var apiCallNumber = 1

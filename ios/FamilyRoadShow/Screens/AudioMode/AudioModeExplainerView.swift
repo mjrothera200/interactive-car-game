@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AudioModeExplainerView: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var onLetsGo: () -> Void
 
     @EnvironmentObject private var appState: AppState

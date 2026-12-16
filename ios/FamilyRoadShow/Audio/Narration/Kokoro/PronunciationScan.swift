@@ -71,7 +71,7 @@ enum PronunciationScan {
     }
 
     /// The library's stories (the ones on the shelf, not Recently Deleted) as scan sources.
-    static func sources(from stories: [Story]) -> [Source] {
+    static func sources(from stories: [RoadGame]) -> [Source] {
         stories.map { story in
             Source(
                 title: story.title,

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SummaryOutlineSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     /// True when the sheet opens with the "Story so far" card already expanded (the Welcome Back offer's "Yes").
     var showRecapAtStart: Bool = false
     var onJumpTo: (_ chapterIndex: Int, _ fragmentIndex: Int) -> Void
@@ -13,7 +13,7 @@ struct SummaryOutlineSheet: View {
     @State private var showEndPrompt = false
     @State private var recapExpanded = false
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -83,7 +83,7 @@ struct SummaryOutlineSheet: View {
 
     /// "Story so far": a card at the top of the outline, collapsed until it is tapped, that reads out the saved recap.
     @ViewBuilder
-    private func recapCard(story: Story, recap: StoryExtra, text: String) -> some View {
+    private func recapCard(story: RoadGame, recap: StoryExtra, text: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { recapExpanded.toggle() }
@@ -132,7 +132,7 @@ struct SummaryOutlineSheet: View {
     }
 
     @ViewBuilder
-    private func chapterRow(story: Story, chapter: Chapter, chapterIndex: Int) -> some View {
+    private func chapterRow(story: RoadGame, chapter: Chapter, chapterIndex: Int) -> some View {
         let isExpanded = expandedChapters.contains(chapterIndex)
 
         VStack(alignment: .leading, spacing: 8) {

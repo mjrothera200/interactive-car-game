@@ -27,7 +27,7 @@ final class AudioModeController: ObservableObject {
     @Published private(set) var isActive = false
 
     /// The story being heard. Changes during a session only when a new story begun in Audio Only Mode has been made (`creation`).
-    @Published var storyID: Story.ID = UUID()
+    @Published var storyID: RoadGame.ID = UUID()
     @Published var screen: AudioScreen = .nowPlaying {
         // The car's status line follows the phase ("What Happens Next" on the Your Turn screen).
         didSet { if isActive, screen != oldValue { refreshNowPlayingInfo() } }
@@ -62,8 +62,8 @@ final class AudioModeController: ObservableObject {
 
     private var pitchLines: [String] = []
     private var waitSpeechActive = false
-    private var createdStory: Story?
-    private var creation: (@MainActor () async throws -> Story)?
+    private var createdStory: RoadGame?
+    private var creation: (@MainActor () async throws -> RoadGame)?
     /// The stock cover the car shows while a new story is being made.
     private var placeholderCoverName: String?
     private var startChapter: Int?
@@ -123,11 +123,11 @@ final class AudioModeController: ObservableObject {
         // lists the publishers hand over (not from `story`, which would read the lists before they change), and covers both
         // lists. The artwork is cached by its size, so this costs nothing when the cover has not changed. Because the car has
         // been seen to be slow to redraw a changed cover, the card is published twice more a few seconds later.
-        Publishers.CombineLatest(appState.$soloStories, appState.$togetherStories)
+        appState.$soloStories
             .receive(on: DispatchQueue.main)
-            .map { [weak self] solo, together -> String in
+            .map { [weak self] solo -> String in
                 guard let self else { return "" }
-                let story = solo.first(where: { $0.id == self.storyID }) ?? together.first(where: { $0.id == self.storyID })
+                let story = solo.first(where: { $0.id == self.storyID })
                 return "\(story?.coverImageData?.count ?? 0)|\(story?.coverImageName ?? "")|\(story?.title ?? "")"
             }
             .removeDuplicates()
@@ -287,7 +287,7 @@ final class AudioModeController: ObservableObject {
 
     // MARK: - Screen actions
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     var effectiveChapterIndex: Int {
         guard let story, !story.chapters.isEmpty else { return 0 }
@@ -361,7 +361,7 @@ final class AudioModeController: ObservableObject {
     /// The short status on the car's third Now Playing line (the album field), most urgent first: the phone must be unlocked
     /// or open for narration to be prepared; then preparing (with a rounded estimate, so it does not tick every second);
     /// then writing the next part; then listening for the reader's answer; then paused; otherwise where the story is.
-    private func statusLine(for story: Story) -> String {
+    private func statusLine(for story: RoadGame) -> String {
         let blocked = UIApplication.shared.applicationState != .active
         if blocked && (voice.isPreparing || isGenerating) {
             return UIApplication.shared.isProtectedDataAvailable ? "Open Family Road Show on your phone" : "Unlock your phone to continue"
@@ -472,7 +472,7 @@ final class AudioModeController: ObservableObject {
     }
 
     /// The story has been made: carry on as if Audio Mode had opened on it (the explainer the first time, else narration).
-    private func openCreatedStory(_ story: Story) {
+    private func openCreatedStory(_ story: RoadGame) {
         storyID = story.id
         if skipExplainer {
             withAnimation { screen = .nowPlaying }
@@ -918,7 +918,7 @@ final class AudioModeController: ObservableObject {
         narrateChapters(startingAt: 0, of: story)
     }
 
-    private func narrateChapters(startingAt index: Int, of story: Story) {
+    private func narrateChapters(startingAt index: Int, of story: RoadGame) {
         guard story.chapters.indices.contains(index) else {
             // Read through to the end of the last chapter.
             promptForNextTurn(afterNarrationOfLastPart: true)

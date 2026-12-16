@@ -620,7 +620,7 @@ final class TemplateMarkupLog {
 /// with the model's words, the code's values and the stock sentences tagged inline, the settings, and each part's
 /// debug log (the case, the model calls and replies, the checks), for sharing back for analysis.
 enum MiniStoryMarkupExport {
-    static func isAvailable(for story: Story) -> Bool {
+    static func isAvailable(for story: RoadGame) -> Bool {
         TemplateMarkupLog.isOn && story.templateState != nil
     }
 
@@ -644,7 +644,7 @@ enum MiniStoryMarkupExport {
         return out
     }
 
-    static func text(for story: Story) -> String {
+    static func text(for story: RoadGame) -> String {
         guard let state = story.templateState else { return "" }
         var lines: [String] = []
         let info = Bundle.main.infoDictionary

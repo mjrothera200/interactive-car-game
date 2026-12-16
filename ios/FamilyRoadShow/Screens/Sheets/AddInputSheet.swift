@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AddInputSheet: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     /// nil = adding a new fragment at the end of the story (the ordinary
     /// "Your Turn" flow, with a choice of continuing in the same chapter, a
     /// new chapter, or ending the story). Non-nil = the reader paged back to
@@ -79,7 +79,7 @@ struct AddInputSheet: View {
     /// Whether this story has anything to show under "Adjustments": suggested changes (Short and Long Story) or
     /// the character rename (Mini Story). Otherwise the tab is not offered at all.
     private var adjustmentsAvailable: Bool { story?.richDetails != nil || appState.canRenameCharacters(in: storyID) }
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     /// True once the fragment being changed has used its one AI change: only Manual Edit is left for it.
     private var aiChangeUsed: Bool {
@@ -656,7 +656,7 @@ struct AddInputSheet: View {
 /// it. As soon as the reader edits the box themselves the options are locked, and "Start over" brings them back.
 /// "Rewrite this Part" sends the box as a list of changes (everything else in the part stays as it is).
 struct AdjustmentsPanel: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var chapterIndex: Int
     var fragmentIndex: Int
     var onChanged: () -> Void
@@ -840,7 +840,7 @@ struct AdjustmentsPanel: View {
 /// character, a name and nothing else; the dice button fills in a suggestion of the same gender. The new names replace
 /// the old ones everywhere in the story, and nothing is generated.
 struct CharacterRenamePanel: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var chapterIndex: Int
     var fragmentIndex: Int
     var onChanged: () -> Void

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AudioModeNowPlayingView: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     /// Which chapter to display — normally the latest one, but can be an
     /// earlier chapter the reader jumped to from the Outline.
     var chapterIndex: Int
@@ -48,7 +48,7 @@ struct AudioModeNowPlayingView: View {
     /// the end of a finished story.
     private var canReplay: Bool { !voice.isSpeaking && !voice.isPreparing && storyIsFinished }
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     private var chapter: Chapter? {
         guard let story else { return nil }

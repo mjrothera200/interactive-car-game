@@ -44,7 +44,7 @@ struct StoryExtra: Identifiable, Codable, Equatable, Hashable {
     /// The empty podcast and recap every new story starts with. Their ids come from the story's id and the kind, so
     /// they are the same on every device, and they are listed in the order the story is put back together in (by
     /// creation time, then id) so a synced story compares equal to the one on this device.
-    static func placeholders(for story: Story) -> [StoryExtra] {
+    static func placeholders(for story: RoadGame) -> [StoryExtra] {
         [kindPodcast, kindRecap]
             .map { kind in
                 StoryExtra(id: SyncHash.derivedUUID("extraPlaceholder", story.id.uuidString, kind), kind: kind,
@@ -232,7 +232,7 @@ extension StoryExtra {
     var isEndingRecap: Bool { recapDetails?.ending == true }
 }
 
-extension Story {
+extension RoadGame {
     /// The newest part of the story (the last part of the last chapter that has any).
     var newestPart: Fragment? {
         chapters.last(where: { !$0.fragments.isEmpty })?.fragments.last

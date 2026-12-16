@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AudioModeYourTurnView: View {
-    var storyID: Story.ID
+    var storyID: RoadGame.ID
     var chapterIndex: Int
     @ObservedObject var voice: VoiceController
     /// The (up to) three options to choose between on this turn -- the same for a Mini, Short or Long story.
@@ -27,7 +27,7 @@ struct AudioModeYourTurnView: View {
 
     @EnvironmentObject private var appState: AppState
 
-    private var story: Story? { appState.story(with: storyID) }
+    private var story: RoadGame? { appState.story(with: storyID) }
 
     private var headingText: String {
         isGenerating ? "Stand by" : (optionsAreEndings ? "How should it end?" : "What happens next?")

@@ -9,11 +9,11 @@ import Foundation
 @MainActor
 final class NavCoordinator: ObservableObject {
     struct AudioModeSession: Identifiable {
-        let id: Story.ID
+        let id: RoadGame.ID
         /// Set when Audio Mode opens BEFORE the story exists (a new story begun in Audio Only Mode): the story is made
         /// while Audio Mode shows and says "Stand by" (see `AudioModeController`), then the session carries on with it.
         /// `id` is then only a placeholder for the cover.
-        var creation: (@MainActor () async throws -> Story)?
+        var creation: (@MainActor () async throws -> RoadGame)?
         /// Set when Audio Mode should start at a given chapter and read on from there (the CarPlay chapter list), instead of
         /// its usual start (recap offer, latest part, or the whole story from the beginning). nil: the usual start.
         var startChapter: Int?
@@ -41,7 +41,7 @@ final class NavCoordinator: ObservableObject {
     /// doesn't clear the NavigationStack beneath it.
     @Published var returnToLibrarySignal: UUID?
 
-    func presentAudioMode(for storyID: Story.ID, startingAtChapter chapter: Int? = nil) {
+    func presentAudioMode(for storyID: RoadGame.ID, startingAtChapter chapter: Int? = nil) {
         let session = AudioModeSession(id: storyID, creation: nil, startChapter: chapter)
         // The voice loop starts here, not in the screen: the car can ask for it with no phone window, and a story picked
         // while another is playing replaces it (see `AudioModeController`).
@@ -51,7 +51,7 @@ final class NavCoordinator: ObservableObject {
 
     /// Opens Audio Mode straight away for a story that is still to be made: it shows and says "Stand by. Generating the
     /// start of your story." while `create` runs, then narrates the new story.
-    func presentAudioMode(creating create: @escaping @MainActor () async throws -> Story, placeholderCoverName: String? = nil) {
+    func presentAudioMode(creating create: @escaping @MainActor () async throws -> RoadGame, placeholderCoverName: String? = nil) {
         audioCreationError = nil
         let session = AudioModeSession(id: UUID(), creation: create, placeholderCoverName: placeholderCoverName)
         SharedApp.audio.begin(session)
