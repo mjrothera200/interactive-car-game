@@ -1,0 +1,576 @@
+
+# WANDER STORY -- SCIENCE FICTION TEMPLATES (Mode 2, "Advanced Templating")
+#
+# PARAGRAPH RULE (all genres): a one-line paragraph is the exception, kept for a key point or a surprise (a clock line {tickN}/{pressN},
+# the act, a warning, spoken lines, "and then there were only two"). Everything else shares a paragraph with the plot sentence next to it.
+# Flavor (clothes, food, plants, animals, things passed, old tales, ...) is never a line of its own: it goes in the same paragraph as an
+# action or feeling it can sit beside, and where the template writes the sentence itself it is woven INTO that sentence ("Past {ruin3},
+# half hidden in the grass, the two of them stood at the edge of {place3}"), so it can never change what happens.
+# A reader's {idea} is always the first sentence of its paragraph and is never rewritten; flavor follows it in the same paragraph.
+# An alternative that starts a sentence in the middle of a paragraph starts with a capital token ({Plant6}), not a lowercase one.
+#
+#
+# Read once at startup by TemplateLibrary, after template-fantasy.txt. Same markup (see the top of
+# template-mystery.txt). Design: design/local-llm-template-fill-scifi-v1.md
+#
+# THE STORY: a gentle, all-ages crisis story in five parts. Nobody is hurt; the trouble is a failing
+# machine, a sealed door, a fading signal, and a clock that keeps running. The hero is plunged into the
+# crisis, struggles through heavy odds, makes things worse with a flaw, and claws back to safety by
+# facing that flaw and by using a piece of futuristic technology in a way only the hero can.
+#   1 The Alarm            the hero's calm, ordinary shift at place1 and the flaw the hero carries; the
+#                          alarm sounds and the CRISIS (stake) begins to run a clock (consequence); the
+#                          mentor arrives with ORDERS (call): the part that must be fetched (object),
+#                          where it is locked away (place3), who keeps it, and the deadline. The hero hesitates.
+#   2 Plunged In           the hero decides and goes. The mentor hands over a GADGET and tells the hero
+#                          its plain use and a SECRET second mode (gift). At place2 the first trial shows
+#                          the plain use working, and the companion joins. The first tick of the clock.
+#   3 Against the Odds     the way through. A PERIL (a near miss that costs time) and a worse tick of the
+#                          clock. The hero's habit (the flaw in small) shows; the keeper is named; the
+#                          companion repeats a WARNING about the keeper's rule.
+#   4 The Breaking Point   at place3 the hero's flaw ACTS, which causes the SETBACK: the gadget fails, a
+#                          barrier falls between hero and companion, the part is out of reach. The keeper
+#                          says plainly what the hero has not yet learned (the CONDITION). The clock is at
+#                          its worst. The hero is alone and empty-handed.
+#   5 Back to Safety       the hero meets the condition (the PASS), the keeper RELEASES the part, the hero
+#                          and the companion race back against the clock (homecoming, last tick), and the
+#                          hero uses the gadget's SECRET MODE to fit the part (the FINALE). The crisis ends
+#                          (reward), the hero understands the LESSON, and the habit from part 3 comes
+#                          back changed (hero.callback).
+#
+# CAUSALITY: code owns the whole story. One mission (the crisis, the part, the gadget with its two
+# modes, the clock) is drawn together with one flaw (trait, habit, the companion's warning, the keeper's
+# condition, the act that causes the setback, the pass, the lesson). The gadget's secret mode is planted
+# in part 2 (gift), the gadget fails in part 4 (setback), and the secret mode is used in part 5
+# (finale), so the technology is set up before it is needed. The flaw is planted in part 1, shown in
+# part 3, causes the setback in part 4 and is overcome in part 5. The model writes only feelings,
+# manner and small details around these facts.
+#
+# CAST (code values; the Mystery engine's cast fields are reused, as in Fantasy):
+#   {hero}        the reader's hero
+#   {mentor}      who gives the orders and the gadget   (MysteryCase.ally)
+#   {companion}   who joins the hero                    (MysteryCase.decoy)
+#   {guardian}    the keeper of the part; strict about the rules, never cruel (MysteryCase.culprit)
+#   {mentor.role} {companion.role} {guardian.role}  and {X.trait} {X.extra} {X.he} {X.him} {X.his}
+#   {hero.trait} {hero.habit} {hero.callback} {hero.job} (the reader's typed job; only in x.ordinary.job and x.job.* lines)
+#   {world1}..{world4} (everyday futuristic detail, drawn from x.world.<kind>), {job.trial} {job.peril} {job.close}
+#   (lines that use the hero's job; empty without one), {hero.parts} {hero.body} (what a looks / posture slot may mention)
+# THE STORY'S FACTS (one line of x.mission and one line of x.flaw, drawn when the story starts):
+#   {object} {giftname} {stake} {consequence} {call} {gift} {trial} {setback} {release} {finale} {reward}
+#   {tick1} {tick2} {tick3} {tick4} {press2} {press3} {press4} {press5} {peril}
+#   {warning} {condition} {act} {pass} {lesson} {notice} {hesitate} {rule}
+#   {ordinary} {homecoming} {closing} {journey.recap}
+# also {place1} {place2} {place3} {setting} {mood} {idea} {idea.focus} {sound1}.. {sight1}.. {smell1}..
+#
+# x.mission LINE: title => object => giftname => place3 => stake => consequence => call => gift => trial => setback => release => finale => reward => tick1 => tick2 => tick3 => tick4 => press2 => press3 => press4 => press5 => kind
+#   object    the part, with an article ("the ignition coil")
+#   giftname  the gadget, with an article ("a palm-sized repair drone")
+#   place3    where the keeper keeps the part (with its article); every place3 is also listed in x.place.far
+#   stake     part 1, the crisis now
+#   consequence  part 1, what happens to the people the hero knows if the hero fails, and the deadline
+#   call      part 1, the mentor's orders (the part, place3, the keeper, the deadline)
+#   gift      part 2, the mentor hands over the gadget, says its plain use, and says how to wake its secret mode
+#   trial     part 2, at place2 the plain use works and the companion is found
+#   setback   part 4, the gadget fails, a barrier falls between hero and companion, the part is out of reach
+#   release   part 5, the barrier lifts, the gadget wakes again, the keeper steps aside, the hero lifts out the part
+#   finale    part 5, the hero uses the SECRET MODE to fit the part (starts with "There," -- the tick before it names the arrival)
+#   reward    part 5, how the crisis ends
+#   tick1..4  the clock running down: end of part 2, in part 3, in part 4 (the worst), and the arrival in part 5.
+#             Each tick names the places the hero has just passed ({place1}, {place2}) as the trouble reaches them
+#             (never at the start of a sentence: the places begin with "the"). Say "creeping toward", "reached",
+#             "cut off" or "dark", never "under water": the home place may be a roof garden.
+#   press2..5 the stakes, said again: part 2 (right after the decision), part 3 (the last line before the entrance), part 4
+#             (the last line of the part) and part 5 (right after the keeper lets the hero go). Each puts the deadline
+#             back in the reader's mind and names who is waiting. No two parts use the same opening words.
+#   kind      "ship", "station", "colony", "city" or "any": which settings the mission fits. The Setting box is searched for
+#             ship / station / colony words (in that order); nothing found means "city". "any" fits every setting.
+# x.flaw LINE: trait => habit => callback => warning => condition => act => pass => lesson => notice => hesitate => foil => keeper => parting => confession
+#   trait     {self} sentence planted in part 1     habit/callback  shown in part 3 / changed in part 5
+#   warning   part 3, the companion's words         condition       part 4, the keeper's words
+#   act       part 4, what the flaw makes the hero do   pass       part 5, what the hero does instead
+#   lesson    no longer said in the story (the hero's spoken confession replaced it); used only as the confession of a story saved by an earlier build
+#   notice    no longer said in the story (the mentor's spoken parting advice replaced it); still read, so older lines keep working
+#   hesitate  part 1, the hero's hesitation after the orders, showing the flaw in small ({hesitate})
+#   foil      part 2, the companion's trait: the strength the hero lacks (replaces the random x.trait.companion line; written for {companion})
+#   keeper    part 3, the keeper's trait: what the keeper values, which the condition then spells out (replaces x.trait.guardian; written for {guardian})
+#   parting   part 2, right after the mentor's farewell: the mentor's own spoken advice, in a line or two, that the flaw will later run into ({parting})
+#   confession part 5, after the reward: the hero says aloud to the companion what the mission taught, in the hero's own words ({confession}); replaces the narrator's lesson
+# x.link LINE: title => hero's second line => mentor's second line => companion's second line => keeper's second line => aftermath => keeper's role => rule (see the pool, below the missions)
+#   keeper's role   replaces the random x.role.guardian: the keeper's job fits the part that is kept
+#   rule            part 3, right after the keeper is named ({rule}): why the part is kept under lock and cannot simply be handed over
+# THE KEEPER: not a gatekeeper who tests the hero for the sake of it. The keeper guards the PART for a stated safety reason, shares the hero's
+# urgency ("I know how little time there is"), and cannot waive the lock. The flaw's warning / condition / act / pass describe a real
+# procedure the part needs (two keys, an honest readiness report, a long tuning, a code spoken once, a safety cycle, signing for the part) that
+# asks for the opposite of the hero's flaw, and leaving it or forcing it is what trips the lockdown (the setback).
+# Write every field without he, she, his or her for anyone but the hero's name; use names. No similes.
+# Keep every field free of braces other than {names}, of "[" and "]", and of " | ".
+# Never use the words vault or door in a flaw line: the lock is "the lock". Each mission names its own door.
+#
+# SET 31 HAS NO MODEL SLOTS: every sentence is written by code (built from the old slots' stock sentences), and the model only supplies
+# short lists before part 1 (see TemplateFlavorLists) and the [WORLD], [HERO], [ROAD], [PLACE] and [ROADHOME] paragraphs. Flavor values
+# (noun phrases for the middle of a sentence; {Name1} capitalises): {clothes1}-{clothes3} {food1}-{food4} {task1}-{task2} {greeting1}-{greeting2}
+# {farewell1}-{farewell2}, and the Science Fiction's own {gadget1}-{gadget3} (small devices people carry), {sky1}-{sky3} (sights in the sky or out of a window),
+# {lifeform1}-{lifeform2} (harmless alien plants and animals, only ever heard of) and {vehicle1}-{vehicle2} (small vehicles in use). There are no
+# plants or animals in a Science Fiction. [ROAD] = the way between places (part 3), [PLACE] = {place3} (part 4), [ROADHOME] = the way back (part 5).
+
+# MENTOR HABIT LINE: habit => callback. The habit is planted in part 1 ({mentor.trait}) and the callback is shown again at the farewell in part 2, right before the
+#   mentor's spoken parting advice ({mentor.callback}). Both may use the flavor lists (an extra food, plant, animal, gadget, sky sight or gear that nothing else
+#   in the story uses: {food5} {plant7} {animal4} {gadget6} {sky4} {gear4}) and {self} (the mentor), {self.him}, {mentor} and {hero}. Write the verbs in the past
+#   tense so they fit a singular or a plural value ("waited", "watched"), and write each value so it reads right after the words around it.
+@pool x.trait.mentor
+{self} was quick to offer {food5} to anyone who looked worried. => {mentor} would not let {hero} leave without {food5}.
+{self} always kept {gadget6} close at hand, even in the middle of a conversation. => {mentor} set {gadget6} aside for a moment, and looked {hero} in the eye.
+{self} liked to look out at {sky4} whenever there was something to think over. => {mentor} had spent half the night looking out at {sky4}, thinking it over.
+{self} tapped two fingers on whatever was nearest before saying anything that mattered. => {mentor} tapped two fingers on the doorframe, and waited until {hero} was listening.
+{self} never raised a voice, and was listened to all the same. => {mentor} lowered a voice that was already quiet, and {hero} leaned closer to hear.
+
+@pool x.trait.guardian
+{self} was strict about the rules, but never cruel, and had kept the stores longer than anyone could remember.
+{self} spoke seldom, and always meant exactly what was said.
+{self} was tall and still, and did not hurry for anyone.
+{self} was patient and exact, and checked everything twice.
+{self} was stern but fair, and tested everyone who came.
+
+@pool x.role.mentor
+the chief engineer
+the mission commander
+the senior technician
+the flight director
+the chief mechanic
+the systems chief
+
+@pool x.role.companion
+the young cadet
+the apprentice mechanic
+the junior technician
+the cargo hand
+the trainee pilot
+the galley assistant
+the lab assistant
+
+@pool x.role.guardian
+the Quartermaster
+the Stores Chief
+the Supply Chief
+the Keeper of Stores
+the Chief of Supply
+
+# The hero's ordinary world, near place1 (the first place of the story). One list per kind of setting
+# (ship, station, colony, city); the story picks the list that fits the Setting box. x.place.home itself holds
+# them all: the checks use it to know every place name that is not the story's.
+@pool x.place.home
+the crew mess
+the observation deck
+the galley
+the engineering bay
+the crew lounge
+the common room
+the garden deck
+the dock lounge
+the observation ring
+the garden ring
+the transit hall
+the dome commons
+the greenhouse dome
+the mess hall
+the observation dome
+the workshop
+the water hall
+the tram hall
+the market arcade
+the roof garden
+the plaza
+the tower lobby
+the old library hall
+
+@pool x.place.home.ship
+the crew mess
+the observation deck
+the galley
+the engineering bay
+the crew lounge
+the common room
+the garden deck
+
+@pool x.place.home.station
+the dock lounge
+the observation ring
+the garden ring
+the transit hall
+the common room
+the engineering bay
+the galley
+
+@pool x.place.home.colony
+the dome commons
+the greenhouse dome
+the mess hall
+the common room
+the observation dome
+the workshop
+the water hall
+
+@pool x.place.home.city
+the tram hall
+the market arcade
+the roof garden
+the plaza
+the tower lobby
+the old library hall
+the common room
+
+# Where the first trial happens (place2): somewhere on the way, nowhere in particular. Same layout.
+@pool x.place.road
+the long corridor
+the service tunnel
+the cargo bay
+the maintenance shaft
+the lift lobby
+the pipe gallery
+the junction hall
+the transit tube
+the connecting tunnel
+the skybridge
+the tram tunnel
+the long arcade
+the stair tower
+the underpass
+
+@pool x.place.road.ship
+the long corridor
+the service tunnel
+the cargo bay
+the maintenance shaft
+the lift lobby
+the pipe gallery
+the junction hall
+
+@pool x.place.road.station
+the long corridor
+the service tunnel
+the cargo bay
+the transit tube
+the lift lobby
+the pipe gallery
+the junction hall
+
+@pool x.place.road.colony
+the connecting tunnel
+the service tunnel
+the cargo bay
+the pipe gallery
+the lift lobby
+the long corridor
+the junction hall
+
+@pool x.place.road.city
+the skybridge
+the service tunnel
+the tram tunnel
+the long arcade
+the lift lobby
+the stair tower
+the underpass
+
+# Where the keeper keeps the part (place3). Every place3 of x.mission is listed here, so the checks
+# know them (the mission line supplies the place; this list is only for the checks).
+@pool x.place.far
+the spares vault
+the filter store
+the supply depot
+the instrument vault
+the power store
+the city power hall
+the harbor works
+the guidance office
+the mirror workshop
+the pump house
+
+@pool x.trait.companion
+{self} was cheerful and quick to laugh, even when the lights were out.
+{self} was cautious and practical, and always carried a spare cable.
+{self} was brave in small things and shy in large ones.
+{self} was loyal to a fault, and never left a friend behind.
+{self} was clever with circuits and tools, and never at a loss for a plan.
+{self} was gentle and sharp-eyed, and noticed what others passed by.
+
+# A second line about the hero (ordinary life aboard, so it fits the ordinary world) and about the
+# mentor, the companion and the keeper (written for {Self.he}; the verb fits a plural "they").
+@pool x.extra.hero
+{Self.he} kept a small pot of real soil on a shelf, and watered it every day.
+{Self.he} had worked hard for everything and never forgot it.
+{Self.he} knew nearly everyone by name.
+{Self.he} liked a quiet shift and a mug of something warm.
+{Self.he} had never traveled farther than the next district.
+{Self.he} kept a few favorite things in a small metal box.
+{Self.he} rose early and always finished the day's chores first.
+
+@pool x.extra.other
+{Self.he} had worked more shifts than anyone could count.
+{Self.he} knew every story told in that corner of the world.
+{Self.he} never hurried over anything.
+{Self.he} hummed softly while thinking.
+{Self.he} kept an old, worn toolkit close at hand.
+{Self.he} remembered a time when the place had been very different.
+{Self.he} never forgot a kindness.
+{Self.he} never wasted a word.
+{Self.he} could name every star in the sky.
+{Self.he} had a quiet laugh that few people had ever heard.
+
+@pool x.ordinary
+Most shifts near {place1}, {hero} spent the hours {task2}, with {gadget7} within reach, and had never thought to wish for anything else.
+Life near {place1} was calm and orderly: {hero} spent most days {task2}, with {gadget7} within reach, and knew every passage and every face there.
+{hero} had worked near {place1} for as long as anyone could remember, and most days were spent {task2}, with {gadget7} within reach.
+Every shift began the same way near {place1}, with {hero} {task2} and {gadget7} within reach, and {hero} had never thought to wish for anything else.
+
+# When the reader gave the hero a job: {hero.job} is "the ship's mechanic".
+@pool x.ordinary.job
+Life near {place1} was calm and orderly, and {hero}, {hero.job}, spent most days {task2}, with {gadget7} within reach.
+Most shifts near {place1}, {hero}, {hero.job}, spent the hours {task2}, with {gadget7} within reach, and had never thought to wish for anything else.
+{hero}, {hero.job}, had worked near {place1} for as long as anyone could remember, and most days were spent {task2}, with {gadget7} within reach.
+
+# A danger met on the way (part 3): gentle but real, with a near miss and a cost in time. No creatures,
+# nobody hurt. Written with the hero's and the companion's names (never he or she).
+@pool x.peril
+A heavy door ahead began to slide shut with a warning hiss. {hero} caught {companion}'s sleeve and dragged {companion} through the gap just in time, and the door thudded closed behind them, so that they had to find another way around, and it cost them the better part of an hour.
+A loose panel in the floor tilted over a deep shaft with a groan. {hero} flung out an arm and caught {companion} just in time, and they crept along the wall to the far side with pounding hearts.
+The lights died all at once, and the passage filled with thick darkness. They felt their way along the wall until {companion} tripped over a loose cable, and {hero} caught {companion} before the fall, and it took an hour to find a working light.
+A sudden lurch of the floor sent loose crates sliding along the passage. {hero} pulled {companion} flat against the wall just as the crates crashed past, and when the dust settled the way ahead was half blocked, and clearing it took the best part of an hour.
+A vent beside them shrieked and blew out a rush of cold air that stung their eyes. They pressed on half blind, and took a wrong turn in the dark, and by the time {hero} and {companion} found the right way again, a good hour was gone.
+A rung of the ladder snapped under {companion}'s foot, and {companion} dangled by both hands. {hero} seized {companion}'s wrist and hauled {companion} up just in time, and they climbed the long way round with shaking arms, and the minutes ticked away.
+
+@pool x.homecoming
+The way back felt longer than the way out, and {hero} did not slow once.
+{hero} and {companion} hurried back along the same passages, hardly stopping to catch a breath.
+The trip back was a blur of passages and doors, and {hero} and {companion} ran it as fast as tired legs would carry them.
+
+@pool x.closing
+{hero} never forgot that day, or what it taught, and told the story to anyone who would listen.
+From that day on, {hero} was no longer quite the person who had started that shift near {place1}, and no one who knew {hero} would have wished it otherwise.
+The tale of that crisis was told for many years afterward, and it always ended the same way, with {hero} safe at home.
+
+# The hero's flaw, and what it causes. Trait, habit and callback are written for {self}.
+# The keeper's rule is a safety rule (two people at the lock, a full check, a full cycle ...): in space,
+# haste and pride are what the rules are for, so the keeper's condition makes sense, not just a test.
+@pool x.flaw
+{self} was capable and quick, but never asked anyone for help, and took on every problem alone. => {self} waved away every offer of help, and took the heaviest job without a word. => {self} accepted a helping hand gladly, and was glad to share the load. => {companion} said, "{guardian} told me that the lock opens for two people, never for one, because {object} is too delicate for a single pair of hands. I would not like to be the one who tries it alone." => {guardian} said, "I know how little time there is, and I would open it for you this instant if I could. But the lock was made to open for two, and it jams shut for anyone who tries it alone. You have not yet learned what that means." => {hero} would not hear of waiting for help, and waved {companion} back, and reached for the lock alone. => {hero} turned and called for {companion}. "I cannot do this alone," {hero} said. "Will you help me?" => {hero} understood at last that there was no shame in asking for help, and that two could carry what one could not. => {mentor} had long noticed that {hero} never asked anyone for help, and had said so more than once. => {hero} thought of asking {mentor} for a second pair of hands, and then thought better of it, as always, and said nothing. => {companion} was happy to share any load, and thought nothing of asking for a hand. => {guardian} was strict about the rules, and held that no one should take on a hard job alone. => "Remember, {hero}," {mentor} added quietly. "Nobody gets through a job like this alone. When it grows heavy, call for a second pair of hands." => {hero} turned to {companion}. "I used to think that asking for help meant I was not good enough," {hero.he} said. "I could never have done this without you."
+{self} was bold and clever, but loved to boast, and never missed a chance to be called the best. => {self} boasted of every small success, and spoke louder whenever anyone doubted it. => {self} spoke quietly of what had been done, and gave the credit to those who deserved it. => {companion} said, "{guardian} asks every fitter for an honest account of what they can and cannot do, because a fitter who claims too much is the one who breaks {object}. The lock stays shut for anyone who talks big." => {guardian} said, "I know how little time there is, and I want you to have {object}. But I can only give it to a fitter who tells me honestly what they can and cannot do, for that is the fitter who will not break it. You have not yet learned how." => {hero} stood tall and announced that there was no machine in the world {hero} could not fix alone, and that everyone would soon be talking about this day. => {hero} lowered {hero.his} eyes and spoke quietly. "I am afraid," {hero} said, "and I could not have come this far without {companion} and {mentor}. I do not know everything. I came to help." => {hero} understood that true skill was not boasting but telling the truth about what could and could not be done, and that no one succeeded alone. => {mentor} had long noticed that {hero} could not resist a boast, and hoped this day would teach {hero} a little humility. => {hero} had a boast ready on the tip of {hero.his} tongue, and was only half sure it was true. => {companion} was modest and quiet, and let the work speak for itself. => {guardian} was stern but fair, and had no patience for boasting, only for plain truth. => "One more thing," {mentor} added. "Out there, the truth is worth more than a good story. Say what you can do, and what you cannot, and no one gets hurt." => {hero} turned to {companion}. "I talked big the whole way here," {hero.he} said, "and I was scared the whole way here. Thank you for putting up with me."
+{self} began every task with great spirit, but gave up the moment it grew hard. => {self} gave up at the first sign of trouble, and always found a reason to turn back. => {self} kept going when it grew hard, and took one more step, and then one more. => {companion} said, "{guardian} has to tune {object} before anyone can take it, step after step, and it takes a very long time. Most people lose heart and leave before the last step." => {guardian} said, "I know how little time there is, and I would shorten it if I could. But {object} must be tuned through every step, or it will fail the moment it is fitted, and anyone who leaves in the middle must begin again. You have not yet learned how to stay." => When the tuning dragged on and the minutes slipped away, {hero} decided it was hopeless, stopped in the middle of a step, and turned to go back the way {hero} had come. => {hero} stopped, drew a long breath, and turned back to the tuning. "One more step," {hero} said, and took it, and then another. => {hero} understood that being brave did not mean having no fear, but taking one more step in spite of it. => {mentor} had long noticed that {hero} began things with great spirit and gave up when they grew hard, and hoped this task would be different. => {hero} thought of how hard the way ahead would be, and part of {hero} wanted to say no. => {companion} was patient and stubborn, and never left a job half done. => {guardian} was careful and thorough, and finished every check to its very end. => "There will come a point when it all feels hopeless," {mentor} added. "That is the moment to take one more step. Just one. Then another." => {hero} turned to {companion}. "I wanted to quit so many times," {hero.he} said. "Every time, I told myself one more step. It turns out that is all it takes."
+{self} was clever and confident, but so sure of the answer that {hero.he} rarely stopped to hear anyone else out. => {self} talked over other people, and was sure of the way before anyone had finished speaking. => {self} listened to the end of what others said, and was glad of every word. => {companion} said, "{guardian} speaks the release code only once, slowly, and it works only for someone who has heard every word. Anyone who rushes off with half of it jams the lock." => {guardian} said, "I know how little time there is. But I can speak the release code only once, and half a code jams the lock shut. You have not yet learned how to listen." => {companion} called out a warning, but {hero} had already made up {hero.his} mind, and rushed on without hearing a word of it. => {hero} stood very still and listened, to {companion}, to {guardian}, and to the quiet itself, until every word had been heard. => {hero} understood that the wise thing was to listen to the end, for the answer had been spoken all along. => {mentor} had long noticed that {hero} rushed ahead without hearing everyone out, and so said the important things plainly. => {hero} was already planning the route, and had barely heard the end of what {mentor} said. => {companion} was a careful listener, and never forgot a word that was said. => {guardian} spoke seldom, and expected every word to be heard to the end. => "Whoever talks to you out there, let them finish," {mentor} added. "The most important part is usually the last part." => {hero} turned to {companion}. "You tried to warn me, and I would not let you finish," {hero.he} said. "That will not happen again. From now on I hear everyone out."
+{self} was eager and quick, and hated to wait for anything. => {self} never waited for anything, and hurried every task to its end. => {self} waited patiently when waiting was needed, and was never sorry for it. => {companion} said, "The lock runs a full safety cycle before it opens, because {object} would be damaged if it were brought out too soon. It never opens early for anyone, however much of a hurry they are in." => {guardian} said, "I know how little time there is, and I cannot make the cycle any shorter. It must run to its end, and it jams for anyone who forces it. You have not yet learned how to wait." => Before anyone could say a word, {hero} slapped at the controls, too impatient to wait for the cycle to end. => {hero} folded {hero.his} hands, sat down on the cold floor, and waited quietly while the long cycle ran, for as long as it took. => {hero} understood that some good things could not be hurried, and that waiting well was a kind of strength. => {mentor} had long noticed that {hero} could not bear to wait for anything, and knew how much this errand would ask of that. => {hero} wanted to dash off that very moment, and had to hold still to take in the rest. => {companion} was calm and patient, and never hurried what could not be hurried. => {guardian} was unhurried and exact, and never opened anything before its time. => "Some things cannot be rushed," {mentor} added. "If you are told to wait, then wait. The right moment is worth it." => {hero} turned to {companion}. "I always thought that waiting was wasted time," {hero.he} said. "But if I had forced it, we would have lost everything. Waiting was the hard part."
+{self} was kind and hardworking, but did not believe that anyone so ordinary could ever do anything important. => {self} brushed aside every kind word, and said it was nothing much. => {self} accepted every kind word with a smile, and knew it was deserved. => {companion} said, "{guardian} gives {object} only to the one who signs for it and takes charge of it until it is fitted. Anyone who says that someone else should carry it goes away empty-handed." => {guardian} said, "I know how little time there is, and I would sign it over this instant. But this store releases a part only to the person who takes charge of it by name and sees it through, and you have told me that someone else should. You have not yet learned to believe that it can be you." => {hero} stood small and silent, and told {guardian} that surely someone braver and better trained should have come in {hero}'s place. => {hero} stood tall and looked {guardian} in the eye. "I am only an ordinary person," {hero} said, "but I came all this way. Put my name down. I will carry it, and I will not turn back now." => {hero} understood that an ordinary person who kept faith could do extraordinary things. => {mentor} had long noticed that {hero} never believed in {hero.his} own worth, and had chosen {hero} all the same. => {hero} wondered why {mentor} had not chosen someone braver or better trained. => {companion} was warm and steady, and always said that the job could be done. => {guardian} was stern but fair, and believed that anyone who was willing could be trusted. => "I did not choose you by accident," {mentor} added. "Remember that, out there, when you start to doubt yourself." => {hero} turned to {companion}. "I told everyone that someone better should have come," {hero.he} said. "But I came, and I finished it. Maybe ordinary is enough."
+
+# The mission. One line of eighteen fields; see the key at the top of the file.
+@pool x.mission
+The Silent Engines => the ignition coil => a palm-sized repair drone => the spares vault => Without warning, the great engines had fallen silent, and the ship was drifting slowly off its course into the dark. => If {object} was not fitted before the reserve power ran out, the ship would drift beyond the reach of every rescue beacon, and everyone {hero} knew would be stranded far from home with no way back. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it back in time. I cannot leave my station, and I keep coming back to you." => Before {hero} left, {mentor} pressed {giftname} into {hero}'s hands. "It will find any fault in the dark and light the way around it," {mentor} said. "And if you ever must, hold the small blue button down for a slow count of three, and it will carry whatever you set on it into places too narrow for any hand." => When {hero} came to {place2}, every light went out at once, and every hatch ahead looked the same in the dark. A thin voice called out from somewhere nearby. {hero} set the drone aloft, and it hummed ahead, tracing a line of pale light along the one passage that was still sound. At the end of it stood {companion}, {companion.role}, who had been feeling along the walls for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the drone's hum died away, and its small light went dark. A heavy hatch slammed shut between {hero} and {companion}, and {object} slid back out of reach behind the vault door. => The vault door slid open with a long, low sigh, the heavy hatch rose again, and the drone's small light blinked back on. {guardian} stepped aside, and {hero} lifted {object} out with both hands. => There, the housing for {object} lay deep behind a panel, in a space too narrow for any hand. {hero} laid {object} on the drone, remembered {mentor}'s words, and held the small blue button down for a slow count of three. The drone rose with a steady hum, slid into the narrow space, and settled the coil into its housing with a soft click. => The coil caught, the engines woke with a deep, rising hum, and the ship swung slowly back onto its course for home. => Behind them, the lights in {place1} had begun to dim, and the reserve gauge had dropped to three quarters. => By now, {place2} lay in half-dark behind them, and the reserve had fallen to half. => Far away, the gauge sank to its last red sliver, the ship drifted a little farther from home, and {place1} and {place2} stood silent and dark. => {hero} and {companion} reached the engine room with only a sliver of reserve power left, and every light on the ship was dim. => Every moment counted, for the reserve was draining, and the ship was already drifting farther from the rescue beacons. => The time lost on the way could not be won back, for behind them the reserve went on draining. => And all the while the ship drifted on into the dark, and everyone {hero} knew was waiting for the engines to wake. => Not a moment was left to spare, and both of them knew it, for the last of the reserve was nearly gone. => ship
+The Sealed Sections => the filter core => a slim air-sampler wand => the filter store => A strange, sweet haze had begun to seep through the vents, and the automatic doors had sealed every section shut, one after another, to keep it from spreading. => If {object} was not fitted before the clean air ran low, the haze would reach every section, the doors would stay sealed, and everyone {hero} knew would be shut in with thin, stale air. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it back in time. I cannot leave the control hall, and I keep coming back to you." => Before {hero} left, {mentor} placed {giftname} in {hero}'s palm. "It tastes the air, and glows green where the air is clean and amber where it is not," {mentor} said. "And if you ever must, hold the small switch down for a slow count of three, and it will push back the haze and hold a wide bubble of clean air around you." => When {hero} came to {place2}, the haze hung so thick that nothing could be seen beyond arm's reach, and every sealed door looked the same. A faint voice called out from somewhere close. {hero} held up the wand, and it glowed green in a narrow ribbon of clean air that led away between the walls. At the end of it stood {companion}, {companion.role}, who had lost the way in the haze. "Stay close," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the wand's green glow flickered and died, and the wand turned dark. A heavy blast door sealed itself between {hero} and {companion}, and {object} was locked away out of reach behind the store door. => The store door slid open with a long, low sigh, the blast door rose again, and the wand's green glow woke once more. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, in the old garden hall, the haze hung so thick that nothing could be seen. {hero} remembered {mentor}'s words and held the small switch down for a slow count of three. The wand pushed the haze back in a wide bubble of clean air around the old filter housing, and {hero} fitted {object} in place. => The core hummed, the haze thinned and drifted away, and the doors slid open one by one as clean, sweet air flowed through every section. => Behind them, a pale, sweet mist was creeping into {place1}, and the air gauge had slipped to three quarters. => By now, the haze had crept into {place2} and a third of the sections, and the doors stayed sealed. => Far away, the haze reached the control hall, and the air gauge sank to its last red mark, while {place1} and {place2} lay sealed off behind them. => {hero} and {companion} reached the old garden hall with the air gauge on its very last mark, and the haze pressing close on every side. => Every moment counted, for the haze was spreading, and the clean air in the sealed sections was running low. => The time lost on the way could not be won back, for behind them the haze went on spreading. => And all the while the air grew thinner, and everyone {hero} knew was shut in behind the sealed doors, waiting. => Not a moment was left to spare, and both of them knew it, for the clean air was nearly gone. => any
+The Lost Colony => the beacon crystal => a thin star-map visor => the supply depot => The colony's long-range beacon had gone dark, and no signal had gone out or come in for days, so that the supply ships could no longer find the way. => If {object} was not set in its cradle before the last supply ship made its final pass, the colony would drop off every map, and everyone {hero} knew would be left alone on a far planet with no way home. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the beacon tower in time. I cannot leave the dome, and I keep coming back to you." => Before {hero} left, {mentor} slipped {giftname} over {hero}'s eyes. "It draws the shape of any place in lines of light, even in the dark," {mentor} said. "And if you ever must, hold the small tab down for a slow count of three, and it will reach out and wake any sleeping machine within sight." => When {hero} came to {place2}, the lights had gone out, and every tunnel branched and looped until no way looked more likely than any other. A faint voice called out from somewhere in the dark. {hero} pulled the visor down, and it drew a map in thin lines of light, showing the one tunnel that still led through. At the end of it stood {companion}, {companion.role}, who had been walking in circles for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the visor's lines of light blurred and faded, leaving nothing but black. A heavy door slid shut between {hero} and {companion}, and {object} was locked away out of reach behind the depot door. => The depot door slid open with a long, low sigh, the heavy door rose again, and the lines of light flickered back across the visor. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, at the top of the beacon tower, the old controls were dark and dead. {hero} set {object} in its cradle, remembered {mentor}'s words, and held the small tab down for a slow count of three. The visor reached out and woke the controls one by one, until the whole beacon stood lit. => A bright signal raced out into the dark, and far above, the last supply ship turned toward the colony at last. => Behind them, the lights of {place1} had gone out to save power, and one dome after another was following. => By now, the supply ship's final pass was only a day away, and {place2} lay dark behind them. => Far away, the supply ship swung toward its final pass, and still the colony sent out no signal, while {place1} lay dark and silent. => {hero} and {companion} reached the beacon tower just as the supply ship came round for the last time, and the sky was still dark. => Every moment counted, for the supply ship was drawing nearer, and without the beacon the colony would soon vanish from every map. => The time lost on the way could not be won back, for above them the supply ship drew nearer to its final pass. => And all the while the supply ship flew on toward its last pass, and everyone {hero} knew waited under the dark sky. => Not a moment was left to spare, and both of them knew it, for the supply ship was almost upon the colony. => colony
+The Meteor Maze => the navigation core => a gray tractor glove => the instrument vault => The ship had drifted into a great field of tumbling rocks, and the navigation computer had gone blind, so that no one could steer a safe way through. => If {object} was not fitted before the ship reached the thickest part of the field, the ship would have to shut down and sit helpless among the rocks, and everyone {hero} knew would be trapped there with no way out. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it back in time. I cannot leave the helm, and I keep coming back to you." => Before {hero} left, {mentor} slid {giftname} onto {hero}'s hand. "Point it at anything that floats, and it will draw it gently to you," {mentor} said. "And if you ever must, hold the grip down for a slow count of three, and it will sweep a whole room clear and hold everything steady." => When {hero} came to {place2}, the gravity flickered, and loose crates drifted into the passage until it was clogged from wall to wall. A thin voice called out from the far side. {hero} pointed the glove at the nearest crate, and it floated gently into {hero}'s hand and out of the way, one after another, until a clear path lay open. At the end of it clung {companion}, {companion.role}, who had been holding a rail for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the glove went limp and heavy on {hero}'s hand. A heavy hatch slammed shut between {hero} and {companion}, and {object} slid back out of reach behind the vault door. => The vault door slid open with a long, low sigh, the heavy hatch rose again, and the glove tingled back to life. {guardian} stepped aside, and {hero} lifted {object} out with both hands. => There, the gravity had failed, and crates and tools drifted through the air between the doorway and the empty housing. {hero} remembered {mentor}'s words and held the grip down for a slow count of three. The glove swept every drifting thing gently aside and held it steady, while {hero} slid {object} home with a firm click. => The core woke, the display filled with a clear green path, and the ship slid smoothly out of the rocks and into open space. => Behind them, the first small rocks were already tapping against the hull, and the sound carried down through {place1}. => By now, the rocks were thicker, and the steady patter of them rang along {place2}. => Far away, the ship slowed to a crawl among the thickening rocks, and the patter of rocks filled {place1} and {place2} behind them. => {hero} and {companion} reached the navigation room just as the ship drifted into the thickest part of the field, and the whole hull rang. => Every moment counted, for the ship was drifting deeper into the field, and the computer still could not find a way through. => The time lost on the way could not be won back, for beyond the hull the rocks went on tumbling closer. => And all the while the ship drifted on into the thick of the field, and everyone {hero} knew held on and waited. => Not a moment was left to spare, and both of them knew it, for the ship was nearly at the heart of the field. => ship
+The Cold Dark => the spare power cell => a slim thermal cutter => the power store => The main power cell had failed, and the heaters were fading, so that every corridor grew colder by the hour. => If {object} was not fitted before the last of the heat gave out, everything would freeze, and everyone {hero} knew would be shivering in the dark with nowhere warm to go. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it back in time. I cannot leave the heat room, and I keep coming back to you." => Before {hero} left, {mentor} set {giftname} in {hero}'s hand. "It cuts through ice and rust alike, and it will not harm anything that lives," {mentor} said. "And if you ever must, hold the trigger down for a slow count of three, and it will pour out a wide, soft heat, enough to thaw a frozen lock or a whole cold room." => When {hero} came to {place2}, a hatch ahead was frozen shut under a skin of white frost, and a thin voice called out from the other side. {hero} touched the cutter to the edge, and a line of orange light melted the frost away, and the hatch swung open. Out stumbled {companion}, {companion.role}, who had been shut in the cold for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the cutter's glow faded to a cold gray. A heavy shutter crashed down between {hero} and {companion}, and {object} was locked away out of reach behind the store door. => The store door slid open with a long, low sigh, the shutter rose again, and the cutter's orange glow came back. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, the housing for {object} was packed in a thick shell of ice, and its latch was frozen solid. {hero} remembered {mentor}'s words and held the trigger down for a slow count of three. A wide, soft heat poured out, the ice melted away, and {hero} slid {object} into place. => The new cell hummed, the heaters glowed red one by one, and warmth flowed back through every corridor. => Behind them, the heaters in {place1} had already faded to a faint warmth. => By now, frost was creeping across the windows of {place2}, and breath hung in the air. => Far away, the last heater sputtered and dimmed, and the cold settled over everything, from {place1} to {place2}. => {hero} and {companion} reached the heat room with frost on their sleeves and the last of the warmth nearly gone. => Every moment counted, for the heaters were failing one by one, and the cold crept further along every passage. => The time lost on the way could not be won back, for behind them the cold went on creeping in. => And all the while the cold deepened, and everyone {hero} knew huddled in the dark and waited for the heat. => Not a moment was left to spare, and both of them knew it, for the cold had already reached their bones. => any
+The Dark Grid => the grid regulator => a slim wrist-scanner => the city power hall => Without warning, the city's great power grid had begun to fail, and tower by tower the lights, the lifts and the sky-trams were going dark. => If {object} was not fitted before the last of the grid gave out, the whole city would sit in the dark with no heat, no light and no way to call for help, and everyone {hero} knew would be stranded there. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the central tower in time. I cannot leave the control room, and I keep coming back to you." => Before {hero} left, {mentor} fastened {giftname} around {hero}'s wrist. "It lights every live wire blue and every dead one red, even through a wall," {mentor} said. "And if you ever must, hold the small ring down for a slow count of three, and it will wake any sleeping machine within reach." => When {hero} came to {place2}, the lights went out and the lifts stopped, and every stair and bridge looked the same in the dark. A thin voice called out from somewhere nearby. {hero} raised the scanner, and it glowed blue along the one wire that still carried power, and {hero} followed it through the dark. At the end of it stood {companion}, {companion.role}, who had been feeling along the walls for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the scanner's blue glow went out. A heavy shutter crashed down between {hero} and {companion}, and {object} was locked away out of reach behind the hall door. => The hall door slid open with a long, low sigh, the shutter rose again, and the scanner's blue glow came back. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, at the foot of the central tower, the great grid controls were dark and dead. {hero} set {object} in its housing, remembered {mentor}'s words, and held the small ring down for a slow count of three. The scanner reached out and woke the controls one by one, until the whole grid hummed. => Light spread out across the city, tower by tower, and the lifts and sky-trams began to move again. => Behind them, the lights of {place1} had gone out, and tower after tower was following. => By now, half the city lay in darkness, with {place2} among it, and the lifts had stopped. => Far away, the last bright tower dimmed, and the city sank deeper into the dark, so that {place1} and {place2} could no longer be seen. => {hero} and {companion} reached the central tower with only a few lights left burning in the whole city. => Every moment counted, for the grid was failing, and the dark was spreading tower by tower. => The time lost on the way could not be won back, for behind them the dark went on spreading. => And all the while the lights went out one by one, and everyone {hero} knew waited in the dark. => Not a moment was left to spare, and both of them knew it, for the last of the city's lights could go out at any moment. => city
+The Rising Tide => the floodgate motor => a coiled grip-line => the harbor works => Without warning, the great sea wall's floodgates had jammed open, and the tide was creeping up through the lower streets of the city. => If {object} was not fitted before the tide reached the upper town, the water would flood every street and every cellar, and everyone {hero} knew would be driven from home with nowhere dry to go. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the sea wall in time. I cannot leave the tide room, and I keep coming back to you." => Before {hero} left, {mentor} clipped {giftname} to {hero}'s belt. "It throws a thin line to any anchor and draws you safely across," {mentor} said. "And if you ever must, hold the trigger down for a slow count of three, and it will haul any heavy thing into place as if it weighed nothing." => When {hero} came to {place2}, a stretch of the way had washed out, and a wide gap of dark water ran where it had been. A faint voice called out from the far side. {hero} aimed the grip-line at a post across the gap, and it shot out and drew {hero} safely over. There stood {companion}, {companion.role}, who had been waiting on the far side for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the grip-line went slack and heavy in {hero}'s hand. A heavy gate crashed down between {hero} and {companion}, and {object} was locked away out of reach behind the works door. => The works door slid open with a long, low sigh, the gate rose again, and the grip-line tightened in {hero}'s hand. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, the housing for {object} lay on a high ledge, far above the rising water. {hero} remembered {mentor}'s words and held the trigger down for a slow count of three. The line hauled {object} up to the ledge as if it weighed nothing, and {hero} settled it into its housing with a firm click. => The motor caught, the great floodgates ground slowly shut, and the tide turned back from the city. => Behind them, the water had crept up to the first doorsteps of the lower streets, and was spreading toward {place1}. => By now, the water covered the lower streets to the knee, the walkways were awash, and the flood had reached {place2} behind them. => Far away, the water crept up the slope toward the upper town, and {place1} and {place2} lay cut off by the flood. => {hero} and {companion} reached the sea wall with the water already at the very top step. => Every moment counted, for the tide was rising, and the lower streets were already filling. => The time lost on the way could not be won back, for behind them the tide went on rising. => And all the while the tide crept higher, and everyone {hero} knew waited in the upper town. => Not a moment was left to spare, and both of them knew it, for the water was nearly at the foot of the upper town. => city
+The Blank Streets => the guidance core => a palm-sized light-pen => the guidance office => Without warning, every guide-lamp and street sign in the city had gone blank, and no one could tell which way led home. => If {object} was not fitted before the last guide-lamp faded, the whole city would be lost in its own streets, and everyone {hero} knew would wander in the dark with no way to find home. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the central square in time. I cannot leave the signal room, and I keep coming back to you." => Before {hero} left, {mentor} pressed {giftname} into {hero}'s palm. "It draws an arrow of light on any wall, and the arrow stays until you wipe it away," {mentor} said. "And if you ever must, hold the tip down for a slow count of three, and it will wake every dead sign and guide-lamp within sight." => When {hero} came to {place2}, the signs had all gone blank, and every turning looked just like the last. A faint voice called out from somewhere close by. {hero} drew an arrow of light on the wall, and then another, and the glowing arrows led through the maze of lanes to the one way out. At the end of it stood {companion}, {companion.role}, who had been going round in circles for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the light-pen's glow dimmed to nothing. A heavy shutter crashed down between {hero} and {companion}, and {object} was locked away out of reach behind the office door. => The office door slid open with a long, low sigh, the shutter rose again, and the light-pen's glow came back. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, in the central square, the great signal mast stood dark and still. {hero} set {object} in its housing, remembered {mentor}'s words, and held the tip down for a slow count of three. The light-pen reached out and woke every sign and guide-lamp in the square, and then the streets beyond, one after another, until the whole city glowed. => Arrows of light spread down every street, and the signs came back to life, and the way home was clear again. => Behind them, the guide-lamps near {place1} had begun to fade, one after another. => By now, half the signs had gone blank, {place2} among them, and the streets lay quiet. => Far away, the last bright guide-lamp dimmed, and the way back to {place1} could no longer be found. => {hero} and {companion} reached the central square just as the last guide-lamp faded. => Every moment counted, for the lamps were fading, and soon no one in the city would be able to find the way home. => The time lost on the way could not be won back, for behind them the lamps went on fading. => And all the while the lamps went out, and everyone {hero} knew wandered the blank streets, lost. => Not a moment was left to spare, and both of them knew it, for only a few lamps were still lit. => city
+The Failing Mirrors => the mirror motor => a rod-shaped sun-lamp => the mirror workshop => Without warning, the great mirrors that carried sunlight into the station had stopped turning, and one ring after another was falling into shadow. => If {object} was not fitted before the last ring went dark, the gardens would wither and the air would grow thin, and everyone {hero} knew would be left in the cold with no light to see by. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the mirror tower in time. I cannot leave the ring control, and I keep coming back to you." => Before {hero} left, {mentor} set {giftname} in {hero}'s hand. "It makes a warm circle of light wherever you point it," {mentor} said. "And if you ever must, hold the button down for a slow count of three, and it will push on anything stuck, as gently or as strongly as a hand." => When {hero} came to {place2}, the ring had fallen into deep shadow, and every passage ahead looked the same in the dark. A thin voice called out from somewhere nearby. {hero} pointed the sun-lamp ahead, and it made a warm circle of light that led along the one passage still open. At the end of it stood {companion}, {companion.role}, who had been feeling along the walls for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the sun-lamp's warm light faded to a cold gray. A heavy bulkhead slid shut between {hero} and {companion}, and {object} was locked away out of reach behind the workshop door. => The workshop door slid open with a long, low sigh, the bulkhead rose again, and the sun-lamp's warm light came back. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, at the base of the great mirror, the old wheel had frozen solid on its axle. {hero} set {object} in its housing, remembered {mentor}'s words, and held the button down for a slow count of three. The sun-lamp pushed on the wheel, gently and then strongly, until it turned. => The motor caught, the great mirror swung round, and sunlight poured back into the station, ring after ring. => Behind them, the outermost ring had already slipped into shadow, and the dimness was creeping toward {place1}. => By now, three rings lay dark, {place2} among them, and the gardens had begun to droop. => Far away, another ring dimmed, and the shadow crept toward the center, over {place1} and {place2}. => {hero} and {companion} reached the mirror tower with only one ring still in the light. => Every moment counted, for the rings were falling into shadow one after another, and the gardens would not last long. => The time lost on the way could not be won back, for behind them the shadow went on spreading. => And all the while the shadow crept inward, and everyone {hero} knew waited in the growing cold. => Not a moment was left to spare, and both of them knew it, for only one ring was left in the light. => station
+The Quiet Pumps => the pump rotor => a slim water-wand => the pump house => Without warning, the station's water pumps had stopped, and the taps on every ring were running dry. => If {object} was not fitted before the great tank ran empty, the gardens would wither and the taps would stay dry, and everyone {hero} knew would be left thirsty with no water to share. => "{Object} is locked away in {place3}, and {guardian}, {guardian.role}, has charge of it," {mentor} said. "Someone must bring it to the pump deck in time. I cannot leave the ring control, and I keep coming back to you." => Before {hero} left, {mentor} placed {giftname} in {hero}'s palm. "It glows blue wherever there is water, even behind a wall," {mentor} said. "And if you ever must, hold the small switch down for a slow count of three, and it will coax any stuck valve open." => When {hero} came to {place2}, a hatch ahead was jammed shut, and a thin voice called out from behind it. {hero} held the wand to the hatch, and it glowed blue along a jammed pin, and {hero} worked the pin free until the hatch swung open. Out stumbled {companion}, {companion.role}, who had been shut in for hours. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the water-wand's blue glow died. A heavy bulkhead slid shut between {hero} and {companion}, and {object} was locked away out of reach behind the pump house door. => The pump house door slid open with a long, low sigh, the bulkhead rose again, and the water-wand's blue glow came back. {guardian} stepped aside, and {hero} lifted {object} from its shelf with both hands. => There, the old main valve stood rusted shut, and the pipes beyond it were silent. {hero} set {object} in its housing, remembered {mentor}'s words, and held the small switch down for a slow count of three. The wand coaxed the valve open, and the pump rotor began to turn. => The pump caught, water rushed through the pipes, and the taps on every ring ran full again. => Behind them, the water gauge on the first ring had already dropped to three quarters, and the taps in {place1} ran slow. => By now, the gauge had fallen to half, the taps in {place2} had run dry, and the gardens had begun to droop. => Far away, the great tank showed its last inch of water, and the taps in {place1} and {place2} stayed dry. => {hero} and {companion} reached the pump deck with the tank almost dry. => Every moment counted, for the tank was draining, and the pipes along every ring were running thin. => The time lost on the way could not be won back, for behind them the tank went on draining. => And all the while the tank drained, and everyone {hero} knew waited thirsty, with empty cups. => Not a moment was left to spare, and both of them knew it, for not another day's water was left in the pipes. => station
+
+# What ties the hero and the mentor to the crisis. One line per mission, found by its title:
+#   title => the hero's second line (part 1, ordinary life: what the hero loves or notices, about the thing that is about to fail)
+#            => the mentor's second line (part 1: the mentor's own link to the part and the crisis)
+#            => the companion's second line (part 2, right after the companion is found: what the companion saw or knew of the crisis)
+#            => the keeper's second line (part 3: the keeper's own link to the store)
+#            => aftermath (part 5, the closing slot's example: a calm sight or sound of this crisis being over; a noun phrase)
+# Both are written with names (never he or she) and none mentions the alarm, the crisis or the part itself. They replace the
+# hero's, the mentor's and the companion's random background lines (x.extra.hero, x.extra.other) when the mission has a line here, and
+# a hero who is a machine keeps x.extra.machine. A mission without a line here simply keeps the random ones.
+@pool x.link
+The Silent Engines => {hero} liked to stand near the engine room and feel the deep hum of the engines through the floor. => {mentor} had kept the engines running for longer than {hero} had been aboard, and knew every part of them by its sound. => {companion} had learned the sound of every engine by heart, and had been the first to notice when the hum stopped. => {guardian} had kept the spares for years, and knew exactly where every engine part lay. => the deep, steady hum of the engines => the Engine Stores Chief => {Object} was kept under lock because a coil fitted before it was ready could burn out the very engines it was meant to restart.
+The Sealed Sections => {hero} liked the clean, cool smell of the air in the long passages, and noticed at once whenever it changed. => {mentor} had written the air rules for every section, and checked the filters every week. => {companion} had helped change the filters in every section, and knew where the air was thinnest. => {guardian} had kept the filters in store for years, and counted every one twice. => the soft hiss of clean air in the vents => the Life Support Warden => {Object} was kept under lock because a core fitted before it was ready could foul the air in every section.
+The Lost Colony => {hero} often climbed to a high window at dusk to watch for the supply ships coming in. => {mentor} had tended the colony's beacon for years, and had guided every supply ship home with its light. => {companion} had watched the beacon light from the dome windows every night, and had noticed it flicker long before it failed. => {guardian} had kept the depot's beacon parts for years, and polished each one by hand. => the beacon's steady light across the dark sky => the Depot Warden => {Object} was kept under lock because a crystal that was knocked or set wrongly would lose its light for good.
+The Meteor Maze => {hero} liked to watch the stars and the drifting rocks slide past the window, and to guess which would come closest. => {mentor} had steered through rock fields before, and trusted the navigation core more than any chart. => {companion} had spent many quiet hours with the old star charts, and could name the rocks that crossed the lane. => {guardian} had kept the navigation instruments for years, and never lent one out without a signature. => the calm green glow of the navigation display => the Instrument Keeper => {Object} was kept under lock because a core fitted before it was ready could steer the ship straight into the rocks.
+The Cold Dark => {hero} always kept a warm scarf close at hand, and liked the glow of the heaters on a cold shift. => {mentor} had looked after the heaters for years, and could tell the warmth of any room just by stepping into it. => {companion} had been the first to feel the heaters fade, and knew just how fast the cold was spreading. => {guardian} had kept the power store for years, and checked every cell twice a week. => the soft red glow of the heaters along the corridors => the Power Warden => {Object} was kept under lock because a cell joined up before it was ready could overload and burn out in a moment.
+The Dark Grid => {hero} liked to watch the towers light up one by one at dusk. => {mentor} had spent years looking after the power grid, and knew every tower on it. => {companion} had been working the lifts when the lights failed, and knew every stair and bridge by touch. => {guardian} had kept the grid's spare parts for years, and knew the number of every one. => the towers shining one by one across the city => the Grid Warden => {Object} was kept under lock because a regulator joined to the grid before it was ready could black out every tower at once.
+The Rising Tide => {hero} liked to walk along the sea wall at dusk and watch the tide come in. => {mentor} had watched the tides from the tide room for years, and could name the hour of every high water. => {companion} had watched the tide gauges all morning, and had seen the water begin to climb. => {guardian} had kept the harbor works for years, and knew every motor and gate by sound. => the slow, quiet lap of the harbor water against the wall => the Harbor Works Chief => {Object} was kept under lock because a motor started before it was ready could jam the floodgates shut for good.
+The Blank Streets => {hero} knew the winding lanes of the city by heart, and was proud never to need a sign. => {mentor} had set every guide-lamp and street sign in the city, and kept them all in order. => {companion} had walked those lanes a thousand times, and had never once looked at a sign. => {guardian} had kept the guidance office for years, and filed every street map by hand. => the guide-lamps glowing along every street => the Guidance Office Chief => {Object} was kept under lock because a core set the wrong way could send every guide-light in the city pointing the wrong way.
+The Failing Mirrors => {hero} liked to sit in the warm patch of sunlight that the great mirrors threw across the garden ring. => {mentor} had turned the great mirrors by hand as a young trainee, and still checked them every day. => {companion} tended the garden ring, and had felt the light fade before anyone else did. => {guardian} had kept the mirror workshop for years, and knew the weight of every wheel. => a last warm band of sunlight across the garden ring => the Workshop Chief => {Object} was kept under lock because a motor fitted before it was ready could crack the great mirror it was meant to turn.
+The Quiet Pumps => {hero} liked the sound of water running through the pipes, and could tell a good pump from a tired one by the hum. => {mentor} had kept the pumps and pipes running for many years, and knew every valve by name. => {companion} had been testing the taps on every ring, and knew just how little water was left. => {guardian} had kept the pump house for years, and could tell a sound valve from a sick one by ear. => the gentle sound of water running through the pipes => the Pump House Chief => {Object} was kept under lock because a rotor fitted before it was ready could tear the whole pump apart.
+
+# The sounds, sights and smells a Science Fiction falls back on when the model's own are not usable
+# (the common pools are about kitchens and farms; these fit the year 2400).
+@pool x.sound
+the hum of a cooling fan
+the soft chime of a distant console
+the hiss of a sliding door
+the whir of a small drone overhead
+the click of a cooling vent
+the quiet whine of a power coil
+the faint murmur of the air system
+the steady pulse of a status light
+
+@pool x.sight
+the glow of a status panel
+the pale blue of a light-strip
+the shine of polished metal
+the glint of a sealed hatch
+the pale glow of a holographic map
+the long line of ceiling lamps
+the bright stripe of a marker light
+the slow turn of a distant antenna
+
+@pool x.smell
+the smell of warm metal
+the scent of clean recycled air
+the smell of hot dust on a fan
+the faint tang of ozone
+the smell of new plastic
+the cool smell of filtered air
+the smell of oil and metal
+the smell of coffee from a galley
+
+# Everyday detail of the world, four lines drawn per story (parts 1, 2, 3 and 5), by kind of setting. They
+# describe how the place is built, never whether the power is on, so they fit before and during the crisis.
+@pool x.world.ship
+Bundles of cable and pipe ran along the walls, each one tagged with a small label.
+The walls were lined with rounded panels of brushed metal, and a thin seam of light-strip ran along the ceiling.
+Every doorway was fitted with a sliding hatch, and every hatch bore a small panel of status lamps.
+Through the ship's long windows, the stars stood very still and very far away.
+A map of the ship was etched into the wall at every junction, with a small mark showing where the viewer stood.
+The floors were ribbed with grip-strips, worn smooth by years of boots.
+Each compartment was numbered in bold, patient letters, and each number led on to the next.
+A narrow rack of tethers hung by every hatch, in case the gravity ever failed.
+
+@pool x.world.station
+Round windows along the rim looked out on the slow, silent turn of the stars.
+Wide tube-ways joined one ring to the next, and silent carriers slid along them on rails of light.
+Every ring was built around a garden of pale green leaves, tended by hand.
+The walls were pale and curved, so that the corridor seemed to rise gently in both directions.
+Thin cables ran in neat bundles along every wall, each one tagged with a small label.
+Through a viewport, docking arms stretched out from the rim like the spokes of a wheel.
+Long rows of narrow windows looked out on the stars, and a thin edge of sunlight lay along each sill.
+Clear tubes of water ran up the walls to the gardens, and every pipe was marked with a number.
+
+@pool x.world.colony
+Beyond the clear dome, the hills lay quiet under a pale and distant sun.
+Wide pipes ran between the domes, and each one was wrapped in a thick skin of silver foil.
+Rows of low gardens grew under the curved glass, watered by thin lines of silver tubing.
+Every dome was joined to the next by a long, round tunnel with a window at each end.
+Beyond the dome, tall masts topped with slow-turning dishes stood in a ring around the settlement.
+A fine gray dust lay along every sill, and no one had ever quite managed to sweep it away.
+Thin cables ran in neat bundles along every wall, each one tagged with a small label.
+The floors were laid with grippy gray tiles, worn smooth by years of boots.
+
+@pool x.world.city
+Slim towers of glass and pale metal rose on every side, joined high above by curving skybridges.
+Silver delivery drones glided between the towers along their narrow lanes high above the street.
+Glass lifts ran up and down the sides of the towers, and every one had a small garden in its corner.
+Moving walkways ran along the streets, worn smooth by many years of feet.
+On every corner stood a slim guide-post with a round lens at the top, turning slowly.
+Green roofs and hanging gardens covered the lower buildings, and small bridges of glass joined one rooftop to the next.
+The old stone of the city's first streets still showed here and there beneath the shining new floors.
+A line of sky-trams ran on slender rails high above the avenues.
+
+# Lines that make use of the hero's job (empty when the reader gave none): after the first trial, after the
+# danger on the way, and near the end. {hero.job} is "the robot", "the ship's mechanic" ...
+@pool x.job.trial
+Being {hero.job}, {hero} knew how to keep a steady head when things went wrong.
+{hero}, {hero.job}, had met trouble before, and did not let it show.
+It was the kind of trouble that {hero.job} learns to handle, and {hero} handled it.
+
+@pool x.job.peril
+All the years of being {hero.job} had taught {hero} to move quickly and think clearly.
+{hero}, {hero.job}, did not waste a moment, and did not panic.
+Even {hero.job} could be shaken by a moment like that, and {hero} took a long breath before going on.
+
+@pool x.job.close
+And {hero}, {hero.job}, went back to work as though nothing had happened, though everyone knew that something had.
+Being {hero.job} was never quite the same to {hero} again, for {hero} knew now what it could mean.
+People came to {hero}, {hero.job}, to hear the tale, and {hero} always told it.
+
+# A second line about the hero when the hero's job says the hero is a machine (a robot, an android ...).
+@pool x.extra.machine
+{Self.he} ran a quiet check of every system before each shift.
+{Self.he} kept one small tool in a hand-slot, polished bright.
+{Self.he} hummed softly while thinking, and the hum rose and fell with every thought.
+{Self.he} had never traveled farther than the next district.
+{Self.he} knew nearly everyone by name, and nearly everyone knew {self} in return.
+{Self.he} kept a few favorite things in a small metal box.
+
+# The reader's three choices before each part (keys are the part number plus 30, so they do not mix
+# with the Mystery's, the Romance's or the Fantasy's). The story sentence ({idea}) is in the past tense.
+@ideas 32
+{hero} checks every strap and seal on a pack of tools | {hero} checked every strap and seal on a pack of tools.
+{hero} asks {mentor} one last question about the plan | {hero} asked {mentor} one last question about the plan.
+{hero} takes a last look around {place1} before leaving | {hero} took a last look around {place1} before leaving.
+
+@ideas 33
+{hero} presses on steadily and talks with {companion} along the way | {hero} pressed on steadily and talked with {companion} along the way, while {sky2} slid slowly past the windows.
+{hero} stops at each junction to check the way ahead | {hero} stopped at each junction to check the way ahead, and {vehicle2} went by on its own route without a glance.
+{hero} hurries along while there is still time | {hero} hurried along while there was still time.
+
+@ideas 34
+{hero} steps boldly into {place3} | {hero} stepped boldly into {place3}.
+{hero} asks {companion} to wait at the entrance and goes in alone | {hero} asked {companion} to wait at the entrance and went in alone.
+{hero} goes in quietly, hoping to speak with {guardian} politely | {hero} went in quietly, hoping to speak with {guardian} politely.
+
+@ideas 35
+{hero} sits quietly for a moment and thinks it all through | {hero} sat quietly for a moment and thought it all through.
+{hero} looks across at {companion} and finds courage there | {hero} looked across at {companion} and found courage there.
+{hero} thinks of everyone waiting at home and of how much {mentor} trusted {hero} | {hero} thought of everyone waiting at home and of how much {mentor} had trusted {hero}.
+
+# ---------------------------------------------------------------------------
+# SET 31 -- the Science Fiction set (Mini Story, five parts)
+# ---------------------------------------------------------------------------
+@set 31
+
+@part 1 The Alarm
+It was {pick: a quiet morning | a long afternoon | a calm evening} in {setting}, and {hero} was {task1}. {pick: In the distance, | All around, | Nearby,} {sound1} {pick: hummed on | filled the air | carried down the passage}, and {sight1} {pick: caught the eye | drew the eye | held the eye}. {pick: The air carried | Over everything hung | Faintly, there was} {smell1}.
+[WORLD]
+{hero.trait} {hero.extra} {pick: Most people wore {clothes1} or {clothes2}, and no one gave it a thought. | People dressed in {clothes1} or {clothes2}, whatever the shift. | The usual dress was {clothes1} or {clothes2}, and it was seldom changed.} {pick: A meal usually meant {food1} or {food2}. | Most days began with {food1} and ended with {food2}. | A day was often measured by {food1} at the start and {food2} at the end.}
+{ordinary} {world1} {pick: Through the nearest window, {sky1} could be seen, calm and far away. | Past the glass, {sky1} hung in the distance, as it had every day. | Beyond the window, {sky1} drifted slowly into view.} {pick: A person was seldom without {gadget1} or {gadget2}. | Most people kept {gadget1} close at hand, or {gadget2} at the belt. | Nearly everyone carried {gadget1}, or at least {gadget2}.}
+{pick: Then an alarm began to sound. | Then, all at once, the lights dipped and an alarm sounded. | Then, from somewhere close by, an alarm began to wail.} {stake} {consequence}
+Soon after, {mentor}, {mentor.role}, came hurrying to {place1} with a grave face. {mentor.trait} {mentor.extra} {pick: {mentor}'s face was drawn, and the eyes were steady and tired. | {mentor}'s voice was low and calm, though the hands were not quite still. | {mentor}'s jacket was creased, and the eyes were full of care.} "{Greeting1}, {hero}," {mentor} said quietly.
+{call}
+{hesitate} The alarm went on sounding, and {hero} could think of nothing but {object}, and the long way to {place3}.
+
+@part 2 Plunged In
+{pick: Before the alarm sounded again, {hero} had made up {hero.his} mind. | A moment later, {hero} knew what had to be done. | There was no time left to wonder, and the choice was made.} {idea} {pick: {hero} went about it quietly, with a careful and steady hand. | {hero} took care over every small thing, and said very little. | {hero} moved quickly, thinking of the way ahead.}
+[HERO]
+{press2}
+{gift}
+{pick: {mentor}'s eyes were bright, and the smile was a little sad. | {mentor}'s hands rested a moment on {hero}'s shoulders, warm and steady. | {mentor}'s voice was quiet, and the goodbye was a short one.} "{Farewell1}, {hero}," {mentor} said. {mentor.callback} {parting}
+{pick: At last, | Soon after, | Then,} {hero} set out, and {sound2} {pick: grew faint behind {hero} | faded behind {hero} | drifted away behind {hero}}, and the light {pick: shifted a little as {hero} went. | grew softer along the way. | changed as the passage turned.} {pick: Overhead, {vehicle1} went by on its usual route. | Just then, {vehicle1} passed close by, and no one gave it a glance. | Near the door stood {vehicle1}, parked and waiting.} {pick: Somebody called, "{Greeting2}!" and {hero} could only wave. | "{Greeting2}!" came a voice from the crowd, and {hero} nodded without stopping. | A passerby said, "{Greeting2}," and was gone before {hero} could answer.}
+{trial} {job.trial}
+{companion.trait} {companion.extra} {pick: {companion}'s face was tired but cheerful, and the thanks were warm and short. | {companion}'s laugh was a little shaky, and the smile was glad. | {companion}'s eyes were bright with relief, and the voice was quick and warm.} {pick: {hero} felt nervous, but a little braver for the company. | {hero} felt a small, steady hope, and was glad not to be alone. | {hero} felt both afraid and curious, and the two feelings kept pace side by side.}
+Together, {hero} and {companion} headed for {place3}. {world2} {tick1}
+
+@part 3 Against the Odds
+{idea} {pick: {hero} watched the passage unwind, and the minutes went by. | {hero} glanced back now and then, and thought of everyone at home. | The minutes slipped away, and {hero} kept watch on every turn.} {pick: As the way wore on, | Little by little, | Deeper in,} {sight2} {pick: shifted in the changing light | seemed to change shape | looked different than before}, and the air {pick: grew a little cooler. | felt thin and dry. | carried the hum of distant machines.}
+[ROAD]
+{peril} {job.peril}
+{world3} {tick2}
+{hero.habit} {pick: It did no harm yet, but {companion} noticed. | It was a small thing, and no one minded. | {companion} said nothing about it, but {companion} saw.}
+{pick: Later, | At the halfway point, | When the lights began to dim,} they stopped, and {companion} had {food3}, and {pick: said the meal was better than it looked. | made the meal last. | offered to share the rest.} {pick: Now and then, {hero} thought of home, and of {task2}, and walked a little faster. | As they went, {hero}'s thoughts turned to {task2}, and to home. | Somewhere along the way, {hero} thought of {task2}, and wished it all over.} {pick: People said that {lifeform1} could be found beyond the walls, though {companion} had never seen it. | {companion} told the old story of {lifeform1}, and {hero} listened without a word. | It was said that {lifeform1} lived somewhere far from here, and {companion} half smiled while telling it.} {pick: {companion} walked close beside {hero}, and said little. | {companion} glanced at {hero} now and then, with a thoughtful look. | {companion} looked ahead in silence, and a quiet frown showed that {companion} was thinking.}
+The way led, at last, toward {place3}, where {guardian}, {guardian.role}, had charge of {object}. {guardian.trait} {guardian.extra} {rule}
+{warning}
+{hero} {pick: nodded | shrugged | said nothing}, {pick: and walked on a little faster than before. | and kept {hero.his} gaze fixed forward. | and shifted the strap of {hero.his} kit higher on {hero.his} shoulder. | and walked on, a little closer to {companion} than before.} {press3} {pick: By the time the passage ended, | Before long, | At last,} the two of them stood at the entrance to {place3}, ready to go in.
+
+@part 4 The Breaking Point
+{idea} {pick: {hero} kept to a steady pace, and tried to look calm. | {hero} listened to every small sound, and said nothing. | {hero} did not hurry, and the way ahead seemed very long.} {pick: In the stillness, | For a moment, | Beyond the entrance,} {sound3} {pick: faded away | died down | came to a stop}, and the silence {pick: settled over {place3}. | grew deeper. | stretched on.}
+[PLACE]
+{pick: Here and there lay {gadget4} and {gadget5}, put away and forgotten. | Against the wall sat {gadget4}, switched off, and nearby lay {gadget5}. | On a shelf stood {gadget5}, and beside it, {gadget3} had been switched off.} {guardian} was waiting there, and {object} sat close at hand, plain to see. {pick: The sight of it drove every other thought from {hero}'s mind. | Whatever {hero} had meant to do, the sight of it drove the plan away. | {hero} could see nothing else.} {pick: {guardian}'s eyes followed every step, and the face gave nothing away. | {guardian}'s hands were folded, and the gaze was steady and calm. | {guardian} stood perfectly still, as though the place itself were holding its breath.}
+{act}
+{setback} {pick: From the far side of the barrier, {companion} pounded on it, and the sound was faint. | From the far side of the barrier, {companion} called out, but the sound was thin and far away. | From the far side of the barrier, {companion} pressed close to it, and the breathing was quick and worried.}
+{condition}
+{tick3} Alone and empty-handed, {hero} {pick: sat down where {hero.he} stood, and turned {mentor}'s gift over and over, but it gave no answer. | listened for {companion}'s voice beyond the barrier, and heard nothing. | laid a hand flat against the barrier, and nothing moved. | looked back along the way {hero.he} had come, and could not see where it began.} {pick: For the first time since the alarm, {hero} wished only to be home. | {hero} thought of {place1}, and of how far away it was now.}
+{press4}
+
+@part 5 Back to Safety
+{journey.recap}{idea} {pick: {hero} breathed out slowly, and the fear began to ease. | {hero} breathed slowly, and the pounding in the chest grew quieter. | {hero} lifted {hero.his} head, and something in {hero.his} heart grew steady again.} {pick: In the quiet, {hero} remembered what {guardian} had said. | {hero} turned the words {guardian} had spoken over and over. | Little by little, the meaning of {guardian}'s words came clear.} {pass}
+{release} {companion} {pick: came hurrying | came running} to {hero}'s side, and neither of them was alone any more.
+{pick: {guardian}'s face had softened, and there was warmth in the steady eyes. | {guardian} smiled for the first time, and it changed the whole strict face. | {guardian}'s voice was gentle now, and the strict look was gone.} {guardian} said, "{pick: Well done. | You have done well. | That is all the rules ever asked.} Take {object} where it is needed. Go now, and go quickly."
+{press5} {homecoming}
+[ROADHOME]
+{pick: On the way back, {sky3} hung in the window, and {hero} hardly saw it. | {Sky3} came and went at the windows before {hero} knew it. | {companion} pointed out {sky3} at the window, and {hero} nodded without really looking.} {pick: Once, {vehicle4} went by in the other direction, and neither of them said a word. | Somebody called out, "{Farewell2}!" as they hurried past, and {hero} raised a hand. | A passerby said, "{Farewell2}," and was gone before either of them could answer.} {world4} {tick4}
+{finale}
+{reward}
+{confession}
+{pick: That night, everyone shared {food4}, and {hero} was given the place of honor. | Later, {food4} went all round, and everyone talked at once. | The evening meal was {food4}, and it tasted better than any meal had in a long while.} {mentor} found {hero} and took {hero}'s hands, and said, "{pick: I always knew you could do it. | I never doubted you, not for a moment. | You went out as one person, and you have come back as another.} {pick: I am prouder of you than I can say. | You have grown more than you know, and I am glad to have seen it. | I knew you had it in you, and now you know it too.}"
+{pick: In the quiet days that followed, as the lights near {place1} dimmed to their evening glow, everything was warm and quiet again. | In the quiet days that followed, as the lights near {place1} dimmed to their evening glow, the whole place felt gentle and safe. | In the quiet days that followed, as the lights near {place1} dimmed to their evening glow, a soft stillness lay over everything.} {hero.callback} {pick: {hero} felt calm, and quietly proud, and entirely at home. | {hero} felt a deep and steady peace, like a person who has come a long way. | {hero} felt taller than before, and more at ease than in years.} {job.close} {closing}

@@ -1,0 +1,179 @@
+{
+  "identifier": "0210DEF2-14EF-4967-8550-D346A55844E1",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": [
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Load Products"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Purchase"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Verification"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "App Store Sync"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Subscription Status"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "App Transaction"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Manage Subscriptions Sheet"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Refund Request Sheet"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups": [
+    {
+      "id": "66AAEC38-48FD-4C39-B2D0-731EC5FF2DFA",
+      "localizations": [],
+      "name": "Starter",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "14.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "16243983-0F40-43AC-924C-F80D8E48C954",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "5 stories a year, up to 12 parts each.",
+              "displayName": "Starter",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.threecoves.familyroadshow.plan.starter.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Starter (Annual)",
+          "subscriptionGroupID": "66AAEC38-48FD-4C39-B2D0-731EC5FF2DFA",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    },
+    {
+      "id": "99D80F6A-C727-4117-9E0C-DAD8F37FDF17",
+      "localizations": [],
+      "name": "Short Story Writer",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "E1C43416-2988-4F0C-BF55-0815B6D03ADC",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "18 stories a year, up to 12 parts each.",
+              "displayName": "Short Story Writer",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.threecoves.familyroadshow.plan.shortstorywriter.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Short Story Writer (Annual)",
+          "subscriptionGroupID": "99D80F6A-C727-4117-9E0C-DAD8F37FDF17",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    },
+    {
+      "id": "235128BF-C1FE-42A1-B674-6D2E4AD8E76D",
+      "localizations": [],
+      "name": "Long Story Writer",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "FF3C40FA-2550-4FEE-856A-CED78B5AB337",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "8 stories a year, up to 24 parts each.",
+              "displayName": "Long Story Writer",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.threecoves.familyroadshow.plan.novelwriter.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Long Story Writer (Annual)",
+          "subscriptionGroupID": "235128BF-C1FE-42A1-B674-6D2E4AD8E76D",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    },
+    {
+      "id": "B8E414B1-789C-4007-9330-2BEEE3E5594C",
+      "localizations": [],
+      "name": "Cover Art",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "5E42DF19-4688-4FC1-9AB3-3BF087F3B18B",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "12 cover art generations a year \u2014 no story-length upgrade included.",
+              "displayName": "Cover Art Only",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.threecoves.familyroadshow.plan.coverartonly.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Cover Art Only (Annual)",
+          "subscriptionGroupID": "B8E414B1-789C-4007-9330-2BEEE3E5594C",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

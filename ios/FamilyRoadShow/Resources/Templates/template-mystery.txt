@@ -1,0 +1,256 @@
+# WANDER STORY -- MYSTERY TEMPLATES (Mode 2, "Advanced Templating")
+#
+# PARAGRAPH RULE (all genres): a one-line paragraph is the exception, kept for a key point or a surprise (a clock line {tickN}/{pressN},
+# the act, a warning, spoken lines, "and then there were only two"). Everything else shares a paragraph with the plot sentence next to it.
+# Flavor (clothes, food, plants, animals, things passed, old tales, ...) is never a line of its own: it goes in the same paragraph as an
+# action or feeling it can sit beside, and where the template writes the sentence itself it is woven INTO that sentence ("Past {ruin3},
+# half hidden in the grass, the two of them stood at the edge of {place3}"), so it can never change what happens.
+# A reader's {idea} is always the first sentence of its paragraph and is never rewritten; flavor follows it in the same paragraph.
+# An alternative that starts a sentence in the middle of a paragraph starts with a capital token ({Plant6}), not a lowercase one.
+#
+#
+# Read once at startup by TemplateLibrary. Design: design/local-llm-template-fill-as-built-v1.md
+#
+# MARKUP
+#   plain text        written by code, exactly as it stands
+#   {name}            a value filled in by code ({Name} capitalises the first letter)
+#   {pick: a | b}     code picks one option at random (options may contain {name})
+#   {choice: a | b | c}  code picks the option that matches the reader's choice for
+#                     this part (first = first choice, and so on). Use it to make
+#                     the text around the reader's choice fit that choice. Model
+#                     slots cannot go inside a choice.
+#   [ID]              a model slot (see template-slots.txt): the model finishes the
+#                     sentence that the text before the slot started
+#   one line          = one paragraph of the piece
+#
+# STRUCTURE
+#   @pool NAME        a list of choices, one per line (used when the case is made up)
+#                     Clue pools may add " => " and a short form of the clue, used
+#                     when the story recaps its proof ({clue1.proof} ...).
+#   @ideas KEY        the reader's three choices for a part: "shown to reader | story sentence"
+#   @set N            a set of five templates (parts 1-5). Set 1 is the default.
+#   @part N Title     one template; its lines follow until the next @ line
+#
+# Code values available in templates: {hero} {setting} {mood} {ally} {ally.role}
+# {decoy} {decoy.role} {culprit} {culprit.role} {culprit.intro} {item} {place1}
+# {place2} {place3} {clue1} {clue2} {clue3} {clue1.proof} {clue2.proof}
+# {clue3.proof} {alibi} {reason} {idea} {closing} {decoy.close} (empty before part 3)
+# {idea.focus} {idea.focus.note} (what the reader's choice is about; used by slots)
+# The Hero and Setting boxes, split at their commas (no genre uses these yet): {hero.occupation}
+# {hero.detail} {setting.place} {setting.timeframe} {setting.timeframe.phrase} ("in 1938") {setting.detail}.
+# {setting} itself is the place and time as one phrase ("Chicago in 1938").
+# Who people are (drawn from template-common.txt): {hero.trait} {hero.habit} {hero.callback}
+# {ally.trait} {decoy.trait} {culprit.trait}
+# Pronouns: {hero.he} {hero.him} {hero.his} (and the same for ally, decoy, culprit; {Hero.he} capitalises).
+# A woman: she, her, her. A man: he, him, his. The hero with no known gender: they, them, their (so
+# write only verbs that also fit "they" after it: wondered, spent, wrote: not was, is, has).
+# USE A PRONOUN ONLY IN THE SENTENCE RIGHT AFTER ONE THAT NAMES ONLY THAT PERSON, so it cannot mean
+# anyone else whoever has which gender. {hero.extra} {ally.extra} ... is a second background line per
+# person (already starts with a pronoun). {sound1}-{sound3} {sight1}-{sight3} {smell1}-{smell2} are the
+# setting's sounds, sights and smells (noun phrases starting with "the" or "a": use them in the middle
+# of a sentence; {Sound1} capitalises).
+# The motive thread: {decoy.hint} (a false motive for the decoy) {decoy.peace} (settles it at the
+# end) {culprit.hint} (a hint at the real motive, part 3) {reason.detail} (confirms it, part 5)
+#
+# MYSTERY, SET 1 HAS NO MODEL SLOTS: every sentence is written by code (built from the old slots' stock sentences), and the model
+# only supplies short lists before part 1 (see TemplateFlavorLists) and the [WORLD], [HERO], [ROAD], [PLACE] and [ROADHOME]
+# paragraphs. The flavor values, all noun phrases for the middle of a sentence ({Name1} capitalises): {clothes1}-{clothes3}
+# {food1}-{food4} {task1}-{task2} {plant1}-{plant4} {animal1}-{animal3} {greeting1}-{greeting2} {farewell1}-{farewell2}, and the
+# Mystery's own {desk1}-{desk3} (small things on a desk), {shop1}-{shop3}, {street1}-{street3} (sights on the street) and
+# {trade1}-{trade2} (people at their work: never a role in the cast). [ROAD] = the streets between places (part 3), [PLACE] = the
+# place where it all began (part 4), [ROADHOME] = the streets on the way home (part 5): see TemplateSceneryBuilder.
+#
+# A reason line has five parts: "the reason => the hint => the detail => the culprit's trait => the culprit's second line".
+# A decoy.hint line has three: "the hint => the line that settles it => the decoy's trait". Write them without he, she, his or her
+# (the second lines start with {Self.he}). The culprit's trait and second line replace the random ones (they fit the motive
+# without giving it away); the decoy's trait fits the false motive, so the decoy looks suspicious for a real reason.
+# item.link: "item => the ally's second line" (found by the drawn item's text) replaces the ally's random second line.
+#
+# LEADS: a model slot works best when the line before it has already started the sentence
+# ("{hero} wondered [H2]", "{decoy}'s [K2]"). See the top of template-slots.txt.
+
+@pool role
+the baker
+the postmaster
+the schoolteacher
+the ferry captain
+the gardener
+the librarian
+the shopkeeper
+the night watchman
+the clockmaker
+the lamp keeper
+
+@pool place
+the old study
+the cellar
+the garden shed
+the back staircase
+the clock tower
+the reading room
+the boathouse
+the front hall
+the workshop
+the attic
+
+@pool item
+the sealed envelope
+the leather ledger
+the small brass key
+the folded map
+the red notebook
+the velvet pouch
+
+@pool item.link
+# item => the ally's second line (what the ally was to the thing that vanished). Starts with {Self.he}; written after the ally's trait.
+the sealed envelope => {Self.he} had kept {item} safe for years, and never once broken the seal.
+the leather ledger => {Self.he} had kept {item} up to date for years, and wrote in it every single evening.
+the small brass key => {Self.he} had worn {item} on a cord for years, and touched it whenever worried.
+the folded map => {Self.he} had carried {item} about for years, and the creases had gone soft.
+the red notebook => {Self.he} had filled most of {item} with careful notes, and carried it everywhere.
+the velvet pouch => {Self.he} had kept {item} close for years, and never let anyone else hold it.
+
+@pool reason
+{culprit} owed a debt that could not be paid => {culprit} had lately been seen frowning over a pile of papers, and had stopped spending anything at all. => The debt had been growing for a long time, and the day it was due was very near. => {self} was careful with every coin, and counted the change twice. => {Self.he} kept a worn purse close, and never lent anything to anyone.
+{culprit} was hiding a secret that would have ruined everything => {culprit} grew quiet whenever certain questions came up, and often glanced over a shoulder as though afraid of being overheard. => The secret was one {culprit} had guarded for years, and {item} was the one thing that could have given it away. => {self} was friendly enough, but guarded, and never spoke about the past. => {Self.he} locked every door and drawer with care, even in the middle of the day.
+{culprit} had held an old grudge for years => {culprit} grumbled that some people had never been made to answer for the past. => The wrong had been done long ago, and {culprit} had never found a way to forgive it. => {self} was proud, and remembered every slight for years. => {Self.he} could still say, to the very day, when each old wrong had been done.
+{culprit} needed the money at once => {culprit} asked more than once what things were worth, and watched the clock as though time were running short. => The money was needed before the week was out, and {culprit} could see no other way to find it in time. => {self} was quick with figures, and always looking for a bargain. => {Self.he} often spoke of plans that only needed a little more money.
+{culprit} was afraid an old mistake would come out => {culprit} flinched whenever the past was mentioned and was quick to change the subject. => {item} was tied to that old mistake, and {culprit} could not bear the thought of it coming to light. => {self} was quiet and polite, and grew uneasy whenever old times came up. => {Self.he} had not opened an old letter or a dusty drawer in years.
+{culprit} had borrowed {item} without asking and could not face saying so => {culprit} grew restless whenever {item} was mentioned, and found reasons to be elsewhere. => {culprit} had meant to put {item} back the same day, and every hour of waiting had made it harder to own up. => {self} was trusted with other people's belongings, and took that trust very seriously. => {Self.he} kept careful lists of what was kept where, and checked them often.
+{culprit} could not bear to lose everything that had been built => {culprit} often spoke of how much hard work had gone into the place, and how terrible it would be to lose it. => Every year of that work was at risk, and in a moment of panic {culprit} had reached for {item}. => {self} was devoted to the place, and worked longer hours than anyone. => {Self.he} had put every spare coin and every spare year into it.
+
+@pool decoy.hint
+{decoy} had quarreled with {ally} over a small matter only the week before. => {decoy} and {ally} shook hands and let the old quarrel go. => {self} was quick to speak up, and slow to let a quarrel drop.
+{decoy} had been heard complaining that {ally} never gave a fair price for anything. => {decoy} and {ally} promised to start fresh, and the old complaint was forgotten. => {self} was sharp about money, and quick to say when a price was unfair.
+{decoy} had once asked to borrow {item}, and {ally} had said no. => {ally} offered to lend {item} to {decoy} whenever it was needed, and {decoy} smiled. => {self} admired fine things openly, and was not shy about asking for a closer look.
+{decoy} had never hidden a wish to be thought as clever as {ally}. => {decoy} and {ally} laughed together, and the old rivalry seemed to melt away. => {self} was proud of being clever, and liked to be thought the cleverest of anyone there.
+{decoy} had been left out of a plan that {ally} made, and had not taken it well. => {ally} said sorry for leaving {decoy} out, and {decoy} accepted with a nod. => {self} was easily hurt by being left out, and sulked for a while afterwards.
+{decoy} had argued loudly with {ally} the day before. => {decoy} and {ally} shook hands and let the argument go. => {self} had a loud voice and a quick temper, and was always sorry for it afterwards.
+
+@pool alibi
+{decoy} had been at the market with a crowd of neighbors the whole time.
+{decoy} had been seen across town all morning by a dozen people.
+{decoy} had spent the entire afternoon at the station, waiting for a train.
+
+@pool clue1
+A faint smell of pipe smoke lingered near {place1}. => the smell of pipe smoke near {place1} => a pipe smoker => was never seen without a pipe
+A trace of lavender hung in the air near {place1}. => the trace of lavender near {place1} => someone who wore lavender scent => always smelled faintly of lavender
+A few grains of sand lay scattered near {place1}. => the grains of sand near {place1} => someone who had been handling sand => had spent the week hauling sand
+A smudge of machine oil marked the ground near {place1}. => the smudge of machine oil near {place1} => someone who worked with machines => had oil on the hands, whatever the hour
+Fresh muddy footprints led away from {place1}. => the muddy footprints leading away from {place1} => someone who had come in from the muddy lane => had boots caked in mud all week
+A scrap of blue cloth was caught on a nail beside {place1}. => the scrap of blue cloth beside {place1} => someone who wore blue => wore a blue coat with a torn sleeve
+A thin line of white chalk dust ran along the ground near {place1}. => the line of chalk dust near {place1} => someone who handled chalk => had chalk dust on the sleeves day after day
+A drop of red candle wax had hardened on the ground by {place1}. => the drop of red candle wax by {place1} => someone who sealed letters with red wax => sealed every letter with red wax
+A faint scent of peppermint hung in the air around {place1}. => the scent of peppermint around {place1} => someone fond of peppermint => kept a peppermint tucked in one cheek
+A small pile of fresh sawdust lay near {place1}. => the pile of sawdust near {place1} => someone who worked with wood => had been sawing and whittling all week
+A torn corner of yellow paper fluttered by {place1}. => the torn corner of yellow paper by {place1} => someone who carried yellow paper => carried a pad of yellow paper everywhere
+A long, dark smear of soot marked the wall beside {place1}. => the smear of soot beside {place1} => someone with sooty hands => had hands gray with soot
+A single black feather lay on the ground near {place1}. => the black feather near {place1} => someone who wore a feather => wore a black feather in a hat
+A trail of damp, round marks crossed the ground outside {place1}. => the damp round marks outside {place1} => someone who walked with a cane => walked with a cane
+A short piece of twisted wire lay in the dust beside {place1}. => the twisted wire beside {place1} => someone who liked to twist wire => twisted scraps of wire into little shapes whenever idle
+
+@pool clue2
+Someone had wiped the dust from the ledge near {place2}, though it had been dusty the day before. => the ledge near {place2} that had been wiped clean => someone who could not bear a dusty ledge => wiped the dust from everything within reach
+A padlock hanging near {place2} had been opened without any sign of force. => the padlock near {place2} that was opened without force => someone with a key => kept a ring of spare keys
+Something near {place2} had been moved, though everyone said no one had touched it. => the thing near {place2} that was moved => someone who knew what was kept in the place => had asked more than once what was kept in the place
+A fresh scratch marked the wall beside {place2}, though it had looked untouched earlier. => the fresh scratch beside {place2} => someone wearing something hard and sharp => wore a heavy ring on one hand
+A window beside {place2} stood open, though it had been latched the evening before. => the window beside {place2} that was left open => someone who knew the trick of the latch => had once mended every window in the place
+A trail of pale dust led along the wall toward {place2}. => the trail of pale dust toward {place2} => someone who had been handling something powdery => had pale dust on the sleeves
+A heavy crate near {place2} had been dragged a few feet from its place. => the crate near {place2} that was dragged aside => someone strong enough to drag it => could lift a barrel as easily as a basket
+Fresh candle wax had dripped along the ground near {place2}. => the fresh candle wax near {place2} => someone who went about with a candle => carried a candle stub in a pocket
+A torn page lay crumpled against the wall beside {place2}. => the torn page beside {place2} => someone who kept a book of notes => scribbled in a little notebook at every chance
+A coil of rope near {place2} had been freshly cut. => the freshly cut rope near {place2} => someone with a sharp knife => carried a sharp knife in a pocket
+A long, dragging mark in the dirt led toward {place2}. => the dragging mark leading toward {place2} => someone who had dragged something heavy => had been hauling heavy sacks all week
+A patch of fresh paint, still sticky, covered one corner near {place2}. => the patch of sticky paint near {place2} => someone who had been working with paint => had flecks of paint on the hands
+A lantern near {place2} was still warm, though no one admitted lighting it. => the warm lantern near {place2} => someone who was out at night => was often out late with a lantern
+A small bell beside {place2} had been tied with string so that it could not ring. => the bell beside {place2} that was tied silent => someone who knew about the bell => knew every bell and creaky board in the place
+
+@pool clue3
+{culprit}'s glove was found on the ground beside {place3}. => {culprit}'s glove beside {place3}
+A button from {culprit}'s coat lay near {place3}. => the button from {culprit}'s coat near {place3}
+{culprit}'s scarf was caught on a nail near {place3}. => {culprit}'s scarf caught on a nail near {place3}
+A note in {culprit}'s handwriting lay folded near {place3}. => the note in {culprit}'s handwriting near {place3}
+{culprit}'s cufflink glittered on the ground by {place3}. => {culprit}'s cufflink by {place3}
+
+@pool closing
+In the end, {culprit} handed over {item} and told the whole truth, and {hero} wrote it all down. The case was closed.
+{culprit} led {hero} to the hiding place and gave back {item}. With the truth finally out, {hero} closed the case file.
+{culprit} confessed, and {item} was returned. A little later, {hero} closed the case file, and the work was done.
+
+# The reader's three choices before each part. The story sentence ({idea}) is
+# written in the past tense so the template can use it as it stands.
+@ideas 2
+{hero} questions {ally} about what happened | {hero} questioned {ally} about what happened.
+{hero} searches {place1} for anything that does not belong | {hero} searched {place1} for anything that did not belong.
+{hero} asks the neighbors if anyone saw something | {hero} asked the neighbors if anyone had seen something.
+
+@ideas 3
+{hero} checks where {decoy} was when it happened | {hero} checked where {decoy} had been when it happened.
+{hero} goes back over every clue, looking for what does not add up | {hero} went back over every clue, looking for what did not add up.
+{hero} searches {place2} for more clues | {hero} searched {place2} for more clues.
+
+@ideas 4
+{hero} quietly follows {culprit} to see where {culprit} goes | {hero} quietly followed {culprit} to see where {culprit} went.
+{hero} puts the clues together and works out who is responsible | {hero} put the clues together and worked out who was responsible.
+{hero} asks {ally} to help set a trap | {hero} asked {ally} to help set a trap.
+
+@ideas 5
+{hero} gives {culprit} a chance to explain | {hero} gave {culprit} a chance to explain.
+{hero} offers {culprit} a deal in return for the whole truth | {hero} offered {culprit} a deal in return for the whole truth.
+{hero} waits quietly for {culprit} to speak | {hero} waited quietly for {culprit} to speak.
+
+# ---------------------------------------------------------------------------
+# SET 1 -- the first set of five templates (the default)
+# ---------------------------------------------------------------------------
+@set 1
+
+@part 1 Setup
+It was {pick: a gray morning | a bright morning | a quiet afternoon} in {setting}, and {hero} was {task1}. {pick: In the distance, | All around, | Nearby,} {sound1} {pick: rose and fell | drifted on the air | echoed down the street}, and {sight1} {pick: caught the eye | drew the eye | held the eye}. {pick: The air carried | Over everything hung | Faintly, there was} {smell1}.
+[WORLD]
+{hero.trait} {hero.extra} {hero} {pick: wore | was dressed in | had put on} {clothes1} and {clothes2}. {pick: Along the street stood {shop1} and {shop2}, and further along stood {street1}. | A few steps away were {shop1} and {shop2}, and further along stood {street1}. | The street held {shop1}, {shop2} and, further along, {street1}.} {pick: Most mornings began with {food1}, and most evenings ended with {food2}. | {hero} usually started the day with {food1}, and finished it with {food2}. | A day for {hero} began with {food1} and closed with {food2}.}
+Before long, word came that {item} had vanished from {place1}. {ally}, {ally.role}, {pick: hurried over to | came hurrying up to | crossed the street to reach} {hero} and said, "{pick: I need your help, {hero}. | Please, {hero}, I need your help. | I don't know where else to turn, {hero}.} {pick: {Item} is gone, and I have searched everywhere I can think of. | {Item} means a great deal to me, and now it has vanished. | Someone has taken {item}, and I do not know where to look.}" {pick: {ally} wrung both hands and could not keep still. | {ally} spoke in a rush, and kept glancing at the empty place where {item} had been. | {ally} looked tired and worried, and plainly had not slept.} {ally.trait} {ally.extra} {pick: {ally}'s days were full of {ally.tasks}, and every job was done with quiet pride. | Most of {ally}'s days went to {ally.tasks}, and no task was ever left half done. | {ally} filled the days with {ally.tasks}, and cared a great deal about getting the work right.}
+{hero} could see how much {item} meant to {ally}. {hero} promised to find out what had happened. {pick: {hero} decided to start by looking around {place1} with fresh eyes. | {hero} slipped a notebook into a pocket and set out at once. | {hero} pulled on a coat and headed straight for {place1}.}
+
+@part 2 Complication
+{idea} {pick: {hero} went about it slowly, one careful step at a time. | {hero} paid close attention to every little detail. | {hero} took the time to be careful and thorough.}
+[HERO]
+{choice: {ally} thought for a moment and answered, "{pick: I last saw {item} yesterday evening, and nothing seemed wrong then. | {Item} was safe when I locked up last night, and I cannot think who would want it. | Everything was in its place last night, and this morning {item} was simply gone.} {pick: I wish I could tell you more. | Please find it, {hero}. | I can think of nothing else.}" | The search turned up little at first, but it left {hero} more certain that something was wrong. | None of the neighbors had seen anything out of the ordinary, though a few promised to keep their eyes open.}
+{pick: As the hours passed, | Little by little, | Before long,} {sound2} {pick: faded and then returned | drifted down the street | rose and fell somewhere close by}, and the light {pick: slowly changed. | grew a little softer. | slid across the walls.} {pick: "{Greeting1}!" called a neighbor from a doorway, and {hero} nodded and went on with the search. | A neighbor called out, "{Greeting1}!" and {hero} gave a nod and walked on. | "{Greeting1}!" came a voice from across the street, and {hero} raised a hand in answer.} {pick: Close by, {trade1} went about the day's business. | Nearby, {trade1} was busy at work. | Further along, {trade1} glanced up and then went back to work.} {choice: Afterward, {hero} walked back and noticed something odd. {clue1} | At last, {hero} noticed something odd. {clue1} | When the neighbors had gone, {hero} walked back and noticed something odd. {clue1}} {pick: Whoever left that behind had to be | It had surely been left by} {clue1.link}. {hero} {pick: studied it closely before moving on. | made a careful note of it and looked about the place. | crouched down to look at it more closely.}
+{pick: Just then, {decoy}, {decoy.role}, stepped forward looking nervous and a little defensive. | Just then, {decoy}, {decoy.role}, hurried over and began to talk much too quickly. | Just then, {decoy}, {decoy.role}, appeared with a worried frown and asked far too many questions.} {decoy.trait} {decoy.extra} {pick: {decoy}'s days were full of {decoy.tasks}, and every job was done with quiet pride. | Most of {decoy}'s days went to {decoy.tasks}, and no task was ever left half done. | {decoy} filled the days with {decoy.tasks}, and cared a great deal about getting the work right.} {decoy.hint} {pick: {decoy} folded both arms and answered a little too sharply. | {decoy} kept glancing around, plainly uneasy at being asked. | {decoy} shifted from foot to foot and would not quite meet anyone's eyes.}
+{decoy} {pick: lifted {decoy.his} chin | folded {decoy.his} arms | met {hero}'s eyes} and said, "{pick: I know how this looks. | Go ahead and ask me anything. | I have nothing to hide.} {pick: I have my own work to do, and I would like to get back to it. | I only want this settled so that I can go on with my day. | I have never given anyone cause to doubt me, and I do not like it.}"
+{hero.habit} {Hero.he} wrote everything down, knowing the search was only beginning. {pick: Later, at {hero}'s desk, {desk1}, {desk2} and {desk3} lay waiting, just as {hero} had left things. | On {hero}'s desk, {desk1} and {desk2} waited beside {desk3}, as they did every day. | {hero}'s desk was tidy, with {desk1}, {desk2} and {desk3} in their usual places.}
+Somewhere out there, {item} was still missing, and {hero} meant to find it before the day was out.
+
+@part 3 Escalation
+{idea} {pick: {hero} worked steadily, never hurrying and never giving up. | {hero} kept at it, one patient step after another. | {hero} stayed calm and thought carefully about each small thing.} {pick: As the day wore on, | Little by little, | Beyond the street,} {sight2} {pick: shifted in the changing light | seemed to change shape | looked different than before}, and the air {pick: grew a little warmer. | felt still and close. | carried the sounds of the street.}
+[ROAD]
+{pick: Along the way, {hero} passed {shop3}, and a few doors on, {street2}. | {hero} went by {shop3}, where the door stood open to the street, and by {street2} a little further on. | The way led past {shop3} and {street2}, which looked just as they always did.} {pick: Between the buildings grew {plant1} and {plant2}, and {animal1} watched from a wall. | Here and there, {plant1} and {plant2} grew along the walls, and {animal1} crossed the road ahead. | {Plant1} and {plant2} lined the way, and {animal1} paid {hero} no attention at all.}
+{choice: {alibi} That cleared {decoy}, so {hero} turned back to the clues. On the way, {hero} spotted something new. {clue2} {pick: That could only be the work of | That was surely the doing of} {clue2.link}. | Going over every clue again, {hero} decided that {decoy} could not be the one responsible. {alibi} Then {hero} spotted something new. {clue2} {pick: That could only be the work of | That was surely the doing of} {clue2.link}. | Soon, {hero} spotted something new. {clue2} {pick: That could only be the work of | That was surely the doing of} {clue2.link}. Along the way, {hero} learned that {decoy} could not be the one responsible. {alibi}} {pick: {hero} wrote the new clue in a notebook, under the first. | {hero} marked the spot and went over the two clues in {hero.his} head. | {hero} paused to turn the two clues over in {hero.his} mind.} {pick: Soon after, | Later, | A little later,} {hero} stopped for {food3}, and {pick: finished the meal without a word. | made the meal last. | felt better for it.} {pick: Across the street, {trade2} was pulling down the shutters for a short break, and {street3} stood quiet in the sun. | Down the road, {trade2} was tidying up between customers, and {street3} stood a little further on. | {Trade2} went by with a nod, and past {street3} the hour grew slow.}
+Soon, {culprit}, {culprit.role}, offered to help with the search. "{pick: Surely {place3} is not worth the trouble, | There is nothing to find at {place3}, | You would only waste your time at {place3},} {hero}," {culprit} said {pick: lightly | with a smile | smoothly}. {pick: {hero} noticed that {culprit} kept glancing over a shoulder. | {hero} noticed that {culprit} did not meet anyone's eyes. | {hero} noticed that {culprit} was oddly quick to say there was nothing to find.}
+{culprit.trait} {culprit.extra} {pick: {culprit}'s days were full of {culprit.tasks}, and every job was done with quiet pride. | Most of {culprit}'s days went to {culprit.tasks}, and no task was ever left half done. | {culprit} filled the days with {culprit.tasks}, and cared a great deal about getting the work right.} It was well known that {culprit} {clue1.tell}, and that {culprit.he} {clue2.tell}. {culprit.hint}
+
+@part 4 Climax
+{idea} {pick: {hero} moved with care, keeping every sense alert. | {hero} stayed quiet and focused, thinking hard about every clue. | {hero} kept steady and sure, with the end of the case in sight.} {pick: In the stillness, | For a moment, | As the day drew on,} {sound3} {pick: faded away | died down | came to a stop}, and the silence {pick: settled over everything. | grew deeper. | stretched on.} {pick: Before long, {hero} was back at {place1}, where it had all begun. | The case had come full circle, and {hero} stood once more at {place1}. | At last, {hero} came to {place1}, where the trouble had started.}
+[PLACE]
+{pick: Nearby, {animal3} sat quietly on a wall, and {plant4} stirred in the breeze. | Close at hand, {animal3} could be seen on the wall, and {plant4} moved gently in the air. | Close by, {plant4} grew along the way, and {animal3} watched without a sound.} {choice: From there, {culprit} hurried off without a word, and {hero} followed at a safe distance. Before long, the last clue lay in plain view. {clue3} | At last, {hero} went to look for the last clue. It was waiting in plain view. {clue3} | Together with {ally}, {hero} watched through the night. By morning there was a new clue. {clue3}} {pick: {hero} looked at it, then wrote down exactly where it lay. | {hero} went over the clues once more in {hero.his} head, and every one fitted. | {hero} copied the find into the notebook with a steady hand.}
+{hero} laid out the clues one by one. First, {clue1.proof}, {pick: which could only mean | which pointed to | which told {hero} to look for} {clue1.link}. That fit {culprit}, who {clue1.tell}. Next, {clue2.proof}, {pick: which suggested | which hinted at | which was the mark of} {clue2.link}. That fit {culprit} too, who {clue2.tell}. Last, {clue3.proof}, which put {culprit} at the very spot. {decoy} had an alibi, and {ally} was the one who had asked for help. Every clue pointed one way. {pick: {hero} knew at last that {culprit} was the one responsible. | The answer was plain now: it had been {culprit} all along. | {hero} understood that {culprit} was the one behind it.}
+{pick: {hero} squared {hero.his} shoulders. | {hero} stood straight and stepped forward. | {hero} tucked the notebook away and stepped forward.} {hero} turned to {culprit} and said, "{culprit}, {pick: I know what you did. | I know it was you. | I have worked it out.} {pick: Every clue I found points to you, and I think you know it. | I have put the clues together, and they all lead here. | I would rather hear the truth from you than guess at the rest.}"
+{pick: {culprit} went pale and looked away. | {culprit} stood very still, and for a moment no one spoke. | {culprit} lowered both eyes and said nothing.}
+
+@part 5 Resolution
+{culprit.intro}{idea} {pick: {culprit} held out for a moment, then slowly gave way. | {culprit} could not hold the silence for long. | {culprit}'s shoulders sagged, and the fight went out of {culprit}.}
+{culprit} finally spoke, saying, "{pick: I am sorry, {hero}. | You are right, {hero}. | I should have said something long ago.} {pick: I took {item}, and I have been ashamed ever since. | I never meant for it to go this far. | I thought no one would ever find out.}" {pick: {culprit}'s voice shook, and the words came out slowly. | {culprit} stared at the ground and spoke in a low, unsteady voice. | {culprit} let out a long breath, as if a heavy weight had been lifted.}
+It turned out that {reason}. {reason.detail} {closing}
+{ally} was overjoyed to have {item} back. {pick: {ally} held on to it tightly and could not stop smiling. | {ally} let out a long breath, and the worry left at last. | {ally} looked ten years younger now that the trouble was over.} {ally} turned to {hero} and said, "{pick: Thank you, {hero}. | I can never thank you enough, {hero}. | You have saved me, {hero}.} {pick: I will never forget what you have done for me. | I do not know what I would have done without you. | Nobody else could have found it so quickly.}"
+{decoy.close} {decoy.peace} {pick: {decoy} stood a little straighter, and a smile came back at last. | {decoy} laughed, a little shakily, for the first time that day. | {decoy} gave a small, grateful nod to everyone.}
+[ROADHOME]
+{pick: On the way home, {hero} passed {street1} and {shop1}, both much as they had always been. | The way home led past {shop2} and {street2}, and the lamps were coming on. | {hero} walked home by {street3} and {shop3}, and the street seemed gentler than before.} {pick: "{Farewell1}, {hero}!" called a neighbor from a doorway, and {hero} waved back. | A neighbor called out, "{Farewell1}!" and {hero} lifted a hand in thanks. | "{Farewell2}!" came a voice from across the road, and {hero} smiled.} {pick: That evening, {hero} sat down to {food4}, wearing {clothes3}, and {animal2} sat on the wall outside. | At home, {hero} had {food4}, in {clothes3}, while {animal2} watched from the windowsill. | Supper was {food4}, and {hero}, dressed in {clothes3}, took {hero.his} time, glad of the quiet.} {pick: {Trade1} was locking up for the night, and the street grew still. | Down the street, {trade1} was closing up for the night. | By then, {trade2} had gone home, and {plant3} stirred in the evening breeze.} {pick: Later, as the day ended in {setting}, everything was calm and quiet again. | Later, as the day ended in {setting}, the world felt peaceful once more. | Later, as the day ended in {setting}, {smell2} lingered on the evening air.} {hero.callback}
+
+# ---------------------------------------------------------------------------
+# SET 2 and SET 3 -- not written yet. Until they are, they use set 1.
+# ---------------------------------------------------------------------------
+@set 2
+@fallback 1
+
+@set 3
+@fallback 1

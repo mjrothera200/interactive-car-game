@@ -1,0 +1,204 @@
+# WANDER STORY -- ROMANCE TEMPLATES (Mode 2, "Advanced Templating")
+#
+# PARAGRAPH RULE (all genres): a one-line paragraph is the exception, kept for a key point or a surprise (a clock line {tickN}/{pressN},
+# the act, a warning, spoken lines, "and then there were only two"). Everything else shares a paragraph with the plot sentence next to it.
+# Flavor (clothes, food, plants, animals, things passed, old tales, ...) is never a line of its own: it goes in the same paragraph as an
+# action or feeling it can sit beside, and where the template writes the sentence itself it is woven INTO that sentence ("Past {ruin3},
+# half hidden in the grass, the two of them stood at the edge of {place3}"), so it can never change what happens.
+# A reader's {idea} is always the first sentence of its paragraph and is never rewritten; flavor follows it in the same paragraph.
+# An alternative that starts a sentence in the middle of a paragraph starts with a capital token ({Plant6}), not a lowercase one.
+#
+#
+# Read once at startup by TemplateLibrary, after template-mystery.txt. Same markup (see the top of
+# template-mystery.txt). Design: design/local-llm-template-fill-romance-v1.md
+#
+# THE STORY: a "Miscommunication / Comedy of Errors" romance in five parts.
+#   1 A Spark      the hero meets the love interest at place1, wants to impress them, and the two agree
+#                  to meet again at place3 (the plan: a small gift, a note, a speech).
+#   2 The Mix-Up   at place2 the hero sees or hears something that is NOT what it seems (the incident)
+#                  and accepts the false belief as true.
+#   3 Crossed Wires  the hero acts on the false belief. Two more events (cue1, cue2) each look like proof
+#                  to the hero while the reader can tell they are innocent. A friend gives bad advice.
+#   4 The Breaking Point  the hero confronts the love interest at place3; the love interest is baffled,
+#                  then explains. The truth, and what each cue really was, is told by code.
+#   5 Happily Ever After  the hero's epiphany (ask first, do not assume), a mutual confession, a laugh,
+#                  a warm close. The hero's habit from part 3 comes back changed (hero.callback).
+#
+# SET 11 HAS NO MODEL SLOTS: every sentence is written by code (built from the old slots' stock sentences), and the model only
+# supplies short lists before part 1 (see TemplateFlavorLists) and the [WORLD], [HERO], [ROAD], [PLACE] and [ROADHOME] paragraphs.
+# Flavor values (noun phrases for the middle of a sentence; {Name1} capitalises): {clothes1}-{clothes3} {food1}-{food4} {task1}-{task2}
+# {plant1}-{plant4} {animal1}-{animal3} {greeting1}-{greeting2} {farewell1}-{farewell2}, and the Romance's own {gift1}-{gift2}
+# (small gifts), {treat1}-{treat2} (sweet treats), {pastime1}-{pastime2} (pleasant things to do: "walking along the river"),
+# {remark1}-{remark2} (what people say about the evening: said aloud) and {gathering1}-{gathering2} (friendly local events).
+# [ROAD] = the lanes and gardens between places (part 3), [PLACE] = {place3} (part 4), [ROADHOME] = the way home (part 5).
+#
+# CAUSALITY: code owns the whole mix-up. Every cue the hero misreads in part 3 is explained by name in
+# part 4 (real1 / real2), so nothing is left dangling. The model only writes feelings, manner and small
+# details around those facts.
+#
+# CAST (code values; the Mystery engine's cast fields are reused):
+#   {hero}            the reader's hero
+#   {partner}         the love interest (the reader's romantic interest, else a name from the pool)
+#   {friend}          the hero's confidant, who gives funny advice
+#   {other}           the third person in the mix-up (always innocent: the partner's cousin)
+#   {partner.role} {partner.tasks} {friend.role} {other.role}   jobs, from the reader's setting
+#   {partner.trait} {partner.extra} {friend.trait} {friend.extra} {other.trait} {other.extra}
+#   {hero.trait} {hero.extra} {hero.habit} {hero.callback}   (hero: trait/habit pools below)
+# THE MIX-UP (one entry of r.mixup, drawn when the story starts):
+#   {item} {plan} {incident} {belief} {cue1} {misread1} {real1} {cue2} {misread2} {real2} {truth} {proof}
+#   {want} {spark} {mix.recap} {friend.close} {closing}
+# also {place1} {place2} {place3} {setting} {mood} {idea} {idea.focus} {sound1}.. {sight1}.. {smell1}..
+#
+# r.mixup LINE: title => item => plan => incident => belief => cue1 => misread1 => real1 => cue2 =>
+#   misread2 => real2 => truth => proof => partner trait => partner second line => friend trait => friend second line
+#   The last four replace the random trait and second line of the love interest and the friend, so they fit this mix-up
+#   (the partner's way that makes the mistake believable, the friend's way that makes the bad advice believable).
+#   proof     part 4: something that happens at the breaking point and SHOWS the truth (the cousin
+#             arrives with the lanterns, the parcel, the note ...); it names {other}
+#   title     the chapter title
+#   item      the thing the mix-up is about, with an article
+#   plan      the hero's plan to impress (end of part 1); may use {item}
+#   incident  part 2: what the hero sees or hears at {place2}
+#   belief    "that ..." the false conclusion
+#   cue1/cue2 part 3: two later events; misread = "that ..." what the hero takes each to mean;
+#             real = the true explanation of that event (told in part 4, a whole sentence)
+#   truth     part 4: the one-sentence truth
+# Write every field without he, she, his or her for anyone but the hero's name; use names.
+
+@pool r.trait.hero
+{self} was warm and hopeful, and took even small things to heart.
+{self} was quick to laugh and quicker to worry.
+{self} was a hopeless romantic who believed the right moment would always find a way.
+{self} was kind and earnest, and often leapt to a conclusion before hearing the whole story.
+{self} cared deeply about getting things right, and fretted whenever they were not.
+{self} had a big heart and a habit of reading too much into small things.
+{self} was shy at first, but friendly once the nerves wore off.
+
+@pool r.habit.hero
+{self} rehearsed every conversation in advance, and rehearsed this one too. => {self} had not rehearsed a single word, and the right ones came out all the same.
+{self} twisted a sleeve when nervous, and twisted it now. => {self}'s hands were still at last, because there was nothing left to worry about.
+{self} talked faster and faster when nervous, and the words tumbled out in a heap. => {self} spoke slowly now, in no hurry at all.
+{self} paced back and forth when worried, and wore a path in the floor. => {self} stood quite still, content to stay right where the evening had led.
+{self} always imagined the worst before asking a simple question, and now imagined it in great detail. => {self} had asked the simple question at last, and the answer was better than any guess.
+
+@pool r.trait.partner
+{self} had an easy laugh and a way of making people feel at home.
+{self} was thoughtful, and remembered the small things people said.
+{self} was quietly funny, with a humor that sneaked up on people.
+{self} was generous, and gave more than was ever asked.
+{self} kept secrets badly and told lies worse, and blushed at the very idea of either.
+{self} was cheerful and a little clumsy, and laughed at every mishap.
+{self} was steady and kind, and rarely lost patience.
+
+@pool r.want
+{hero} had not felt so light in years, and wanted very much to see {partner} again.
+{hero} knew at once that {partner} was someone worth impressing.
+{hero} could not stop thinking of {partner}'s laugh, and wanted badly to make a good impression.
+{hero} had never been so eager to be liked by anyone.
+
+@pool r.spark
+{partner} was there already, and when {hero} stumbled on the uneven ground, {partner} caught {hero}'s arm and laughed, a warm laugh with no unkindness in it.
+{partner} stepped aside to let {hero} pass and smiled, and {hero} forgot the errand entirely.
+{partner} offered {hero} a seat nearby, and the two of them talked until the light began to change.
+{partner} and {hero} bent for the same dropped glove at once. Their hands touched, and both pulled back, laughing and a little pink in the face.
+{partner} overheard {hero} humming and joined in, and neither of them stopped until the tune was finished.
+{partner} said something so funny that {hero} laughed out loud, and {partner} looked delighted to have caused it.
+
+@pool r.friend.close
+The next day, {friend} laughed until tears came when the whole tale was told, and admitted that the advice had been terrible.
+The next morning, {friend} listened to every word of it, shook {friend.his} head in wonder, and said that no story had ever been sillier or sweeter.
+A day later, {friend} declared it the best tale ever told, and promised never to give advice again.
+
+@pool r.closing
+From then on, whenever either of them was unsure of anything, they asked, and they laughed, and that was the end of every misunderstanding.
+{hero} and {partner} told the story of that day many times in the years that followed, and it never failed to make them laugh.
+{hero} and {partner} were together from then on, and whenever a small mix-up came along, they only smiled and remembered how it all began.
+
+@pool r.mixup
+The Whispered Secret => the folded note => {hero} had written {partner} a short, shy note, and meant to give it to {partner} at {place3} before losing the nerve. => Near {place2}, {hero} heard {partner}'s voice, low and urgent, from just around a corner. "Not a word to {hero}, please," {partner} whispered to {other}, {other.role}. "I want everything to be perfect for tonight." => that {partner} had secret plans for the evening with {other}, and meant to keep them hidden => Soon afterward, {hero} saw {partner} hurrying along with an armful of paper lanterns, and {partner} ducked out of sight the moment {hero} came near. => that {partner} was sneaking off to meet {other} and did not want to be seen => The paper lanterns were for a surprise, and {partner} had ducked out of sight only to keep it from being spoiled. => Later still, {hero} heard {other} ask, "Does {hero} suspect anything yet?" and heard {partner} answer, "Not a thing. {hero} must never find out before tonight." => that {partner} and {other} were hiding something from {hero} for good => What {hero} was not to find out before tonight was a surprise supper, and the secret was only ever meant to last until the evening. At that, {hero} remembered {item} at last, and put it into {partner}'s hand. => {other} was {partner}'s cousin, and the two of them had spent the whole day planning a surprise supper in honor of {hero}. => At that very moment, {other} came hurrying up, laden with paper lanterns and a basket covered with a cloth, and set them all down in plain view. => {self} loved a happy surprise, and was a poor hand at hiding one. => {Self.he} lit up whenever a plan was in the works, and could hardly sit still. => {self} loved a bit of drama, and could make a mystery out of a dropped glove. => {Self.he} had a whisper that could be heard across a crowded room.
+The Mistaken Embrace => the small bouquet => {hero} had picked out a small bouquet for {partner}, and meant to give it at {place3} with a steady hand. => Near {place2}, {hero} saw {partner} fling both arms around {other}, {other.role}, and hold on tight, laughing for a very long time. "I have missed you more than I can say," {partner} said. => that {partner} was already in love with {other} => A little later, {hero} heard {other} say, between bursts of laughter, "So this is the one you cannot stop talking about!" and saw {partner} turn bright pink. => that {partner} and {other} were laughing at {hero} behind {hero}'s back => {other} had only been teasing {partner} about how much {partner} had talked of {hero} since yesterday, and {partner} had turned pink from happiness, not from shame. => Later, beside {place2}, {partner} pressed a small package into {other}'s hands. "Hold this for me until tonight," {partner} said, "and please do not drop it. It is for someone very special." => that the package was a gift for {other} => It was {hero} who was meant to have the package, and {other} had simply been trusted to keep it safe until the evening. At that, {hero} remembered {item} at last, and put it into {partner}'s hand. => {other} was {partner}'s cousin, who had just come home after years away, and the long embrace was nothing but a family welcome. => At that very moment, {other} came up carrying the small package, and held it out to {hero} with a grin. "This is for you," {other} said. "I have kept it safe all day." => {self} was warm and affectionate, and hugged family and old friends without a second thought. => {Self.he} came from a large family, and often spoke of the ones who lived far away. => {self} saw a sweetheart in every embrace and a scandal behind every smile. => {Self.he} had read a great many romances, and trusted them over the facts.
+The Swapped Parcel => the parcel in brown paper => {hero} had wrapped a small gift in brown paper and blue string for {partner}, and meant to give it at {place3}, carrying it with great care all day. => At {place2}, {hero} set {item} down on a ledge for a moment. Beside it lay another parcel, wrapped in just the same way, with a card tucked into the string. The card was written in {partner}'s own hand: "For {other}, with all my love." Then both parcels slid off the ledge together, and in the muddle {hero} snatched up one of the two and hurried off. => that {partner} loved {other} and had written to say so => A little later, {hero} saw {other}, {other.role}, walk away from {place2} holding a parcel in brown paper and blue string, and heard {other} call out, "Thank you, {partner}! It is lovely!" => that {partner} gave presents to {other}, and that {other} treasured them => So it was {hero}'s own gift that {other} was holding, and {other} was thanking {partner} for something {partner} had never given. => Later still, {partner} hurried up to {hero}, looking pale. "I have been searching everywhere for you," {partner} said. "I think I have made a terrible mistake, and I need to explain it." => that {partner} was about to confess a love for {other} => The terrible mistake was only the mix-up of the parcels, and {partner} had hoped to explain it and set it right. At that, {hero} remembered {item} at last, and put it into {partner}'s hand. => {other} was {partner}'s cousin, and it was {other}'s birthday. The card had belonged to {partner}'s gift for {other}, and the two parcels had been swapped by accident in the muddle. => At that very moment, {other} came hurrying up with a parcel in brown paper and blue string, and held it out to {hero}. "I think this one is yours," {other} said. "I am so sorry for the mix-up." => {self} was generous, and loved to give gifts wrapped with great care. => {Self.he} never forgot a birthday, and wrapped presents days ahead. => {self} was quick to say that a gift for someone else meant trouble. => {Self.he} had given advice on every love affair in the neighborhood, and boasted of it.
+The Half-Heard Goodbye => the ring of keys => {hero} had practiced a little speech about how happy the last day had been, and meant to give it to {partner} at {place3} if the nerve held. => Near {place2}, {hero} heard {partner} say to {other}, {other.role}, in a voice that shook, "I am going to tell {hero} tonight, and after that nothing will ever be the same." => that {partner} meant to say goodbye for good => A little later, {hero} saw {partner} hand {item} to {other}. "You will look after everything while I am away, won't you?" {partner} said. => that {partner} was giving up everything and leaving for good => {partner} had only handed over {item} so as to be free for the evening, and would be away for no longer than that. => Later still, {partner} caught up with {hero} and said, with shining eyes, "Whatever happens tonight, I hope you will remember today." => that {partner} was saying farewell => It was no farewell at all, but the start of a confession of love. => {partner} had arranged a free evening in order to tell {hero} how much {hero.he} meant to {partner.him}, and {other}, {partner}'s cousin, had only been asked to mind things for the night. => At that very moment, {other} came up and handed {partner} {item}. "Everything is ready," {other} said. "You are free for the whole evening." => {self} spoke in a hurry when nervous, and often left a sentence half finished. => {Self.he} liked to put everything in order before a big day. => {self} always expected the worst, and said so cheerfully. => {Self.he} kept a record of every disaster that had ever happened in the neighborhood.
+The Lost Note => the folded note => {hero} had spent half the night wondering what to say to {partner} at {place3}, and had settled on the simplest thing of all: the truth. => Beside {place2}, {hero} found {item} lying alone. It read: "My dearest, meet me at {place3} tonight. Come alone, and tell no one." It was unsigned, but the handwriting was {partner}'s, and {other}, {other.role}, had walked away from that very spot only a moment before. => that {partner} had written to {other}, and not to {hero} => A little later, {hero} saw {other} patting every pocket in turn and muttering that something important had gone missing. => that {other} was hunting for the note to keep a secret safe => That was why {other} had been patting every pocket: the note had slipped out along the way. => Later still, {partner} asked {hero}, with shining eyes, "Did you find anything of mine today? Something I wrote?" => that {partner} wanted to hide the note before anyone read it => {partner} had only wanted to know whether the note had reached {hero} safely. => {other} was {partner}'s cousin, and had been asked to carry the note across town to {hero}. => At that very moment, {other} came hurrying up, out of breath. "There it is!" {other} said, pointing at {item} in {hero}'s hand. "I have searched everywhere for it. It was meant for you, {hero}." => {self} was shy about speaking, and put every warm feeling on paper instead. => {Self.he} always carried a pencil, and wrote notes on whatever came to hand. => {self} trusted nothing that was not signed, and doubted most things that were. => {Self.he} could read a person's handwriting like a book, and said so often.
+
+# Built-in places for a Romance, used when the model's list for the reader's setting is not good enough.
+# Warm places where two people could meet and linger (no cellars or attics: this is not a Mystery).
+@pool r.place
+the old fountain
+the market square
+the garden gate
+the riverside bench
+the little footbridge
+the quiet courtyard
+the orchard path
+the harbor wall
+the lantern walk
+the flower stalls
+
+# The reader's three choices before each part (keys are the part number plus 10, so they do not
+# mix with the Mystery's). The story sentence ({idea}) is in the past tense.
+@ideas 12
+{hero} gets ready for the evening and rehearses what to say | {hero} got ready for the evening and rehearsed what to say.
+{hero} takes a quiet walk to {place2} to settle the nerves | {hero} took a quiet walk to {place2} to settle the nerves.
+{hero} asks around about what {partner} likes best | {hero} asked around about what {partner} liked best.
+
+@ideas 13
+{hero} pretends that nothing is wrong and carries on with the day | {hero} pretended that nothing was wrong and carried on with the day.
+{hero} turns to a trusted friend for advice | {hero} turned to a trusted friend for advice.
+{hero} keeps out of {partner}'s way for the rest of the day | {hero} kept out of {partner}'s way for the rest of the day.
+
+@ideas 14
+{hero} tells {partner} everything {hero.he} saw and heard | {hero} told {partner} everything {hero.he} had seen and heard.
+{hero} asks {partner} straight out what is going on | {hero} asked {partner} straight out what was going on.
+{hero} tries to say goodbye as kindly as possible | {hero} tried to say goodbye as kindly as possible.
+
+@ideas 15
+{hero} laughs about the whole mix-up and admits to every wrong guess | {hero} laughed about the whole mix-up and admitted to every wrong guess.
+{hero} tells {partner} how much {partner} means | {hero} told {partner} how much {partner} meant.
+{hero} promises always to ask before assuming the worst | {hero} promised always to ask before assuming the worst.
+
+# ---------------------------------------------------------------------------
+# SET 11 -- the Romance set (Mini Story, five parts)
+# ---------------------------------------------------------------------------
+@set 11
+
+@part 1 A Spark
+It was {pick: a bright morning | a golden afternoon | a soft evening} in {setting}, and {hero} was {task1}. {pick: In the distance, | All around, | Nearby,} {sound1} {pick: rose and fell | drifted on the air | echoed down the street}, and {sight1} {pick: caught the eye | drew the eye | held the eye}. {pick: The air carried | Over everything hung | Faintly, there was} {smell1}.
+[WORLD]
+{hero.trait} {hero.extra} {hero} {pick: wore | was dressed in | had put on} {clothes1} and {clothes2}. {pick: {hero} liked nothing better than {pastime1}, and on a free day {hero} could often be found {pastime2}. | On a free day, {hero} was happiest {pastime1}, or else {pastime2}. | There was little {hero} enjoyed more than {pastime1}, unless it was {pastime2}.} {pick: Most mornings began with {food1}, and most evenings ended with {food2}. | {hero} usually started the day with {food1}, and finished it with {food2}. | A day for {hero} began with {food1} and closed with {food2}.}
+{pick: All week, people had been talking of {gathering1}, and the whole place seemed to be looking forward to it. | That week, everyone seemed to be in a good mood, with {gathering1} to look forward to. | The talk of the whole place that week was all of {gathering1}, and bunting had been hung along the way.} {pick: Quite by chance, {hero} met {partner}, {partner.role}, at {place1}. | It was at {place1} that {hero} first met {partner}, {partner.role}. | At {place1}, {hero} met {partner}, {partner.role}, quite by chance.} {spark}
+{pick: {partner} had a warm, open face and a smile that came easily. | {partner} listened with the whole face, and never seemed to hurry anyone. | {partner} had bright, curious eyes and a laugh that always seemed to catch {partner.him} off guard.} {partner.trait} {partner.extra} {pick: As {partner.role}, {partner} knew a great many people, and always seemed to find an hour for a friend. | As {partner.role}, {partner} was well liked, and spent a good deal of time helping other people. | {partner} was never idle, and never left a task half done.} {pick: "{Greeting1}!" said {partner} with a smile, and for a while the two of them talked of small things. | "{Greeting1}," said {partner}, and {hero} found there was no need to hurry away. | {partner} said, "{Greeting1}!" and the talk went on until the light began to change.}
+{want} Before the two of them parted, {partner} said, "{pick: Will you meet me at {place3} tomorrow evening? | Come to {place3} tomorrow evening, if you would like to. | I hope I will see you at {place3} tomorrow evening.}" {hero} {pick: said yes so quickly that both of them laughed. | said yes before the question was even finished. | nodded at once, and then laughed at how eager that must have looked.} {plan}
+
+@part 2 The Mix-Up
+{pick: The next day arrived at last. | The next day came, bright with promise. | At last, the next day came.} {idea} {choice: Murmuring the words over once more, {hero} made for {place2}. | Walking slowly, {hero} found the nerves a little steadier than before. | Asking a gentle question here and there, {hero} made {hero.his} way to {place2}.}
+[HERO]
+{pick: Little by little, | As the hours passed, | Before long,} {sound2} {pick: faded and then returned | carried down the way | swelled and then settled}, and the light {pick: slowly changed. | grew a little softer. | slid across the stones.} {pick: A passerby smiled and said, "{Remark1}," and {hero} smiled back and went on. | Somebody nearby said, "{Remark1}," and it was hard to disagree. | "{Remark1}," said a voice on the path, and {hero} nodded without really listening.}
+{incident}
+{hero} could only conclude {belief}. {pick: {hero} stepped back out of sight, and stood very still. | {hero} turned and walked the other way, without noticing where the path led. | {hero} stood quite still while the rehearsed words drained away.} {pick: Nearby, the first sounds of {gathering2} could already be heard, and they made {hero} feel even more alone. | Somewhere further off, people were gathering for {gathering2}, and their laughter did not help at all. | All around, people were hurrying toward {gathering2}, and {hero} felt out of step with every one of them.}
+The evening at {place3} was only hours away, and {hero} no longer knew whether to go.
+
+@part 3 Crossed Wires
+{idea} {choice: Putting on a bright, stiff smile, {hero} went from one errand to the next. | Seeking out a quiet corner and a sympathetic ear, {hero} sat down for a while. | Slipping quietly from one place to the next, {hero} stayed at the back of every crowd.} {pick: {hero} played the part as well as possible, though it felt strange. | {hero} kept up a cheerful front, one stiff smile at a time. | {hero} got through the hours with great care and very little success. | {hero} tried to keep busy with {task2}, but the thoughts would not stay still.} {pick: As the day wore on, | Little by little, | Beyond the street,} {sight2} {pick: shifted in the changing light | seemed to change shape | looked different than before}, and the air {pick: grew a little warmer. | felt soft and still. | carried the sounds of the afternoon.}
+[ROAD]
+{pick: Along the way, {plant1} and {plant2} grew thick beside the path, and {animal1} watched from a wall. | Here and there, {plant1} and {plant2} grew along the walls, and {animal1} crossed the way ahead. | {Plant1} and {plant2} lined the path, and {animal1} paid {hero} no attention at all.} {pick: Before long, | After a while, | When the light began to turn,} {hero} sat down with {treat1}, and {pick: hardly tasted a bite. | did not taste a thing. | left half of the treat behind.} {cue1} {hero} {pick: took it to mean | could only think it meant | understood it to mean} {misread1}. {hero.habit} It did not help at all.
+{choice: {friend}, {friend.role}, {pick: was the first to notice | noticed at once} that something was wrong, and {hero} told {friend} the whole sorry tale. | {friend}, {friend.role}, was the very person {hero} had been hoping to find, and {hero} told {friend} the whole sorry tale. | {friend}, {friend.role}, {pick: was the first to notice | noticed at once} that something was wrong, and {hero} told {friend} the whole sorry tale.} {friend.trait} {friend.extra} {pick: {friend} listened with wide eyes and a very serious frown. | {friend} heard the whole tale without once interrupting, which was most unusual. | {friend} let out a long, low whistle and shook {friend.his} head slowly.}
+{friend} said, "{pick: Be cool and distant for now, | Act as though you do not care in the least, | Let {partner} do all the talking,} and we shall see what happens."
+{hero} took the advice, and it went about as well as such advice usually does. {pick: {partner} looked puzzled and a little hurt, and could not think what had gone wrong. | {partner} gave {hero} a bewildered look and said nothing more. | {partner} blinked in confusion, wondering what could possibly have changed.} {cue2} {hero} {pick: decided it meant | felt sure it meant | was certain it meant} {misread2}. {pick: On the way, "{Greeting2}!" called a neighbor, and {hero} could barely manage a nod. | Somebody called out, "{Greeting2}!" and {hero} could only wave. | "{Greeting2}!" came a cheerful voice, and {hero} had no cheerful answer to give.}
+Whatever {partner} said or did only made matters worse, because {hero} was busy hearing it all the wrong way. By the end of the day, {hero} had decided that the whole matter would be settled at {place3}, one way or the other.
+
+@part 4 The Breaking Point
+{idea} {choice: With a deep breath, {hero} came to {place3}. | Standing very straight, {hero} came to {place3}. | With a heavy heart, {hero} came to {place3}.} {pick: {hero} walked with a trembling step, and held on to every scrap of courage. | {hero} held up {hero.his} head, though it was not easy. | {hero} counted every step, and fought to keep the nerves from showing.} {pick: In the stillness, | Just then, | As the hour grew late,} {sound3} {pick: faded away | died down | came to a stop}, and the silence {pick: settled over {place3}. | grew deeper. | stretched on.}
+[PLACE]
+{pick: {place3.among} {plant3}, and {place3.beyond} {animal2} sat and watched. | {Plant3} {place3.grew}, and {place3.beyond} {animal2} went on with its own small business. | {place3.nearby} {animal2} dozed in the last of the light, and {plant4} stirred in the breeze.} {partner} was waiting there with a bright, happy face, and it was almost more than {hero} could bear.
+Unable to hold it in a moment longer, {hero} blurted out the whole tale. {hero} had seen it, and heard it, and put it all together, and it came to one thing only, which was {belief}.
+{pick: For a long moment, {partner} only stared, with wide eyes and parted lips. | For a long moment, {partner} stood perfectly still, trying to make sense of it. | For a long moment, {partner} could not find a single word to say.} Then {partner} {pick: began to laugh, | let out a long breath, | shook {partner.his} head,} and said, "{pick: Oh, {hero}. You have it all backward. | Oh, {hero}, none of it was what it looked like. | Oh, my dear {hero}, that is not at all what happened.}"
+{proof} {partner} explained it all, slowly and patiently. {truth} {real1} {real2} {pick: Slowly, {hero} felt the weight lift, and a very silly smile begin to grow. | Slowly, {hero} felt hot with embarrassment, and then light with relief. | Slowly, {hero} felt the whole day turn from a tangle into something funny and dear.}
+
+@part 5 Happily Ever After
+{mix.recap}{idea} {choice: {hero} laughed until it hurt, and it was the happiest laugh in years. | {hero} said it gently and plainly, and the worry fell away. | {hero} said it from the heart, and every word came easily at last.} {hero} {pick: took a steadying breath and looked up at {partner}. | laughed, a little shakily, and looked up at {partner}. | looked at {partner} for a long moment.} "{pick: I should have asked you instead of guessing. | I jumped to a conclusion, and I am sorry. | I decided what you meant without ever asking you.} {pick: From now on, I will ask first and guess never. | If I am ever unsure what you mean, I will ask you straight away. | Next time I wonder about something, I will just ask.}"
+{partner} took {hero}'s hand and said, "{pick: I have wanted to say this since the moment we met. | I should have told you how I feel long before today. | I was so afraid of spoiling it that I very nearly did.} {pick: You have made me happier than I can say. | I could not have wished for anyone better than you. | Meeting you is the best thing that has happened to me in a very long time.}"
+{hero} smiled and answered, "{pick: I feel the very same way, and I have from the first moment. | Then we are both a little foolish, and both very glad. | I would not trade this day for anything, mix-up and all.}" Then the two of them stayed just where they were for a good while.
+[ROADHOME]
+{pick: On the way home, the two of them shared {treat2}, and {hero} could not stop smiling. | They stopped on the way for {treat2}, and neither of them said much, because there was no need. | Along the way, {partner} bought {treat2}, and {hero} pretended to argue about who should pay.} {pick: Somebody called, "{Farewell1}!" as they passed, and both of them waved. | "{Farewell2}!" called a neighbor, and {partner} called it right back. | A voice from a doorway said, "{Farewell1}!" and it sounded like a blessing.} {pick: Later that evening, {hero}, wearing {clothes3}, sat down to {food4}, and was hungrier than expected. | That night, {hero}, wearing {clothes3}, had {food4}, and never noticed the taste. | Supper was {food4}, and {hero}, wearing {clothes3}, smiled at nothing at all.} {pick: Outside, the crowd from {gathering1} was drifting away, and {plant5} stirred in the night breeze. | Down the street, people were leaving {gathering2}, calling good night to each other. | Somewhere across the way, someone was opening {gift1}, and a cheer went up.}
+{pick: So the day ended in {setting}, and everything was warm and quiet again. | So the day ended in {setting}, and the world felt gentle and glad. | So the day ended in {setting}, and {smell2} lingered on the night air.} {hero.callback} {friend.close} {closing}

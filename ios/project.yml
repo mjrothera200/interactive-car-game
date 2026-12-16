@@ -1,0 +1,611 @@
+name: FamilyRoadShow
+options:
+  # Reverse of the three-coves.com domain. This prefix isn't actually consulted
+  # since PRODUCT_BUNDLE_IDENTIFIER is set explicitly, but it is kept matching.
+  bundleIdPrefix: com.three-coves
+  # iOS 18.0 minimum — raised from 17.6 (originally raised from 16.0 for
+  # the Reading Pane's `Text.foregroundStyle(_:)` concatenation overload,
+  # iOS 17+ only -- still true, just no longer the binding constraint).
+  # The actual floor now is Core ML's multifunction model support
+  # (coremltools 8+ multifunction .mlprogram packages, and the
+  # "flexible"/RangeDim generator package) used by the bundled
+  # KokoroCoreML narration engine -- see KokoroCoreMLNarrationEngine.swift
+  # and the bundled KokoroPipeline sources' MultifunctionPackages.swift
+  # (FamilyRoadShow/Audio/Narration/KokoroPipeline)
+  # (`guard #available(macOS 15.0, iOS 18.0, *)`). Without iOS 18 those
+  # packages report zero functions and the pipeline would need the much
+  # larger set of separate per-bucket/per-size .mlpackage files instead
+  # (~1.5GB vs ~180MB for the prepackaged set actually bundled) -- Matt
+  # chose the iOS 18 floor specifically to keep everything prepackaged in
+  # the app with nothing downloaded at runtime. This deployment target is
+  # declared in THREE places below (options.deploymentTarget, the
+  # target's own deploymentTarget, and settings.base.
+  # IPHONEOS_DEPLOYMENT_TARGET) — XcodeGen wants all three, and per the
+  # single-source-of-truth approach used throughout this file, changing
+  # it means updating all three here, not in Xcode's UI, so a future
+  # `xcodegen generate` can't silently regenerate the project back down
+  # and reintroduce a build error.
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+configs:
+  Debug: debug
+  Release: release
+
+# The actual root cause of the "Update to recommended settings" banner
+# turned out to be THIS, not any individual build setting below: Xcode
+# tracks a project-level `LastUpgradeCheck` stamp (PBXProject.attributes,
+# NOT a build setting) recording which Xcode version last confirmed the
+# project current. XcodeGen writes its own default here every regenerate —
+# 1430 (Xcode 14.3) as of this writing — so even with every setting below
+# already correct, Xcode still nagged, because as far as it could tell this
+# project hadn't been touched since Xcode 14.3. Confirmed by opening the
+# project in Xcode 26.6 and reading back what IT stamped: 2660 (same
+# major*100+minor*10 encoding as older Xcode versions, just anchored to the
+# new year-based "26" numbering) — set explicitly here so `xcodegen
+# generate` reproduces that instead of reverting to XcodeGen's stale
+# default. If a future Xcode upgrade brings this nag back, the fix is the
+# same: open the project in that Xcode version, `grep LastUpgradeCheck
+# FamilyRoadShow.xcodeproj/project.pbxproj` for whatever it stamps, and bump
+# this to match.
+attributes:
+  LastUpgradeCheck: "2660"
+
+# Project-level (not target-level) build settings — the same two checkboxes
+# Xcode's own "Upgrade to recommended settings" banner offers, set explicitly
+# so `xcodegen generate` reproduces the warning-free state every time instead
+# of quietly regenerating a project that's missing them (same single-source-
+# of-truth reasoning as Info.plist/entitlements above: XcodeGen has no
+# built-in notion of Xcode's "recommended settings" and won't add these on
+# its own, so they'd otherwise need re-accepting by hand after every
+# regenerate, and Xcode's UI can't persist a fix back into project.yml).
+settings:
+  base:
+    # "Enable User Script Sandboxing" — restricts Run Script build phases'
+    # filesystem/network access. This project has no custom Run Script
+    # phases today, so there's no behavior to break by turning it on.
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # "Localization" — prefers newer String Catalogs (.xcstrings) over
+    # legacy .strings-based localization for any strings this project later
+    # marks for localization. No .xcstrings catalog exists yet; this just
+    # sets the default so one adopted later doesn't fight this setting.
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # "Enable String Catalog Symbol Generation" — the other half of the same
+    # Localization recommendation: once a .xcstrings catalog exists, this
+    # generates compile-time-checked Swift symbols for its keys instead of
+    # leaving every lookup a raw, typo-able string literal. No .xcstrings
+    # catalog exists yet either, so this has nothing to generate symbols
+    # from today — it's just set so Xcode stops flagging it as unset.
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+
+# Remote Swift packages. MLXAudioSwift backs the optional "Soprano" narration
+# engine (see Audio/Narration/SopranoNarrationEngine.swift) — pinned to one
+# exact commit (`revision:`), NOT `branch: main` (what this used to say).
+# That floating-branch pin is what silently broke this feature in the first
+# place: this app's Kokoro-based narration engine was written against
+# whatever `main` commit SPM happened to resolve at the time, and by the
+# time this was actually investigated, upstream `main` had removed Kokoro
+# (and the `TTS.loadModel(modelRepo:)` facade this app called) entirely —
+# neither exists anywhere in the package anymore, on `main` or even at the
+# exact commit this project had locked in `Package.resolved`
+# (bf14ae0c26e4e85553dd989571cae29d70fa6735, confirmed by reading that
+# commit's source directly). The engine had likely never actually built.
+#
+# This pin is that same exact commit — the one already confirmed (by
+# reading its source, not by guessing) to contain a working `SopranoModel`
+# conforming to `SpeechGenerationModel` with the API
+# `SopranoNarrationEngine.swift` now calls — so today's narration code is
+# tied to a version verified to actually contain what it uses, and can't
+# drift out from under this app again the way `branch: main` just did.
+# Moving this forward later (for a different/better model, e.g. one of the
+# newer TTS families upstream has added since) should mean re-reading that
+# specific new commit's source first, the same way this one was, not just
+# bumping blindly.
+#
+# MLXSwift and MLXSwiftLM are transitive dependencies of MLXAudioSwift
+# (it uses their MLX/MLXLMCommon products internally), but SPM/XcodeGen
+# still require OUR target to declare its own dependency on each product it
+# imports directly — SopranoNarrationEngine.swift imports both `MLX` (for
+# `MLXArray`) and `MLXLMCommon` (for `GenerateParameters`), not just
+# `MLXAudioTTS`/`MLXAudioCore` — so both are listed here too, version-pinned
+# to the same floors MLXAudioSwift's own manifest declares.
+# Family Road Show (Dec 16, 2026): the four `from:` floors below were changed
+# to `exactVersion:`, matching the versions Wander Story's Package.resolved
+# locked. A fresh resolve with `from:` pulled mlx-swift 0.33.1, which the
+# pinned mlx-audio-swift commit does not compile against. Move these only
+# together, deliberately. A copy of the working lock file is kept at
+# ios/Package.resolved.pinned.
+packages:
+  MLXAudioSwift:
+    url: https://github.com/Blaizzy/mlx-audio-swift.git
+    revision: bf14ae0c26e4e85553dd989571cae29d70fa6735
+  MLXSwift:
+    url: https://github.com/ml-explore/mlx-swift.git
+    exactVersion: 0.31.6
+  MLXSwiftLM:
+    url: https://github.com/ml-explore/mlx-swift-lm.git
+    exactVersion: 3.31.4
+  # Both added for AI/MLX/MLXModelProvider.swift — the on-device text-
+  # generation provider, which loads its model via MLXSwiftLM's own
+  # `#huggingFaceLoadModelContainer` macro (product `MLXHuggingFace`,
+  # declared below alongside MLXLLM). That macro needs both of these
+  # Hugging Face Swift packages directly, not just transitively — the same
+  # "SPM still needs OUR target to declare it" reasoning as the MLXSwift/
+  # MLXSwiftLM entries above. Version floors are copied from MLXSwiftLM's
+  # own README dependency block for this exact pinned version (3.31.3),
+  # not guessed.
+  SwiftHuggingFace:
+    url: https://github.com/huggingface/swift-huggingface.git
+    exactVersion: 0.10.0
+  SwiftTransformers:
+    url: https://github.com/huggingface/swift-transformers.git
+    exactVersion: 1.3.4
+
+targets:
+  FamilyRoadShow:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    # Build number: set from ios/BuildNumber.txt by this last build phase, after the Info.plist is processed and
+    # before the app is signed. Release builds (Archive) add one each time; Debug builds leave it alone. It is NOT
+    # in this file, so `xcodegen generate` can never reset it. See Scripts/set-build-number.sh.
+    postBuildScripts:
+      - name: Set Build Number
+        script: '"${SRCROOT}/Scripts/set-build-number.sh"'
+        basedOnDependencyAnalysis: false
+    sources:
+      - path: FamilyRoadShow
+        # Carved out below as its own `type: folder` source so Xcode copies
+        # it into the app bundle as ONE self-contained folder (preserving
+        # its internal file layout — config.json, tokenizer files, and
+        # model.safetensors all together, exactly as
+        # `MLXModelProvider.swift` expects to find them via
+        # `Bundle.main.url(forResource:withExtension:)`) instead of
+        # flattening its files in among every other bundle resource the
+        # way an ordinary nested source folder would. Excluded here so
+        # it isn't ALSO picked up as a second, ordinary (flattening) copy
+        # through this top-level path.
+        excludes:
+          - "Resources/MLXModel/**"
+          - "Resources/NarrationModel/**"
+          # The local StoreKit test file is for Xcode only (Edit Scheme > Run > Options > StoreKit Configuration).
+          # It is listed again below with `buildPhase: none` so it stays visible in Xcode but is NOT copied into the
+          # app bundle that ships to the App Store.
+          - "Resources/FamilyRoadShow.storekit"
+      - path: FamilyRoadShow/Resources/FamilyRoadShow.storekit
+        buildPhase: none
+      # The bundled on-device text model — see ../other/mlx_model_setup.md
+      # (one level up from this file, alongside cover_art_prompts.md and
+      # the other one-off setup docs) for how to fetch it. `type: folder`
+      # makes this a "folder reference" (blue folder in Xcode), the one
+      # XcodeGen/Xcode source-declaration shape that copies a directory
+      # into the bundle as-is rather than flattening its contents —
+      # required here since `MLXModelProvider.swift` needs config.json/
+      # tokenizer files/model.safetensors to still be siblings inside one
+      # "gemma-3-1b-it-qat-4bit" folder once bundled, the same layout
+      # Hugging Face itself uses for this repo.
+      #
+      # NOT checked into git (see .gitignore) — the ~773MB of model
+      # weights don't belong in ordinary git history. Anyone building this
+      # project fresh needs to run the setup doc's download step once
+      # before this path exists and `xcodegen generate`/the build will
+      # find it.
+      - path: FamilyRoadShow/Resources/MLXModel/gemma-3-1b-it-qat-4bit
+        type: folder
+      # The bundled on-device narration model — see
+      # ../other/soprano_model_setup.md for how to fetch it. Same
+      # `type: folder`/folder-reference reasoning as the text model above:
+      # `SopranoNarrationEngine.swift` needs config.json/tokenizer files/
+      # model.safetensors together as siblings inside one
+      # "Soprano-1.1-80M-8bit" folder — it reads them out of the bundle at
+      # runtime and copies them into the exact on-disk cache location
+      # `MLXAudioTTS`'s own model loader already checks before deciding
+      # whether to download anything (see that file's doc comments for
+      # why this package needed a different bundling approach than
+      # MLXModelProvider's clean `.directory(...)` one).
+      #
+      # NOT checked into git (see .gitignore) — same reasoning as the text
+      # model above, just ~123MB instead of ~773MB this time.
+      # REMOVED 2026-10: the Soprano model folder is no longer bundled (the
+      # engine was dropped from the Settings picker in favor of the Core ML
+      # voice; ~118MB saved). `SopranoNarrationEngine.swift` is still in the
+      # codebase and fails with a clear "not bundled" error if it is ever
+      # selected again. To bring it back: restore the model per
+      # ../other/soprano_model_setup.md, re-add
+      #   - path: FamilyRoadShow/Resources/NarrationModel/Soprano-1.1-80M-8bit
+      #     type: folder
+      # here, and add `.soprano` back to `NarrationEngineKind.selectableCases`.
+      # The bundled Kokoro-82M voice packs: just `voices.safetensors`
+      # (28 English voices, built by other/kokoro_convert_voices.py --
+      # see other/kokoro_model_setup.md), read by
+      # Audio/Narration/KokoroCoreMLNarrationEngine.swift. `type: folder`
+      # keeps it inside one "Kokoro-82M" folder in the bundle
+      # (`Bundle.main.url(forResource: "Kokoro-82M", withExtension: nil)`)
+      # rather than flattened in among every other resource.
+      #
+      # NOT checked into git (see .gitignore); the folder must exist on
+      # disk or `xcodegen generate` fails.
+      - path: FamilyRoadShow/Resources/NarrationModel/Kokoro-82M
+        type: folder
+      # The bundled model data for the Core ML-backed Kokoro narration
+      # engine (Audio/Narration/KokoroCoreMLNarrationEngine.swift),
+      # the app's only Kokoro engine. Four Core ML packages
+      # (duration/F0-noise/decoder-pre multifunction packages, plus the
+      # flexible range-based generator -- all requiring the iOS 18 Core
+      # ML multifunction runtime, see this file's deploymentTarget
+      # comment above) plus hnsf_weights.json (the tiny 9-weight + bias
+      # SourceModuleHnNSF.l_linear constants the harmonic-source stage
+      # needs, extracted from the real PyTorch checkpoint -- see
+      # mattmireles/kokoro-coreml's scripts/bakeoff_listen.py). ~180MB
+      # total, all prepackaged -- nothing downloaded at runtime.
+      - path: FamilyRoadShow/Resources/NarrationModel/KokoroCoreML
+        type: folder
+      # The CMU Pronouncing Dictionary, used by `KokoroLexicon`
+      # (`Audio/Narration/Kokoro/KokoroG2P.swift`) for English
+      # grapheme-to-phoneme lookups ahead of the Kokoro-82M
+      # narration engine. A loose FILE, not `type: folder` — unlike the
+      # model folders above/below, there's nothing else that needs to
+      # stay alongside it, so this bundles as an ordinary resource and
+      # `Bundle.main.url(forResource: "cmudict", withExtension: "txt")`
+      # finds it at the bundle's top level. Named ".txt", NOT the
+      # original ".dict" extension the real CMUdict project ships it
+      # with -- Xcode's own file-type inference maps ".dict" to
+      # `text.plist` (it collides with Apple's Dictionary Services XML
+      # format), which made the build system try to parse this ~3.6MB
+      # plain-text dictionary AS a property list and fail with "unable
+      # to read input file as a property list" during the link phase —
+      # confirmed directly in the generated project.pbxproj
+      # (`lastKnownFileType = text.plist`), not guessed. Renaming
+      # sidesteps Xcode's UTI guess entirely rather than fighting it.
+      # Small (~3.6MB) and permissively licensed (Carnegie Mellon
+      # University — see the sibling LICENSE file in this same folder)
+      # unlike the multi-hundred-MB neural model weights this folder
+      # otherwise holds, so it's a real candidate for being checked into
+      # git directly instead of following the "re-download via a setup
+      # doc" convention the rest of `Resources/NarrationModel/` uses —
+      # Matt's already made that call; see `.gitignore`'s own exception
+      # for this exact path.
+      - path: FamilyRoadShow/Resources/NarrationModel/cmudict.txt
+      # RETIRED as of this comment — see QwenNarrationEngine.swift's own
+      # header comment and NarrationEngineKind's doc comment for the full
+      # history (on-device memory pressure never got fully resolved; the
+      # option is disabled in Settings, not deleted, in case more capable
+      # iPhone hardware is worth trying this on later). This folder
+      # reference is commented out, NOT the Qwen code itself, specifically
+      # because the bundled model folder is being deleted from
+      # Resources/NarrationModel/ to recover app size — a `type: folder`
+      # entry pointing at a path that doesn't exist on disk fails
+      # `xcodegen generate` outright, so this has to go even though
+      # QwenNarrationEngine.swift stays. To re-enable: re-download the
+      # model per ../other/qwen_model_setup.md, uncomment this block, run
+      # `xcodegen generate`, and un-retire `.qwen` in NarrationPreference.swift
+      # (remove it from `selectableCases`'s filter and the redirect in
+      # `NarrationPreference.selected`'s getter).
+      #
+      # - path: FamilyRoadShow/Resources/NarrationModel/Qwen3-TTS-12Hz-0.6B-CustomVoice-bf16
+      #   type: folder
+    dependencies:
+      - package: MLXAudioSwift
+        product: MLXAudioTTS
+      - package: MLXAudioSwift
+        product: MLXAudioCore
+      - package: MLXSwift
+        product: MLX
+      - package: MLXSwiftLM
+        product: MLXLMCommon
+      # New — AI/MLX/ (the on-device text-generation provider), sharing
+      # the same MLXSwiftLM package the narration engine above already
+      # depends on for MLXLMCommon. MLXLLM is where LLMRegistry's
+      # predefined model configurations live; MLXHuggingFace is
+      # MLXSwiftLM's own Hugging Face integration, which in turn needs the
+      # two products just below it from two separate Hugging Face
+      # packages (see the `packages:` comment above).
+      - package: MLXSwiftLM
+        product: MLXLLM
+      - package: MLXSwiftLM
+        product: MLXHuggingFace
+      - package: SwiftHuggingFace
+        product: HuggingFace
+      - package: SwiftTransformers
+        product: Tokenizers
+
+    # --- Info.plist -------------------------------------------------------
+    # Everything the app needs is declared here, in YAML, rather than in a
+    # separately hand-maintained physical Info.plist that `xcodegen generate`
+    # only partly manages. Lesson carried over from Civil War Driving Tours:
+    # pointing `INFOPLIST_FILE` at a hand-edited file while ALSO leaving room
+    # for XcodeGen's own `info:` generation to run is a two-owners problem —
+    # whichever one didn't get updated wins, and keys missing from here get
+    # silently dropped the next time someone runs `xcodegen generate`. That's
+    # almost certainly what caused the letterboxed/non-full-screen bug
+    # reported after the first build (UILaunchScreen or the scene manifest
+    # got lost on a regenerate). Making this YAML the single source of truth
+    # means every `xcodegen generate` reproduces the same Info.plist, byte
+    # for byte, even if the generated file on disk is deleted entirely.
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Family Road Show
+        # App Store category (Xcode: target > General > Identity > App Category). Set HERE as a real Info.plist key:
+        # because the Info.plist is a physical file, the INFOPLIST_KEY_LSApplicationCategoryType build setting that
+        # Xcode's menu writes is ignored, and XcodeGen would erase it on the next generate anyway.
+        LSApplicationCategoryType: public.app-category.entertainment
+        LSRequiresIPhoneOS: true
+        # Install-time device requirements. There is no RAM key; the closest match is the performance tier:
+        # iphone-performance-gaming-tier = iPhone 15 Pro (A17 Pro) and later, which is the 8GB floor (the iPhone 15 and
+        # 15 Plus have 6GB). `metal` is the Metal requirement. The runtime check in Models/DeviceCapability.swift
+        # (7,000,000,000 bytes) stays as the backstop. If the first TestFlight build shows Game Mode behaviour on iPhone
+        # or an unexpected device list on the App Store page, remove the gaming-tier line.
+        UIRequiredDeviceCapabilities:
+          - arm64
+          - metal
+          - iphone-performance-gaming-tier
+        ITSAppUsesNonExemptEncryption: false
+        # Tells iOS this app does not want Game Mode (and its overlay). Family Road Show is not a game; if the overlay still
+        # shows, try removing the iphone-performance-gaming-tier line above.
+        GCSupportsGameMode: false
+        # The version comes from MARKETING_VERSION below. The build number is written into the built Info.plist by the
+        # "Set Build Number" script (from BuildNumber.txt), which replaces this empty CFBundleVersion value.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Empty dict = adopt the default storyboard-less launch screen. This
+        # key must always be PRESENT (even empty) — an app that's missing it
+        # entirely can fall back to a legacy, non-full-screen launch context
+        # on some devices, which is the leading suspect for the "doesn't
+        # expand to the full iPhone Pro screen" report.
+        # UIColorName gives the launch screen the app's own background (cream in light mode, dark brown in dark mode)
+        # instead of the system white or black; the color is the LaunchBackground color set in Assets.xcassets.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        # Audio apps must declare the `audio` background mode so narration keeps
+        # playing and the Now Playing controls work. Narration itself is real
+        # (VoiceController.swift), so this is load-bearing, not scaffolding.
+        # `remote-notification` lets iCloud tell the app (silently) that a story changed on another device, so iCloud
+        # Sync can fetch it. It shows nothing to the reader and asks for no permission.
+        UIBackgroundModes:
+          - audio
+          - remote-notification
+        # CarPlay (audio app). This manifest registers ONLY the CarPlay template scene (`CarPlay/CarPlaySceneDelegate.swift`);
+        # the phone's own window is still created by SwiftUI (`WindowGroup` in `FamilyRoadShowApp`). CarPlay requires multiple
+        # scenes to be supported. The app targets iPhone only (TARGETED_DEVICE_FAMILY 1). If the phone app ever fails to
+        # open its window after this change, this block is the first thing to remove.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneClassName: CPTemplateApplicationScene
+                UISceneDelegateClassName: CarPlaySceneDelegate
+        # Required for the mic-driven "Your Turn" voice input (Audio Only
+        # Mode). Without both of these, iOS silently
+        # refuses the permission prompt and the mic button just does
+        # nothing — no crash, no error, nothing in the console to explain it.
+        NSMicrophoneUsageDescription: "Family Road Show listens for your spoken input so you can steer the next part of the story hands-free."
+        NSSpeechRecognitionUsageDescription: "Family Road Show converts your spoken input into text to continue the story."
+        # Used only by My Profile, to take the reader's selfie (the camera is never used to scan or record anything else).
+        NSCameraUsageDescription: "Family Road Show uses the camera to take your selfie, so you can put yourself in a story as the hero."
+        # This app has no location/geofencing feature (unlike Civil War
+        # Driving Tours) — intentionally no NSLocation*UsageDescription or
+        # location UIBackgroundModes entry here.
+
+        # Registers the custom ".wander" document type (see
+        # Export/StoryPortableFile.swift) so a `.wander` file shows up in
+        # Files/Mail/Messages as "Family Road Show," not a generic data file,
+        # and so tapping one offers "Open in Family Road Show" directly —
+        # handled by RootTabView's `.onOpenURL`, which calls the exact
+        # same `AppState.importStory(from:)` the in-app Import button
+        # already uses. Two separate keys, both required:
+        # `UTExportedTypeDeclarations` DEFINES the type (this app is its
+        # own authority for ".wander" — nothing else on the system defines
+        # it), while `CFBundleDocumentTypes` separately DECLARES that this
+        # app can open files of that type. Declaring without exporting
+        # leaves the type unopenable system-wide; exporting without
+        # declaring leaves this app unable to open its own files. The
+        # identifier here must match `StoryPortableFile.utTypeIdentifier`
+        # in Swift exactly — there's no way to share a literal between a
+        # YAML file and Swift source, so keep the two in sync by hand if
+        # either ever changes.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.three-coves.familyroadshow.itemfile
+            UTTypeDescription: Family Road Show
+            # Conforms to `public.json` because the file's bytes genuinely
+            # are JSON (see `StoryPortableFile.encoded()`) — this also
+            # means a `.wander` file opened somewhere other than this app
+            # still degrades gracefully to readable text instead of
+            # showing as opaque unknown data.
+            UTTypeConformsTo:
+              - public.json
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - wander
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Family Road Show
+            LSItemContentTypes:
+              - com.three-coves.familyroadshow.itemfile
+            # "Editor", not "Viewer" — this app both creates (Export) and
+            # consumes (Import/tap-to-open) this type, not just displays
+            # it.
+            CFBundleTypeRole: Editor
+            # This app defines the type itself (see
+            # UTExportedTypeDeclarations above), so it's the definitive
+            # handler for it, not just one app among several that happen
+            # to understand a shared format.
+            LSHandlerRank: Owner
+
+        # Xcode/the simulator warns "doesn't declare whether it supports
+        # opening [files] in place" without this — it's what actually lets
+        # a tap on a .wander file (in Files, an email, a text) hand this app
+        # a working file URL via `.onOpenURL` without the OS refusing or
+        # silently failing to launch/import. Not a document-browser app (no
+        # UIDocumentBrowserViewController), so `UISupportsDocumentBrowser`
+        # doesn't apply here — this one key is the actual fix.
+        LSSupportsOpeningDocumentsInPlace: true
+        # UIFileSharingEnabled (shows the app's whole Documents folder in the Files app) is deliberately NOT set.
+        # It was on for retrieving debug logs; everything a reader shares (stories, .wander files, the support audit
+        # log) goes through the share sheet, so the Documents folder stays private. Do not add it back for release.
+
+    # --- Entitlements -------------------------------------------------------
+    # Same single-source-of-truth reasoning as Info.plist above.
+    entitlements:
+      path: FamilyRoadShow.entitlements
+      # iCloud Sync (CloudKit, private database). The container is created the first time Xcode signs the app with
+      # automatic signing; it must also be "deployed to Production" in the CloudKit Console before an App Store build.
+      # `aps-environment` is what lets CloudKit send the silent "something changed" notifications; Xcode swaps it to
+      # "production" for TestFlight and App Store builds by itself.
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.three-coves.familyroadshow
+        com.apple.developer.icloud-services:
+          - CloudKit
+        aps-environment: development
+      # CarPlay Audio: Apple assigned this entitlement to the developer account (Nov 17, 2026). The provisioning profile
+      # must include it or code signing fails outright (the Civil War Driving Tours lesson): turn on the CarPlay capability
+      # for this App ID at developer.apple.com first, let Xcode refresh the profile, then build. To take CarPlay out again,
+      # delete this one line, the `UIApplicationSceneManifest` block in `info:` above, and run `xcodegen generate`.
+        com.apple.developer.carplay-audio: true
+
+    settings:
+      base:
+        # Changed from the old project name (com.wanderplot.app) to the final App Store
+        # identifier BEFORE the first App Store Connect record existed (Oct 13, 2026). Do NOT
+        # change it again after the app is created in App Store Connect: it is permanent there,
+        # and it scopes this app's sandboxed storage on-device (see StoryPersistence). In-app
+        # purchase product IDs use the same name WITHOUT the hyphen (com.threecoves.familyroadshow.plan.*), because App Store Connect product IDs may only contain letters, digits, periods and underscores.
+        PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow
+        PRODUCT_NAME: FamilyRoadShow
+        # Display Name and App Category as build settings too. The real source is the `info:` block above (this app uses
+        # a physical Info.plist, which Xcode builds from), but the General tab fields (Display Name, App Category) read
+        # these INFOPLIST_KEY_ settings, so they look empty in Xcode without them. Keep the values the same as above.
+        INFOPLIST_KEY_CFBundleDisplayName: Family Road Show
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # "Enable Generated Asset Symbol Extensions" — generates compile-
+        # time-checked Swift symbols (ImageResource/ColorResource statics)
+        # for entries in Assets.xcassets, the asset-catalog counterpart to
+        # STRING_CATALOG_GENERATE_SYMBOLS above. An asset-catalog setting,
+        # so it lives here at the target level alongside the other two
+        # ASSETCATALOG_COMPILER_* keys, not up in the project-level
+        # `settings:` block with the Script Sandboxing/Localization ones.
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+        CODE_SIGN_STYLE: Automatic
+        # Three Coves Consulting LLC — set once in Xcode's Signing &
+        # Capabilities page and pinned here so `xcodegen generate` stops
+        # wiping it back to blank and needing it reset by hand every time.
+        DEVELOPMENT_TEAM: 3PQAAFBKRL
+        MARKETING_VERSION: "1.0"
+        # Fallback build number so the built Info.plist always has a CFBundleVersion (Dec 16, 2026: a Run without it
+        # failed with "Info.plist does not contain CFBundleVersion"). The "Set Build Number" script still overwrites it
+        # from BuildNumber.txt on every build, so this value is only used if that script did not run.
+        CURRENT_PROJECT_VERSION: "1"
+        # This target runs a script that edits files, so the project-wide script sandbox is off for it.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+  # Manual-only OpenAI regression test target -- deliberately its OWN
+  # target and its own scheme below (never added to the `FamilyRoadShow`
+  # target's dependencies or the `FamilyRoadShow` scheme's build/test
+  # actions), so it is invisible to Cmd+U on the FamilyRoadShow scheme, to
+  # any `xcodebuild test -scheme FamilyRoadShow`, and to a plain
+  # `xcodebuild build`/`build-for-testing` targeting FamilyRoadShow. The
+  # only ways to run it are switching Xcode's active scheme to
+  # `FamilyRoadShowOpenAITests` and pressing Cmd+U, or clicking the Test
+  # Navigator diamond next to the test method directly. It makes REAL
+  # OpenAI API calls (real cost, several minutes per run) -- see
+  # FamilyRoadShowOpenAITests/OpenAIShortStoryRegressionTests.swift.
+  FamilyRoadShowOpenAITests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: FamilyRoadShowOpenAITests
+    dependencies:
+      - target: FamilyRoadShow
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow.OpenAITests
+        # `@testable import FamilyRoadShow` needs this test bundle actually
+        # HOSTED by the FamilyRoadShow.app process at runtime -- an app
+        # target compiles to an executable, not a dynamic framework, so
+        # (unlike testing a framework target) the test bundle can't just
+        # link its symbols; it has to be injected into the running app
+        # binary named here. Without these two settings the project still
+        # builds, but every test run fails at launch with "no such module"
+        # / unresolved-symbol errors the first time it touches an
+        # `AppState` internal. This is exactly what Xcode's own "Unit
+        # Testing Bundle" template sets up for you when its host
+        # application is the app being tested.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FamilyRoadShow.app/FamilyRoadShow"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  # Mode 2 (on-device model) regression test: writes ten Mystery stories through the real
+  # template pipeline and prints one compact report to paste back for review. It must run ON A
+  # DEVICE (the MLX model does not run in the simulator): choose the `FamilyRoadShowLocalTests`
+  # scheme and your iPhone, then run `testTenMysteries`. Its own target and scheme, like
+  # `FamilyRoadShowOpenAITests`, so Cmd+U on the `FamilyRoadShow` scheme never runs it. Unlike the
+  # OpenAI tests it needs a signing team, because it is installed and run on the phone.
+  FamilyRoadShowLocalTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: FamilyRoadShowLocalTests
+    dependencies:
+      - target: FamilyRoadShow
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 3PQAAFBKRL
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow.LocalTests
+        # Hosted by the FamilyRoadShow app (see the same two settings on FamilyRoadShowOpenAITests).
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FamilyRoadShow.app/FamilyRoadShow"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  FamilyRoadShow:
+    build:
+      targets:
+        FamilyRoadShow: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  # Kept entirely separate from the `FamilyRoadShow` scheme above -- see the
+  # target's own comment for why. Includes FamilyRoadShow itself in `build`
+  # only because the test target depends on it and needs it built; there
+  # is no `run`/`archive` action here since this scheme exists to run
+  # tests, not to launch the app.
+  FamilyRoadShowOpenAITests:
+    build:
+      targets:
+        FamilyRoadShow: all
+        FamilyRoadShowOpenAITests: all
+    test:
+      config: Debug
+      targets:
+        - FamilyRoadShowOpenAITests
+  # Mode 2 regression test (see the target above). Test action only.
+  FamilyRoadShowLocalTests:
+    build:
+      targets:
+        FamilyRoadShow: all
+        FamilyRoadShowLocalTests: all
+    test:
+      config: Debug
+      targets:
+        - FamilyRoadShowLocalTests

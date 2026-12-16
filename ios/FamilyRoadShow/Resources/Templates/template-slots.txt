@@ -1,0 +1,454 @@
+# WANDER STORY -- TEMPLATE SLOT LIBRARY (Mode 2, "Advanced Templating")
+#
+# Read once at startup by TemplateLibrary. Design: design/local-llm-template-fill-as-built-v1.md
+#
+# A SLOT is one place in a template where the on-device model writes the end of
+# one sentence. The template (see template-mystery.txt) writes everything before
+# it; the model's reply is checked by code; if it fails the checks three times,
+# the slot's STOCK text is used instead, so a story can always be finished.
+#
+# Fields (one per line, "name: value"):
+#   tier      D  describes the place (no people, nothing that can go missing)
+#             C  a character beat or thought (hero, ally, suspects)
+#             I  the reader's choice in action: HOW the hero went about it, never
+#                what was found or answered (code owns every discovery)
+#             S  speech (the template ends inside an open quotation mark)
+#             The tier decides which extra checks apply (see TemplateSlotFiller).
+#   priority  must / should / may. Elaboration setting: off = no model calls
+#             (all stock), light = "must" slots only, full = every slot.
+#   words     min-max words the model may write after the part the template wrote
+#             (all sentences together).
+#   sentences how many sentences the model may write (1 to 3, default 1). Every
+#             sentence is checked on its own; a reply with more sentences than
+#             this is cut after the last allowed one.
+#   speech    yes = the template ends inside an open quotation mark; the model
+#             writes the spoken sentence and code closes the quote.
+#   allow     culprit = this slot may name the person responsible and call them guilty
+#             (default: not). culprit-name = it may name them (the slot is about them) but
+#             may still not call them guilty.
+#   mention   the sentence (the template's lead plus the reply) must name at least one of
+#             these code values (several, with | between them, are alternatives), e.g.
+#             {culprit} or {idea.focus}. {idea.focus} is the person or place the reader's
+#             choice is about; when the choice is about neither it is empty and nothing is
+#             required. (A lead that already names the person makes this true by itself.)
+#   nodiscovery  yes = the reply may not report finding, noticing or spotting anything (a thought
+#             slot must not invent a clue).
+#   about     the person the slot is about (a code value such as {ally}). Pronouns in the reply
+#             (he, she, his, her) are attached to that person, and no sentence of the reply may
+#             start with a different member of the cast. Use it on every slot that describes one
+#             person.
+#   speaker   speech slots: who is speaking (a code value). The spoken words must use I, me, my,
+#             we or you, and may not name the speaker. The template writes the FIRST spoken
+#             sentence in the first person (so the model continues in the first person) and the
+#             slot writes one more.
+#   require   a pattern (regular expression) the reply must match, e.g. the slot that says who took the
+#             item must contain took / taken / responsible. Use it where a wrong sentence would still
+#             pass every other check.
+#   avoid     a pattern the reply must not match, when a word would contradict the template's lead
+#             ("straightened up," followed by "his shoulders slumped").
+#   thought   yes = a thought or feeling slot: the reply may not describe scenery or weather, and
+#             may not examine anything (it cannot slip a new find into a thought).
+#   guide     what the model is asked to write. Code values like {hero} are filled in.
+#   stock     fallback, repeatable (one is picked at random). For a normal slot it
+#             REPLACES the whole sentence (the template's lead-in too); for a
+#             speech slot it is only the spoken words (no quote marks).
+#             Stock must read well after ANY of the reader's three choices.
+#
+# Code values: {hero} {ally} {ally.role} {decoy} {decoy.role} {culprit} {ally.tasks} {decoy.tasks} {culprit.tasks}
+# {culprit.role} {item} {place1} {place2} {place3} {setting} {mood} {idea} {reason}
+# {idea.focus} {idea.focus.note} {stage} {hero.trait} {ally.trait} {decoy.trait} {culprit.trait}
+# (a genre may use other keys; see template-common.txt)
+# (a capital first letter, like {Item}, capitalises the result).
+
+#
+# LEADS. The slots that work best finish a sentence that the template has already started
+# ("Dalton's [K1]", "{hero} wondered [H2]"): the lead fixes the subject and the direction, so
+# the small model cannot start with scenery or invent a person. A slot with no lead has to
+# start its own sentence and fails far more often. Prefer a lead; put it in the template line
+# just before the slot. When a slot falls back to stock, the stock text replaces the lead too,
+# so every stock line is a whole sentence.
+#
+# CHARACTER SLOTS: a code-written trait sentence and background sentence from template-common.txt
+# come first. KW slots (led by "She spent her days") add the person's everyday work; K slots (led
+# by the person's name and 's, "Dalton's") add how the person looks or acts. The same pattern
+# works for any genre's cast.
+#
+# SPEECH: the template writes the first spoken sentence ("I need your help, Jimmy.") and the
+# slot writes one more, so the model stays in the first person ("Zeb's worried" cannot happen).
+
+@slot W1
+tier: D
+priority: must
+words: 5-26
+guide: Finish the sentence with what {hero} is doing at that moment. Keep it calm and ordinary, with no other person in it. Do not say that {hero} woke up, got up or had breakfast.
+avoid: \b(awoke|awake\w*|woke|wake\w*|waking|got up|gets up|rose from|out of bed|breakfast|dawn|sunrise|bedroom|asleep|sleep\w*)\b
+stock: It was a quiet day in {setting}, and {hero} was out for an easy walk.
+stock: It was an ordinary day in {setting}, and {hero} was just starting the morning chores.
+stock: It was a calm day in {setting}, and {hero} was watching the world go by.
+@end
+
+@slot W2
+tier: D
+priority: should
+words: 8-30
+guide: Finish the sentence with one smell or one texture in the air or on the nearby surfaces, in a {mood} mood. Name no person, no building or room, no weather, and nothing that could go missing.
+stock: The air carried {smell1}, and nothing seemed out of place.
+stock: The air held {smell1}, and the day moved along at an easy pace.
+stock: The air was still and calm, and all seemed well.
+@end
+
+@slot K0
+tier: C
+priority: should
+words: 12-52
+sentences: 2
+about: {hero}
+guide: The sentence already started is about {hero}'s looks. Finish it with a small, concrete detail about {hero}'s face, hands or clothes, then add one more sentence about how {hero} stands, sits or moves when thinking. Name no other person, no new place and nothing that could go missing.
+stock: {hero} was a careful, steady person who liked to see a thing through.
+stock: {hero} went about things quietly, noticing more than anyone guessed.
+stock: {hero} had an easy, thoughtful manner that put people at ease.
+@end
+
+@slot K1
+tier: C
+priority: should
+words: 12-52
+sentences: 2
+about: {ally}
+guide: Finish the sentence with how {ally} looks or acts while telling the news, such as a gesture or a way of speaking, then add one more sentence in the same way. Name no other person and no new place.
+stock: {ally} wrung both hands and looked from {hero} to the door and back again.
+stock: {ally} spoke in a rush, and kept glancing at the empty place where {item} had been.
+stock: {ally} looked tired and worried, and plainly had not slept.
+@end
+
+@slot KW1
+tier: C
+priority: should
+words: 14-56
+sentences: 2
+about: {ally}
+guide: Finish the sentence with what {ally}'s work as {ally.role} involves on an ordinary day, naming only ordinary tasks that {ally.role} really does, such as {ally.tasks}, then add one more sentence about something {ally} took pride in in that work. Name no other person, no new place and no object that could go missing.
+stock: {ally} spent the days at an honest round of work, and took quiet pride in doing it well.
+stock: {ally} spent the days busy with the work of {ally.role}, and never left a task half done.
+stock: {ally} spent the days at the usual tasks, and cared a great deal about getting them right.
+@end
+
+@slot H1
+tier: C
+priority: should
+words: 12-56
+sentences: 2
+guide: Finish the sentence with {hero}'s first step toward solving the case, then add one more sentence about how {hero} felt about the task. Mention no other person, no new place and no object that could go missing.
+stock: {hero} decided to start by looking around {place1} with fresh eyes.
+stock: {hero} took a slow look at the facts and began to make a plan.
+stock: {hero} knew that the first clue is usually the easiest one to miss.
+@end
+
+@slot X2
+tier: I
+priority: must
+words: 6-60
+sentences: 2
+mention: {idea.focus}
+guide: This just happened in the story: "{idea}" Finish the sentence with how {hero} went about it: a movement, a sound {hero} listened to, or a manner, for example {pick: walking slowly | listening closely | looking carefully | moving quietly | pausing often | keeping low}. Add a second sentence in the same way if it fits. Do not report any discovery, clue or answer, and let no one speak. Write only about {hero}'s own movement, hearing or looking. Add no new person and no object, and report nothing found. {idea.focus.note}
+stock: {hero} went about it slowly, one careful step at a time.
+stock: {hero} paid close attention to every little detail.
+stock: {hero} took the time to be careful and thorough.
+@end
+
+@slot H2
+tier: C
+priority: should
+words: 5-30
+sentences: 1
+nodiscovery: yes
+thought: yes
+about: {hero}
+guide: Finish the sentence with what {hero} wondered about the odd thing {hero} had just seen. Write only {hero}'s own thought, and describe nothing new.
+stock: {hero} wondered what it could mean.
+stock: {hero} could not yet tell what it meant, but it did not feel like chance.
+stock: {hero} wrote it down, sure that it mattered.
+@end
+
+@slot S2
+tier: C
+priority: should
+words: 6-32
+about: {decoy}
+guide: Finish the sentence with what {decoy} does that looks a little suspicious, such as getting defensive or hurrying about. Do not say that {decoy} did anything wrong and do not name anyone else.
+stock: {decoy}, {decoy.role}, stepped forward looking nervous and a little defensive.
+stock: {decoy}, {decoy.role}, hurried over and began to talk much too quickly.
+stock: {decoy}, {decoy.role}, appeared with a worried frown and asked far too many questions.
+@end
+
+@slot KW2
+tier: C
+priority: should
+words: 14-56
+sentences: 2
+about: {decoy}
+guide: Finish the sentence with what {decoy}'s work as {decoy.role} involves on an ordinary day, naming only ordinary tasks that {decoy.role} really does, such as {decoy.tasks}, then add one more sentence about something {decoy} took pride in in that work. Name no other person, no new place and no object that could go missing.
+stock: {decoy} spent the days at an honest round of work, and took quiet pride in doing it well.
+stock: {decoy} spent the days busy with the work of {decoy.role}, and never left a task half done.
+stock: {decoy} spent the days at the usual tasks, and cared a great deal about getting them right.
+@end
+
+@slot K2
+tier: C
+priority: should
+words: 12-52
+sentences: 2
+nodiscovery: yes
+about: {decoy}
+guide: Finish the sentence with how {decoy} looks or sounds while the old trouble with {ally} comes up, such as a clenched jaw or a quick glance, then add one more sentence in the same way. Describe only how {decoy} looks or moves: no speech and no quotation marks. Do not say that {decoy} did anything wrong, and add no new person or place.
+stock: {decoy} folded both arms and answered a little too sharply.
+stock: {decoy} kept glancing around, plainly uneasy at being asked.
+stock: {decoy} shifted from foot to foot and would not quite meet anyone's eyes.
+@end
+
+@slot V2
+tier: S
+priority: should
+words: 4-24
+speech: yes
+speaker: {decoy}
+nodiscovery: yes
+guide: Write one more thing {decoy} says out loud to {hero}, speaking as {decoy} with I and me, about wanting to be left to get on with the day's work. Mention no place, no time and no other person. One full spoken sentence only.
+stock: I have my own work to do, and I would like to get back to it.
+stock: I only want this settled so that I can go on with my day.
+stock: I have never given anyone cause to doubt me, and I do not like it.
+@end
+
+@slot X3
+tier: I
+priority: must
+words: 6-60
+sentences: 2
+mention: {idea.focus}
+guide: This just happened in the story: "{idea}" Finish the sentence with how {hero} went about it: a movement, a sound {hero} listened to, or a manner, for example {pick: walking slowly | listening closely | looking carefully | moving quietly | pausing often | keeping low}. Add a second sentence in the same way if it fits. Do not report any discovery, clue or answer, and let no one speak. Write only about {hero}'s own movement, hearing or looking. Add no new person and no object, and report nothing found. {idea.focus.note}
+stock: {hero} worked steadily, never hurrying and never giving up.
+stock: {hero} kept at it, one patient step after another.
+stock: {hero} stayed calm and thought carefully about each small thing.
+@end
+
+@slot H3
+tier: C
+priority: should
+words: 5-36
+sentences: 1
+nodiscovery: yes
+thought: yes
+about: {hero}
+avoid: \b(useless|false lead|meaningless|worthless|nothing)\b
+require: \b(case|clues?|suspect\w*|someone|simple|plan\w*|certain|wrong|mistake|story|picture|answer|think|thought|believe\w*|seem\w*|fit|add|else|real|truth|explain\w*|true|innocent)\b
+guide: Finish the sentence with how what {hero} has learned so far changes what {hero} thinks about the case. Write only {hero}'s own thought: describe no scenery, nothing new that was found, and do not name who is responsible.
+stock: {hero} frowned, because the case was not as simple as it had first seemed.
+stock: {hero} felt the case turning in a new direction.
+stock: {hero} knew then that someone had planned this carefully.
+@end
+
+@slot W3
+tier: C
+priority: may
+words: 5-30
+allow: culprit-name
+about: {culprit}
+avoid: \b(polish\w*|brass|hinge|violent\w*)\b
+guide: Finish the sentence with one small, odd detail about how {culprit} is acting, such as glancing away or standing too still. It must be a detail of {culprit}'s face, eyes, voice or posture, not an object and not an accusation.
+stock: {hero} noticed that {culprit} kept glancing toward the door.
+stock: {hero} noticed that {culprit} did not meet anyone's eyes.
+stock: {hero} noticed that {culprit} was oddly quick to say there was nothing to find.
+@end
+
+@slot KW3
+tier: C
+priority: should
+words: 14-56
+sentences: 2
+allow: culprit-name
+about: {culprit}
+avoid: \b(did not|didn't|didnt) know\b
+guide: Finish the sentence with what {culprit}'s work as {culprit.role} involves on an ordinary day, naming only ordinary tasks that {culprit.role} really does, such as {culprit.tasks}, then add one more sentence about something {culprit} took pride in in that work. Name no other person, no new place and no object that could go missing.
+stock: {culprit} spent the days at an honest round of work, and took quiet pride in doing it well.
+stock: {culprit} spent the days busy with the work of {culprit.role}, and never left a task half done.
+stock: {culprit} spent the days at the usual tasks, and cared a great deal about getting them right.
+@end
+
+@slot K3
+tier: C
+priority: should
+words: 12-52
+sentences: 2
+allow: culprit-name
+nodiscovery: yes
+about: {culprit}
+avoid: \b(violent\w*|menac\w*|sinister|brutal\w*|cruel\w*|evil|sneer\w*|polish\w*|brass|hinge)\b
+guide: Finish the sentence with how {culprit} looks or sounds as the talk turns to this, such as a tight smile or a quick change of subject, then add one more sentence in the same way. It must be a small detail about {culprit}'s face, voice or hands, never an accusation, and add no new person, place or object.
+stock: {culprit} smiled a little too quickly and changed the subject.
+stock: {culprit} kept busy with small tasks and said very little.
+stock: {culprit} listened closely, though {culprit} did not seem to want to talk.
+@end
+
+@slot X4
+tier: I
+priority: must
+words: 6-60
+sentences: 2
+allow: culprit
+mention: {idea.focus}
+guide: This just happened in the story: "{idea}" Finish the sentence with how {hero} went about it: a movement, a sound {hero} listened to, or a manner, for example {pick: moving quietly | keeping low | looking carefully | walking slowly | pausing often | listening closely}. Add a second sentence in the same way if it fits. Do not report any discovery, clue or answer, do not say who is guilty, and let no one speak. Write only about {hero}'s own movement, hearing or looking, and do not name a place. Add no new person and no object, and report nothing found. {idea.focus.note}
+stock: {hero} moved with care, keeping every sense alert.
+stock: {hero} stayed quiet and focused, thinking hard about every clue.
+stock: {hero} kept steady and sure, with the end of the case in sight.
+@end
+
+@slot B4
+tier: C
+priority: should
+words: 5-30
+nodiscovery: yes
+thought: yes
+about: {hero}
+avoid: \b(slump\w*|slouch\w*|sag\w*|droop\w*|hunch\w*|collaps\w*|sank|defeat\w*|despair\w*)\b
+guide: Finish the sentence with how {hero}'s breath, face or posture reacted to this last clue, with calm certainty as the pieces came together. Describe only {hero}'s own body or feeling: no object, mark or detail of the clue, and do not name who is responsible.
+stock: {hero} stared at it for a long moment and said nothing.
+stock: {hero} let out a slow breath as the last piece fell into place.
+stock: {hero} held very still while everything came together.
+@end
+
+@slot H4
+tier: C
+priority: must
+words: 2-26
+allow: culprit, item
+require: \b(took|taken|stole|stolen|behind|responsible|guilty|hid|hidden|did it|the one|the thief)\b
+guide: Finish the sentence by saying that {culprit} was the one responsible, because of what the clues showed.
+stock: {hero} knew at last that {culprit} was the one responsible.
+stock: The answer was plain now: it had been {culprit} all along.
+stock: {hero} understood that {culprit} was the one behind it.
+@end
+
+@slot P4
+tier: C
+priority: should
+words: 4-28
+allow: culprit
+thought: yes
+about: {hero}
+avoid: \b(slump\w*|sag\w*|droop\w*|hunch\w*|stoop\w*|shrank|shrunk|sank|sink\w*|collaps\w*|wilt\w*|crumpl\w*|boots?|mud\w*|feet|ground|earth)\b
+guide: Finish the sentence with what {hero} did in the quiet moment before speaking. Write only about {hero}'s breath or stillness, such as taking a slow breath or standing quite still. Do not say what {hero} will say.
+stock: {hero} took a slow, steady breath.
+stock: {hero} stood straight and stepped forward.
+stock: The room seemed to hold its breath as {hero} gathered every thought.
+@end
+
+@slot S4
+tier: C
+priority: should
+words: 4-26
+allow: culprit
+about: {culprit}
+avoid: \b(outstretched|reach\w* out|extended|panic\w*)\b
+guide: Finish the sentence about {culprit}'s face, eyes or hands when {culprit} is found out, such as going pale or looking down. Mention no one else, and do not have {culprit} confess yet.
+stock: {culprit} went pale and looked away.
+stock: {culprit} stood very still, and for a moment no one spoke.
+stock: {culprit} lowered both eyes to the floor and said nothing.
+@end
+
+@slot X5
+tier: C
+priority: must
+words: 8-60
+sentences: 2
+allow: culprit
+about: {culprit}
+guide: This just happened in the story: "{idea}" Finish the sentence with how {culprit} reacts, a look or a movement of the face or hands, then add one more sentence about the silence before the truth comes out. Describe only {culprit}'s face, hands, breath or voice: no object, tool, box or place. Do not let {culprit} confess yet.
+stock: {culprit} held out for a moment, then slowly gave way.
+stock: {culprit} could not hold the silence for long.
+stock: The room was quiet, and {culprit} knew the game was over.
+@end
+
+@slot S5
+tier: C
+priority: should
+words: 4-28
+allow: culprit
+about: {culprit}
+guide: Finish the sentence about {culprit}'s voice, face or hands while speaking, such as a shaking voice or lowered eyes. Add no new fact, no object and no new person.
+stock: {culprit}'s voice shook, and the words came out slowly.
+stock: {culprit} stared at the floor and spoke in a low, unsteady voice.
+stock: {culprit} let out a long breath, as if a heavy weight had been lifted.
+@end
+
+@slot R5
+tier: C
+priority: should
+words: 8-56
+sentences: 2
+allow: culprit
+about: {culprit}
+avoid: \blooked (down )?at\b
+guide: Finish the sentence with how {culprit} felt about all this and how it showed in {culprit}'s face, hands or voice, such as shame, regret or relief, then add one more sentence in the same way. Add no new fact, number, amount, person, object or place, and do not explain why {culprit} did it.
+stock: {culprit} looked ashamed and could not meet anyone's eyes.
+stock: {culprit} had carried the worry for far too long, and it showed.
+stock: A look of deep regret crossed {culprit}'s face.
+@end
+
+@slot Y5
+tier: C
+priority: should
+words: 12-50
+sentences: 2
+about: {ally}
+allow: item
+avoid: \b(breath|breath\w*|smell\w*|scent\w*|lavender|oppressive|silence|silent|stillness)\b
+guide: Finish the sentence with how {ally} looked or felt to have {item} back, then add one more sentence in the same way. Describe only {ally}'s smile, eyes, hands or voice: no money, no food or drink, no smell and no object. Add no new fact, person or place.
+stock: {ally} held on to {item} with both hands and could not stop smiling.
+stock: {ally} let out a long breath, and the worry left at last.
+stock: {ally} looked ten years younger now that the trouble was over.
+@end
+
+@slot D5
+tier: C
+priority: should
+words: 6-30
+about: {decoy}
+guide: Finish the sentence with how {decoy} looked or sounded now that the trouble was over, such as a lighter step or a smile. Add no new fact, person or place.
+stock: {decoy} stood a little straighter, and a smile came back at last.
+stock: {decoy} looked lighter now, as if a weight had been taken away.
+stock: {decoy} gave a small, grateful nod to everyone.
+@end
+
+@slot E6
+tier: C
+priority: should
+words: 12-60
+sentences: 2
+avoid: \b(sleep\w*|asleep|wak\w*|dawn|sunrise|morning|breakfast|awoke)\b
+guide: Finish the sentence with one calm, quiet sight or sound that shows the trouble in {setting} is over, such as {pick: a distant bell | an empty street | a lamp being lit | a quiet doorway | a slow cart passing | a closing shutter | {item} back in its proper place}, then add one more sentence about the {mood} feeling of the evening. It is the end of the day, so nothing is waking up or going to sleep. Name no new person and no building or room.
+stock: Later, as the day ended in {setting}, everything was calm and quiet again.
+stock: Later, as the day ended in {setting}, the world felt peaceful once more.
+stock: Later, as the day ended in {setting}, {smell2} lingered on the evening air.
+@end
+
+@slot H5
+tier: C
+priority: should
+words: 5-30
+thought: yes
+about: {hero}
+guide: Finish the sentence with how {hero} feels now that the case is solved.
+stock: {hero} felt proud, calm and glad to have helped.
+stock: {hero} felt a quiet happiness at a case well solved.
+stock: {hero} felt lighter, knowing that the truth had come out.
+@end
+
+@slot W4
+tier: D
+priority: should
+words: 1-32
+guide: Finish the sentence with a sight or a feeling in the air around {setting} right now, in a {mood} mood. The feeling is: {stage}. Name no person, no building or room, no weather, and nothing that could go missing.
+stock: The sky outside had changed, and the air felt different than before.
+stock: A light wind moved through {setting}, and the day went on.
+stock: The light outside had shifted, and the hours seemed to be slipping by.
+@end

@@ -1,0 +1,515 @@
+# WANDER STORY -- ADVENTURE TEMPLATES (Mode 2, "Advanced Templating")
+#
+# PARAGRAPH RULE (all genres): a one-line paragraph is the exception, kept for a key point or a surprise (a clock line {tickN}/{pressN},
+# the act, a warning, spoken lines, "and then there were only two"). Everything else shares a paragraph with the plot sentence next to it.
+# Flavor (clothes, food, plants, animals, things passed, old tales, ...) is never a line of its own: it goes in the same paragraph as an
+# action or feeling it can sit beside, and where the template writes the sentence itself it is woven INTO that sentence ("Past {ruin3},
+# half hidden in the grass, the two of them stood at the edge of {place3}"), so it can never change what happens.
+# A reader's {idea} is always the first sentence of its paragraph and is never rewritten; flavor follows it in the same paragraph.
+# An alternative that starts a sentence in the middle of a paragraph starts with a capital token ({Plant6}), not a lowercase one.
+#
+#
+# Read once at startup by TemplateLibrary, after template-scifi.txt. Same markup (see the top of
+# template-mystery.txt). Same engine as the Science Fiction (template-scifi.txt): the Swift code that
+# writes the story is shared, and only the data in this file differs. Pools start with "a.", slot ids
+# (template-adventure-slots.txt) start with J, the set is 41 and the reader's choices are keyed 42 to 45.
+#
+# THE STORY: a classic treasure-hunt adventure for all ages, in five parts. A map, a hidden temple, old traps,
+# a cheerful sidekick who makes light of trouble, and a deadline (a storm, a rising river, a rival expedition,
+# a closing door). The hero finds the prize, and then leaves it where it lies, because its power is too great
+# for anyone to hold. Nobody is hurt; the traps are near misses.
+#   1 The Map              the hero's quiet life near place1 and the flaw the hero carries; the mentor arrives
+#                          with the old map (stake); what happens if the hero is too late (consequence); the
+#                          mentor's orders (call): the prize (object), where it lies (place3), who has watched over it
+#                          (the Keeper), the traps and the deadline. The hero hesitates.
+#   2 Into the Dark        the hero decides and goes. The mentor hands over a TOOL and tells its plain use and an old
+#                          explorer's TRICK (gift). At place2 the first trap shows the plain use working, and the
+#                          sidekick joins (trial); the sidekick's first running joke (quirk1). The first tick of the clock.
+#   3 Trap After Trap      the way in. A TRAP met on the way (peril: a near miss that costs time) and the sidekick's
+#                          second joke (quirk2). The hero's habit (the flaw in small) shows; the Keeper is named;
+#                          the sidekick repeats a WARNING.
+#   4 The Chamber          at place3 the hero's flaw ACTS: the hero lifts the prize. Its power wakes, the tool fails,
+#                          and a stone slab falls between hero and sidekick (setback). The Keeper says plainly what
+#                          the hero has not yet learned (the CONDITION). The clock is at its worst.
+#   5 The Way Out          the hero sets the prize back (the PASS), the Keeper lets the hero go (release), and the
+#                          two race out against the clock: the sidekick's joke pays off at a closing door (payoff),
+#                          and the hero uses the tool's TRICK at the last obstacle (finale). The hero leaves the prize in
+#                          its place (reward), understands the LESSON, and the habit from part 3 comes back changed.
+#
+# CAUSALITY: code owns the whole story. One mission (the map, the prize, the tool with its trick, the traps, the
+# clock) is drawn together with one flaw (trait, habit, the sidekick's warning, the Keeper's condition, the act that
+# wakes the power, the pass, the lesson) and one running joke for the sidekick (three beats and a payoff). The tool's
+# trick is planted in part 2 (gift), the tool fails in part 4 (setback) and the trick is used in part 5 (finale). The
+# flaw is planted in part 1, shown in part 3, causes the setback in part 4 and is overcome in part 5. The model writes
+# only feelings, manner and small details around these facts.
+#
+# CAST (code values; the Mystery engine's cast fields are reused, as in Fantasy and Science Fiction):
+#   {hero}       the reader's hero
+#   {mentor}     who gives the map, the orders and the tool                (MysteryCase.ally)
+#   {companion}  the sidekick, who makes light of trouble                  (MysteryCase.decoy)
+#   {guardian}   the Keeper of the temple; strict but fair, never a villain (MysteryCase.culprit)
+#   {mentor.role} {companion.role} {guardian.role}  and {X.trait} {X.extra} {X.he} {X.him} {X.his}
+#   {hero.trait} {hero.habit} {hero.callback} {hero.job} (the reader's typed job; only in a.ordinary.job and a.job.* lines)
+#   {world1}..{world4} (everyday detail of the place, drawn from a.world.<kind>), {job.trial} {job.peril} {job.close}
+# THE STORY'S FACTS (one line of a.mission, one of a.flaw and one of a.quirk, drawn when the story starts):
+#   {object} {giftname} {stake} {consequence} {call} {gift} {trial} {setback} {release} {finale} {reward}
+#   {tick1}..{tick4} {press2}..{press5} {peril} {warning} {condition} {act} {pass} {lesson}
+#   {motive} {cost}  (the hero's want, part 1, and what giving it up costs, part 5; from the flaw line)
+#   {quirk1} {quirk2} {quirk3} {payoff}  (the sidekick's running joke: parts 2, 3, 4 and 5)
+#   {ordinary} {homecoming} {closing} {journey.recap}
+# also {place1} {place2} {place3} {setting} {mood} {idea} {idea.focus} {sound1}.. {sight1}.. {smell1}..
+#
+# a.mission LINE (23 fields): title => object => giftname => place3 => stake => consequence => call => gift => trial =>
+#   setback => release => finale => reward => tick1 => tick2 => tick3 => tick4 => press2 => press3 => press4 => press5 =>
+#   place2 => kind
+#   object    the prize, with an article ("the golden sun-disc")      giftname  the tool, with an article
+#   place3    where the prize lies (every place3 is also listed in a.place.far)
+#   place2    where the first trap is (every place2 is also listed in a.place.road); the sidekick is found there
+#   call      part 1, the mentor's orders        gift   part 2, the tool, its plain use and its trick
+#   trial     part 2, at place2 the plain use works and the sidekick joins (ends "... and {companion} gladly did.")
+#   setback   part 4, the tool fails, the prize's power wakes, a slab falls between hero and sidekick
+#   release   part 5, the slab lifts, the tool wakes again, the Keeper steps aside
+#   finale    part 5, the hero uses the TRICK at the last obstacle (starts with "There," -- the tick before it names the arrival)
+#   reward    part 5, how the expedition ends; the prize stays where it lies
+#   tick1..4  the clock: end of part 2, in part 3, in part 4 (the worst), and the arrival in part 5. Each names the places the
+#             hero has just passed ({place1}) as the trouble reaches them (never at the start of a sentence).
+#   press2..5 the stakes, said again: part 2, part 3 (last line before the entrance), part 4 (last line) and part 5 (after
+#             the Keeper lets go). No two parts open with the same words.
+#   kind      "desert", "jungle", "mountain", "sea" or "any": which settings the mission fits. The Setting box is searched
+#             for sea, mountain and desert words (in that order); a setting with none of them gets a random kind.
+# a.flaw LINE (15 fields): trait => habit => callback => warning => condition => act => pass => lesson => motive => cost => notice => foil => keeper => parting => confession
+#   notice  no longer said in the story (the mentor's spoken parting advice replaced it); still read, so older lines keep working
+#   foil    part 2, the sidekick's trait: still cheerful, but the strength the hero lacks (replaces a.trait.companion; written for {companion})
+#   keeper  part 3, the Keeper's trait: what the Keeper values, which the condition then spells out (replaces a.trait.guardian; written for {guardian})
+#   parting   part 2, right after the mentor's farewell: the mentor's own spoken advice, in a line or two ({parting})
+#   confession part 5, before the hero is back at the start: the hero says aloud to the sidekick what the prize taught, tied to the motive, in the hero's own words ({confession}); replaces the narrator's lesson
+# a.link LINE: title => hero => mentor => companion => keeper => aftermath => keeper's role => rule (see the pool, below the missions)
+#   keeper's role   replaces the random a.role.guardian: the Keeper's name for the place and the prize
+#   rule            part 3, right after the Keeper is named ({rule}): the power the prize holds and the Keeper's oath, so the Keeper has a reason
+#   Every act is "lifts the prize"; every pass is "sets the prize back".
+#   motive  part 1, said plainly after the hero hesitates: what finding the prize would mean to the hero (the want behind the flaw)
+#   cost    part 5, just before the pass: what leaving the prize behind costs the hero, tied to the motive
+#   pass    part 5, the hero's choice: the reflection on the danger, the act of setting the prize back, and what it took
+#   lesson  no longer said in the story (the hero's spoken confession replaced it); used only as the confession of a story saved by an earlier build
+# a.quirk LINE: quirk1 => quirk2 => quirk3 => payoff   (the sidekick's running joke; quirk3 is spoken through the slab)
+# Write every field without he, she, his or her for anyone but the hero's name; use names. No similes.
+# Keep every field free of braces other than {names}, of "[" and "]", and of " | ".
+#
+# SET 41 HAS NO MODEL SLOTS: every sentence is written by code (built from the old slots' stock sentences), and the model only supplies
+# short lists before part 1 (see TemplateFlavorLists) and the [WORLD], [HERO], [ROAD], [PLACE] and [ROADHOME] paragraphs. Flavor values
+# (noun phrases for the middle of a sentence; {Name1} capitalises): {clothes1}-{clothes3} {food1}-{food4} {task1}-{task2} {plant1}-{plant4}
+# {animal1}-{animal3} {goods1}-{goods3} {greeting1}-{greeting3} {farewell1}-{farewell3}, and the Adventure's own {gear1}-{gear3} (equipment
+# the hero carries), {wonder1}-{wonder3} (natural wonders seen from far away), {legend1}-{legend2} (tales of lost things) and
+# {local1}-{local3} (local people met in passing). [ROAD] = the trail (part 3), [PLACE] = {place3} (part 4), [ROADHOME] = the way back (part 5).
+
+# MENTOR HABIT LINE: habit => callback. The habit is planted in part 1 ({mentor.trait}) and the callback is shown again at the farewell in part 2, right before the
+#   mentor's spoken parting advice ({mentor.callback}). Both may use the flavor lists (an extra food, plant, animal, gadget, sky sight or gear that nothing else
+#   in the story uses: {food5} {plant7} {animal4} {gadget6} {sky4} {gear4}) and {self} (the mentor), {self.him}, {mentor} and {hero}. Write the verbs in the past
+#   tense so they fit a singular or a plural value ("waited", "watched"), and write each value so it reads right after the words around it.
+@pool a.trait.mentor
+{self} was quick to offer {food5} to anyone who looked worried. => {mentor} would not let {hero} leave without {food5}.
+{self} had a way with animals, and {animal4} would follow {self.him} about for no reason at all. => {Animal4} waited close at {mentor}'s side, and watched {hero} with quiet interest.
+{self} never gave serious advice without {gear4} close at hand. => {mentor} touched {gear4}, as always, and looked {hero} in the eye.
+{self} was warm and learned, with ink on the fingers and a twinkle behind the glasses. => {mentor} pushed the glasses up, and smiled.
+{self} read every map twice, once for the road and once for what the mapmaker left out. => {mentor} studied {hero}'s face for a long moment, reading it twice.
+
+@pool a.trait.guardian
+{self} was tall and still, and did not hurry for anyone.
+{self} was stern but fair, and weighed every visitor with a long look.
+{self} spoke seldom, and always meant exactly what was said.
+{self} was patient and watchful, and had waited a very long time for the right visitor.
+{self} was calm and ancient-looking, with eyes as steady as the stones.
+
+@pool a.trait.companion
+{self} was cheerful and quick to laugh, even when the walls were shaking.
+{self} was loyal to a fault, and never left a friend behind.
+{self} was brave in small things and shy in large ones, and talked a great deal when nervous.
+{self} was clumsy and kind, and made a joke of every mishap, most of all {self}'s own.
+{self} was sharp-eyed and talkative, and noticed what others passed by.
+{self} was easygoing and tireless, and could find something to smile about anywhere.
+
+@pool a.role.mentor
+the old professor
+the museum curator
+the retired explorer
+the map-maker
+the expedition leader
+the village scholar
+the head librarian
+
+@pool a.role.companion
+the camp cook
+the young guide
+the porter
+the junior assistant
+the cheerful surveyor
+the mule driver
+the trainee cartographer
+
+@pool a.role.guardian
+the Keeper of the Temple
+the Last Guardian
+the Warden of the Stones
+the Old Watcher
+the Hermit of the Ruins
+the Keeper of the Door
+
+# The first-place lists (place1): one list per kind of setting; a.place.home holds them all, because the checks use it
+# to know every place name that is not the story's.
+@pool a.place.home
+the tent camp
+the market square
+the shady courtyard
+the caravan inn
+the palm grove
+the dusty map room
+the water well
+the riverside camp
+the village landing
+the trading post
+the supply hut
+the clearing camp
+the canoe dock
+the thatched meeting house
+the mountain lodge
+the monastery courtyard
+the village square
+the base camp
+the trailhead hut
+the stone teahouse
+the mule yard
+the harbor cafe
+the stone quay
+the fishing village
+the lighthouse inn
+the beach camp
+the boat shed
+the chart room
+
+@pool a.place.home.desert
+the tent camp
+the market square
+the shady courtyard
+the caravan inn
+the palm grove
+the dusty map room
+the water well
+
+@pool a.place.home.jungle
+the riverside camp
+the village landing
+the trading post
+the supply hut
+the clearing camp
+the canoe dock
+the thatched meeting house
+
+@pool a.place.home.mountain
+the mountain lodge
+the monastery courtyard
+the village square
+the base camp
+the trailhead hut
+the stone teahouse
+the mule yard
+
+@pool a.place.home.sea
+the harbor cafe
+the stone quay
+the fishing village
+the lighthouse inn
+the beach camp
+the boat shed
+the chart room
+
+# The places of the first trap (place2). Every place2 of a.mission is listed here, for the checks.
+@pool a.place.road
+the Hall of Whispering Sands
+the Corridor of Statues
+the Bridge of Vines
+the Cavern of Echoes
+the Frozen Stair
+the Crumbling Ledge
+the Tide Cave
+the Barnacle Stair
+the Hall of Sleeping Clocks
+
+# Where the prize lies (place3). Every place3 of a.mission is listed here, so the checks know them.
+@pool a.place.far
+the Sun Chamber
+the Star Chamber
+the Hall of Green Light
+the Moon Chamber
+the High Cave
+the Crystal Gallery
+the Pearl Chamber
+the Horn Cavern
+the Sand Chamber
+
+# A second line about the hero (ordinary life, so it fits the quiet world before the map arrives) and about the
+# mentor, the sidekick and the Keeper (written for {Self.he}; the verb fits a plural "they").
+@pool a.extra.hero
+{Self.he} kept a battered notebook of sketches close at hand.
+{Self.he} knew every old story told in that corner of the world.
+{Self.he} liked a quiet morning and a mug of something hot.
+{Self.he} had never traveled farther than the next valley.
+{Self.he} kept a few favorite maps rolled up in a tin tube.
+{Self.he} rose early and always finished the day's chores first.
+{Self.he} had read every book in the place, and some of them twice.
+
+@pool a.extra.other
+{Self.he} had walked more miles than anyone could count.
+{Self.he} had walked every trail in that corner of the world.
+{Self.he} never hurried over anything.
+{Self.he} hummed softly while thinking.
+{Self.he} kept an old, worn satchel close at hand.
+{Self.he} remembered a time when the place had been very different.
+{Self.he} never forgot a kindness.
+{Self.he} had a quiet laugh that few people had ever heard.
+
+@pool a.ordinary
+Life near {place1} was calm and dusty, and {hero} spent most days over old maps and older stories, wondering if any great discovery was left.
+Most days near {place1}, {hero} spent the hours {task2}, while {animal5} looked on, and wondered if any great discovery was left.
+{hero} had worked near {place1} for as long as anyone could remember, and had never once been farther than the edge of the map.
+Every day began the same way near {place1}, with {hero} {task2} while {animal5} looked on, and the days ran together.
+
+# When the reader gave the hero a job: {hero.job} is "the museum guide".
+@pool a.ordinary.job
+Life near {place1} was calm and dusty, and {hero}, {hero.job}, spent most days over old maps and older stories, wondering if any great discovery was left.
+Most days near {place1}, {hero}, {hero.job}, spent the hours {task2}, while {animal5} looked on.
+{hero}, {hero.job}, had worked near {place1} for as long as anyone could remember, and most days were spent {task2}, with {animal5} for company.
+
+# A trap met on the way (part 3): gentle but real, with a near miss and a cost in time. Nobody hurt. Written with the
+# hero's and the sidekick's names (never he or she).
+@pool a.peril
+A great round stone began to roll down the passage behind them with a rumble. {hero} caught {companion}'s sleeve and dragged {companion} into a side niche just in time, and the stone thundered past, and they had to climb over it to go on, and it cost them the better part of an hour.
+A row of stone teeth slid out of the wall ahead with a grinding hiss. {hero} flung out an arm and held {companion} back, and they crept along the opposite wall to the far side with pounding hearts.
+The floor tipped under their feet with a groan, and loose tiles slid toward a dark pit. {hero} seized {companion}'s wrist, and they clung to a ledge until the floor swung back, and took an hour to find a safer way around.
+A heavy stone door began to slide shut across the passage, and the two of them dived through the narrowing gap, and landed in a heap, and had to find another way around when it thudded closed behind them.
+A swinging stone as big as a barrel came sweeping across the passage. {hero} pulled {companion} flat against the floor just as it whooshed overhead, and they crawled the whole length of the passage before it was safe to stand.
+A rope bridge across a deep crack began to sag with a twang. {hero} and {companion} ran the last steps as the planks fell away behind them, and then lost a long time finding a path around the crack.
+
+@pool a.homecoming
+The way back was a blur of dust and shadow, and {hero} and {companion} ran it as fast as tired legs would carry them.
+{hero} and {companion} fled back along the same passages, hardly stopping to catch a breath.
+The dash back through the ruins seemed twice as long as the way in, and neither of them slowed once.
+
+@pool a.closing
+{hero} never forgot that day, or the power in that chamber, and never told anyone exactly where it lay.
+From that day on, {hero} looked at every old map a little differently, and at every closed door a little longer before opening it.
+The tale of that expedition was told for many years afterward, though {hero} always left out exactly where it had happened.
+
+# The hero's flaw, and what it causes. Trait, habit and callback are written for {self}. In every flaw the hero's act
+# is to lift the prize from its stone, and the pass is to set it back: the ending is always that the prize stays where it lies.
+@pool a.flaw
+{self} was bold and clever, but dreamed of fame, and wanted more than anything to be the one whose name was in the newspapers. => {self} practiced a modest bow now and then, in case a crowd should ever gather. => {self} caught sight of a window and did not stop to practice a bow, and was happier for it. => {companion} said, "The old stories say the Keeper watches the visitors who come hungry for glory, and wonders whether they will ever leave without it." => {guardian} said, "Many have stood where you stand, wanting to carry it out into the world. It will serve whoever holds it, and it does not care who pays for it. Only a hand that leaves it behind may leave this place." => {hero} stepped up to the stone pedestal and lifted {object} in both hands, thinking only of the cheering crowds. => {hero} thought of what the power would do in the wrong hands, and in {hero}'s own, and the thought was a heavy one. Then {hero} drew a long, unsteady breath, set {object} gently back on its stone, and took both hands away. It was the hardest thing {hero} had ever done, and no one was there to see it. => {hero} had come for recognition, and understood now that some treasures are safest where they lie, and that doing right when no one is watching is worth more than any headline. => {hero} knew what finding it could mean: a historic discovery with {hero}'s own name on it, and at last the recognition that would prove to every doubting colleague that all those years of work had been worth it. => It would cost everything {hero} had come for: no cheering crowds, no headlines, and no proof for the colleagues who had doubted, because no one would ever know what had been found. => {mentor} had long noticed that {hero} dreamed of fame, and hoped this journey would show {hero} what is worth more. => {companion} was cheerful and modest, and never cared who got the credit. => {guardian} was stern but fair, and had no use for anyone who came hungry for glory. => "Remember why we are doing this," {mentor} added. "It is not for the headlines. If it comes to a choice, do what is right, even if nobody ever knows." => {hero} turned to {companion}. "I came here wanting my name in every newspaper," {hero.he} said. "But the best thing I did down there is something no one will ever read about."
+{self} was curious about everything, and could never leave a closed door alone. => {self} pried the lid off every box and peeked into every corner, just to see. => {self} left a closed door closed, and was content to wonder. => {companion} said, "The Keeper's rule is simple: look at anything you like, but touch nothing. I would not like to be the one who forgets." => {guardian} said, "Everyone who comes here wants to see what it can do. That is how the trouble begins. Only a hand that can stop wondering may leave this place." => {hero} could not help it, and lifted {object} from its pedestal for a closer look. => {hero} looked at {object} one last time, and thought of what it might do to the people who learned the answer. Then {hero} decided not to know, set {object} gently back on its stone, and took both hands away. Not knowing was harder than any of the traps. => {hero} had come for an answer, and understood now that not every question has to be answered, and that choosing to leave one unanswered can be its own kind of wisdom. => {hero} knew what finding it could mean: an answer to the biggest question {hero} had ever been handed, and every unanswered question had always itched until it was answered. => It would cost the one answer {hero} had always wanted most, and the question would stay unanswered for the rest of {hero}'s life. => {mentor} had long noticed that {hero} could never leave a closed door alone, and said so with a smile. => {companion} was cheerful and careful, and always said that some doors are best left shut. => {guardian} was strict but kind, and could not abide anyone who touched what was not theirs. => "Some doors are closed for a good reason," {mentor} added. "You will want to look. Remember that wondering is not the same as needing to know." => {hero} turned to {companion}. "It will itch at me forever, not knowing," {hero.he} said. "But some questions are better left unanswered. I think I can live with that."
+{self} was clever and hardworking, but longed to prove every doubter wrong, and could not bear to be laughed at. => {self} kept a folder of letters from people who said it could not be done, and read them often. => {self} put the folder away unread, and found there was nothing left to prove. => {companion} said, "The Keeper has no use for proof. This place only cares whether you will do the right thing when no one is watching." => {guardian} said, "You came here to carry back proof. But proof of this would be paid for by everyone who learned what it could do. Only a hand that needs no proof may leave this place." => {hero} lifted {object} from its pedestal, imagining the faces of everyone who had ever doubted. => {hero} pictured the faces of the doubters, and then pictured what the power would do if it were carried out among people who could not be trusted with it. The faces no longer mattered. {hero} set {object} gently back on its stone, and took both hands away, and the old need to be right let go at last. => {hero} had come for proof, and understood now that being right is worth less than doing right, even when no one will ever know the difference. => {hero} knew what finding it could mean: proof that could be set on a table and could not be argued with, and silence at last from everyone who had ever said it could not be done. => It would cost the proof, and with it the moment {hero} had imagined for years, for there would be nothing to show the doubters and no way to silence them. => {mentor} had long noticed that {hero} could not bear to be laughed at, and wanted so badly to prove every doubter wrong. => {companion} was cheerful and easygoing, and never needed to prove a thing to anyone. => {guardian} was stern but fair, and valued honest deeds above any proof. => "Do not go proving anything to anyone," {mentor} added. "The ones who matter will believe you either way." => {hero} turned to {companion}. "I wanted proof for everyone who ever laughed at me," {hero.he} said. "But being right turns out to matter less than doing right."
+{self} was kind and learned, and was certain that every wonder of the world belonged in a museum where everyone could see it. => {self} labeled every pebble and shell in the pockets, in a tidy hand, for the day they would be displayed. => {self} left a pebble where it lay, and let it keep its secrets. => {companion} said, "Some things are not meant for display. The Keeper says this place is a lock, and a lock is there for a reason." => {guardian} said, "Many have taken what they found, so that all could see it. But this cannot be seen without being used. Only a hand that can leave it hidden may leave this place." => {hero} gently lifted {object} from its pedestal, imagining it in a glass case, with a neat label. => {hero} imagined the glass case and the neat label and the crowds, and then imagined what the power might do among them. The picture was a kind one, but it was not a safe one. {hero} set {object} gently back on its stone, and took both hands away. => {hero} had come to share a wonder with the world, and understood now that some wonders are kept safest by being left alone, and that caring for others sometimes means keeping them from what they would love. => {hero} knew what finding it could mean: a wonder to share with the whole world, so that everyone who had ever wished to stand before something marvelous could come and look. => It would cost the wonder itself, for no one would ever see it, and the crowds {hero} had imagined would never come. => {mentor} had long noticed that {hero} believed every wonder belonged in a museum, and knew how hard this one would test that. => {companion} was cheerful and thoughtful, and believed that some things are best left where they lie. => {guardian} was patient and old, and believed that some wonders are meant to stay hidden. => "Not every wonder belongs on display," {mentor} added. "Some are kept safe by being left alone. Think of that, if you find it." => {hero} turned to {companion}. "I wanted the whole world to see it," {hero.he} said. "But the kindest thing I could do was leave it hidden."
+{self} was clever and brave, but trusted no one's judgment over {self}'s own, and thought a matter settled once a choice was made. => {self} announced every plan with great confidence, and never asked what anyone else thought. => {self} asked {companion} what {companion} thought, and listened to the answer. => {companion} said, "Whatever happens in there, let us decide together. The Keeper does not trust a visitor who decides alone." => {guardian} said, "You were sure you knew best, and lifted it without asking anyone. The power in it is too great for one person to judge alone. Only a hand that listens may leave this place." => {hero} was sure there could be no harm, and lifted {object} from its pedestal without asking anyone. => {hero} turned toward the slab and said aloud what should have been said before: that this was not {hero}'s to judge alone. Then {hero} set {object} gently back on its stone, and took both hands away, and let out a long breath. => {hero} had come to prove good judgment, and understood now that a great power should never be held by one person's certainty, and that asking for help is its own kind of strength. => {hero} knew what finding it could mean: the chance to prove, once and for all, that {hero}'s judgment could be trusted when it mattered most, and that the choice of what to do with it belonged to {hero}. => It would cost the very thing {hero} had come to prove, for turning back meant admitting that the choice was too big for one person to make alone, and that was not easy to admit. => {mentor} had long noticed that {hero} trusted no one's judgment over {hero.his} own, and hoped this journey would change that. => {companion} was cheerful and sociable, and liked to talk every choice over with a friend. => {guardian} was stern but fair, and listened carefully to everyone who spoke. => "When you are down there, do not decide alone," {mentor} added. "Even the best judgment is better for a second opinion." => {hero} turned to {companion}. "I was so sure I knew best," {hero.he} said. "I am glad you were close enough to hear me say it was not mine to decide alone."
+
+# The sidekick's running joke, in four beats: part 2 (the introduction), part 3 (after the trap), part 4 (spoken through the
+# slab) and part 5 (the payoff, at a great stone door that is closing). Written with the sidekick's name; no he or she.
+@pool a.quirk
+{companion} carried a pack so stuffed with snacks that it rattled at every step, and offered {hero} a biscuit before they had even shaken hands. => Even as the dust settled, {companion} was rummaging in the pack and muttering, "I knew I should have brought more biscuits for a day like this." => Through the stone came {companion}'s muffled voice: "If we get out of here, I am going to eat an entire pie, and I will not share a crumb." => Halfway along the passage, a great stone door began to grind shut across their path. {companion} dug into the pack and flung in a loaf of travel-bread as hard as a brick, and it wedged under the door like a doorstop, and the two of them squeezed through the gap just in time.
+{companion} wore a battered old hat that {companion} swore was lucky, and would not take it off, not even for sleeping. => A puff of dusty air snatched the lucky hat off {companion}'s head, and {companion} dived after it, and caught it, and jammed it back on with great dignity. => Through the stone came {companion}'s muffled voice: "Lucky hat, please do not stop being lucky now." => Halfway along the passage, a great stone door began to grind shut across their path. {companion} snatched off the lucky hat and jammed it into the gap, and the door stopped with a groan, and the hat was squashed flat, but the two of them squeezed through.
+{companion} was frightened of bats, and spoke politely to every one of them, just in case. => When a cloud of bats fluttered past, {companion} ducked and called out, "Excuse me, so sorry, we are only passing through!" => Through the stone came {companion}'s muffled voice: "I would like it on record that I have been very polite to the bats." => Halfway along the passage, a great stone door began to grind shut across their path. Out of the dark swooped a cloud of bats, streaming toward a high crack that none of them had noticed, and {companion}, who had been talking politely to them all day, called, "Thank you, thank you, this way!" and the two of them scrambled up through the crack just in time.
+{companion} had a pocket full of smooth pebbles, and tossed one ahead before taking every single step. => {companion} tossed a pebble down the next stair and listened to it clatter, and nodded as though that settled everything. => Through the stone came {companion}'s muffled voice: "I still have four pebbles in my pocket. Plenty." => Halfway along the passage, the floor ahead began to tilt, and a great stone door began to grind shut across their path. {companion} tossed a pebble ahead, then another, and each one clicked on a firm stone, so the two of them dashed along the clicking path and through the gap in time.
+{companion} carried a fat notebook and wrote in it constantly, even in the middle of trouble. => "Dear diary," {companion} murmured, scribbling away, "today we are probably going to be flattened." => Through the stone came {companion}'s muffled voice: "This will make an excellent chapter." => Halfway along the passage, a great stone door began to grind shut across their path. {companion} hurled the fat notebook into the gap, and it wedged under the door like a doorstop, and the two of them squeezed through just in time.
+
+# The missions. One line of 23 fields each; see the key at the top of the file.
+@pool a.mission
+The Golden Sun-Disc => the golden sun-disc => a coiled rope with an iron hook => the Sun Chamber => At last the old map had been read, and it showed the way to a hidden tomb beneath the dunes, where a golden sun-disc had lain forgotten for thousands of years. => A great sandstorm was gathering on the edge of the desert, and if {object} was not found before the storm struck, the tomb would lie buried under the dunes for another thousand years, and everyone who had waited for this day would go home with nothing. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the great sandstorm will bury the tomb's mouth before nightfall. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} pressed {giftname} into {hero}'s hands. "It will climb any wall and swing you over any gap," {mentor} said. "And if you ever must, tie the old three-loop knot and pull it tight, and the rope will hold any weight, even when everything else gives way." => When {hero} came to {place2}, the floor began to tilt, and loose sand poured through the cracks in a hissing stream, so that the only way across was a narrow ledge high above a pit. {hero} flung the rope, and the hook bit into a stone ring, and {hero} swung safely over. On the far side, {companion}, {companion.role}, was clinging to the ledge by both hands, and had been stuck there since morning. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the rope turned stiff as iron in {hero}'s grip. A deep hum rolled through the chamber, and {object} blazed with a light so fierce that the walls rang like bells and the sand on the floor rose in a slow, glittering whirl. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the rope went soft and supple in {hero}'s hands again. {guardian} stepped aside, and the way out lay open. => There, the last bridge had cracked in two over the pit, and the far side was out of reach. {hero} remembered {mentor}'s words, tied the three-loop knot, and pulled it tight. The rope held when the bridge gave way, and {hero} and {companion} swung across it together, with the sand pouring down behind them. => Behind them, the tomb's great doors ground shut, and the sand poured over the entrance in a golden wave, and by the time the storm passed, no one could have said where the tomb had been. {Object} lay safe in the dark where it belonged, and no storm and no greedy hand would ever trouble it again. => Behind them, a pale wall of dust had risen on the horizon, creeping toward {place1}. => By now, the sky above had turned the color of old brass, the dust had swallowed {place1}, and fine sand was hissing down through the cracks behind them. => Far above, the storm rose to a howl, and the wall of dust closed over {place1} and rolled on toward the tomb. => {hero} and {companion} reached the last passage with the howl of the storm already pouring in through the tomb's mouth. => Every moment counted, for the sandstorm was coming, and the tomb would be buried before nightfall. => There was no time to waste, for the storm was rolling closer, and the tomb's mouth was the only way out. => And all the while the storm drew nearer, and the way out would soon be buried under the sand. => Not a moment was left to spare, and both of them knew it, for the sand was already pouring in at the tomb's mouth. => the Hall of Whispering Sands => desert
+The Star-Stone => the silver star-stone => a polished brass signal mirror => the Star Chamber => At last the final page of the old map had been found, and it led to a hidden tomb beneath the cliffs, where a silver star-stone was said to rest. => A rival expedition had found the same page and was already riding hard across the desert, and if {object} was not reached first, it would be carried off to a locked vault, where no one would ever see it again. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the rival expedition is only a day behind us, and no more. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} folded {giftname} into {hero}'s hand. "It throws a beam of sunlight into the darkest corner, and it never fogs," {mentor} said. "And if you ever must, angle it to the lamp, and the light will find the one hollow stone in any wall." => When {hero} came to {place2}, a long row of stone statues stood on either side, and the floor between them was a patchwork of dusty tiles. {hero} caught the lamplight in the mirror and swept it down the row, and the beam showed a thin black seam across the floor, and {hero} stepped carefully over it. Behind the last statue stood {companion}, {companion.role}, who had been frozen in place for an hour, afraid to move. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the mirror clouded over in {hero}'s hand. A low hum shook the chamber, and {object} blazed up like a fallen star, so that the whole ceiling filled with swirling points of light and every stone of the walls began to sing. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the mirror cleared and shone bright in {hero}'s hand again. {guardian} stepped aside, and the way out lay open. => There, the last door stood shut ahead, and no handle could be seen. {hero} remembered {mentor}'s words and angled the mirror to the lamp. The light slid over the wall and stopped on a single hollow stone, and {hero} pressed it, and the door swung open just wide enough to run through. => Behind them, the hidden doors ground shut one after another, and the passage fell silent. When the rival expedition reached the cliffs at last, there was only a smooth wall of rock where the entrance had been, and the rivals turned for home with empty hands. {Object} lay safe in the dark, with no one to trouble it. => Behind them, a long plume of dust had risen on the horizon, drawing nearer to {place1}. => By now, the rival camels had reached {place1}, and their lamps were bobbing along the path to the cliffs. => Far above, shouting echoed at the tomb's mouth, and the rival lamps were already moving down the passage after them. => {hero} and {companion} reached the last door with the rival lamps shining down the passage behind them. => Every moment counted, for the rival expedition was only a day behind, and the star-stone had to be reached first. => There was no time to waste, for the rivals were riding hard, and every hour brought them closer to the cliffs. => And all the while the rival lamps drew nearer, and there was nowhere left to hide. => Not a moment was left to spare, and both of them knew it, for the rivals were close behind. => the Corridor of Statues => desert
+The Emerald Crown => the emerald crown => a heavy brass compass => the Hall of Green Light => The old explorer's journal had finally been dried out and read, and it showed a secret path through the jungle to a vine-covered temple, where an emerald crown had been hidden for ages. => The river that guarded the only way in was rising, as it did every year with the rains, and if {object} was not reached before the water covered the stone causeway, the temple would be cut off for another year, and the journal would be worthless. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the river is rising, and it will cover the causeway by nightfall. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} placed {giftname} in {hero}'s palm. "Its needle always points toward the old temple, wherever the jungle hides it," {mentor} said. "And if you ever must, lay it flat on a stone and wait, and the needle will shiver over any tile that is hollow underneath." => When {hero} came to {place2}, the rope bridge stretched over a deep green gorge, and half its planks had rotted away. {hero} held the compass steady, and its needle pointed straight across the gorge, and {hero} followed that line plank by plank, testing each board with a careful toe, until the far side was reached. There sat {companion}, {companion.role}, who had been stranded on the far side since the morning. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the needle of the compass spun wildly and then stopped short. A deep hum rolled through the hall, and {object} blazed with a green light so bright that every vine on the walls unfurled at once and the whole room seemed to grow from floor to ceiling. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the needle swung steady again in {hero}'s hand. {guardian} stepped aside, and the way out lay open. => There, the stone floor of the long hall was a checkerboard of tiles, and only some of them were safe. {hero} remembered {mentor}'s words, laid the compass flat and waited. The needle shivered over the hollow tiles and lay still over the sound ones, and {hero} led {companion} across the hall, one careful step after another. => Behind them, the old stones groaned and slid together, and the vines closed over the entrance, until the temple looked like nothing but another green hill. {Object} lay safe in the cool dark, and the river rose and fell around it for the rest of time. => Behind them, the river had crept up to the first steps of {place1}. => By now, the brown water was lapping at the causeway, and {place1} stood in a shallow lake. => Far away, the river roared past the temple stairs, and {place1} lay cut off by the flood. => {hero} and {companion} reached the last stairway with the river already lapping at the temple's lowest step. => Every moment counted, for the river was rising, and the causeway would soon be covered. => There was no time to waste, for the water crept higher by the minute, and the only road home would soon lie under it. => And all the while the river rose, and the way home grew narrower. => Not a moment was left to spare, and both of them knew it, for the flood was nearly at the temple door. => the Bridge of Vines => jungle
+The Moon-Heart => the crystal moon-heart => a brass hand lantern => the Moon Chamber => At last the old drawings in the cave had been read, and they pointed to a hidden temple deep in the jungle, where a crystal moon-heart was said to glow in the dark. => The path to the temple could only be walked by daylight, and if {object} was not reached before the sun went down, the way would close in the dark, and the expedition would lose its only chance. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the sun sets in a few hours, and no one can find the path in the dark. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} hung {giftname} from {hero}'s belt. "It burns bright for hours on a single cup of oil," {mentor} said. "And if you ever must, turn the little brass wheel three times, and it will burn twice as bright for a long moment, bright enough to show a hidden way." => When {hero} came to {place2}, the path forked into five dark tunnels, and each one sent back a different echo. {hero} held up the lantern, and its steady glow showed fresh footprints in the dust of only one of them, and {hero} followed them to the end. There crouched {companion}, {companion.role}, who had been going in circles since noon. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the lantern flame shrank to a tiny blue bead. A deep hum shook the chamber, and {object} flared with a cold white glow so strong that every shadow in the room leaped to the wall and the air itself seemed to ring. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the lantern flame stood tall and golden again. {guardian} stepped aside, and the way out lay open. => There, the way out was a long, black tunnel with no end in sight. {hero} remembered {mentor}'s words and turned the little brass wheel three times, and the lantern blazed up so brightly that a hidden stair showed in the wall, just where the tunnel bent. {hero} and {companion} raced up it into the open air. => Behind them, the old stones slid together and the jungle folded over the entrance. {hero} and {companion} reached the clearing just as the last light slipped from the sky, and the first stars appeared over a temple that no one would ever find again. {Object} was safe in the dark. => Behind them, the sun had slipped lower, and long shadows were stretching across {place1}. => By now, the light had turned orange, and {place1} was already sinking into shadow. => Far away, the last sliver of sun slid behind the hills, and {place1} had gone dark. => {hero} and {companion} reached the last chamber with the final glow of day fading from the doorway. => Every moment counted, for the sun was sinking, and no one could find the path in the dark. => There was no time to waste, for the shadows were lengthening, and the lantern oil was not endless. => And all the while the light faded, and the jungle path grew darker. => Not a moment was left to spare, and both of them knew it, for the last daylight was nearly gone. => the Cavern of Echoes => jungle
+The Silver Bell => the silver bell => a brass whistle on a cord => the High Cave => The monks' old chant had finally been written down, and it told of a silver bell hidden in a cave high above the monastery, where it had hung for thousands of years. => A great snowstorm was sweeping toward the mountain, and if {object} was not reached before it closed the pass, the cave would be sealed under the snow until spring, and everyone who had made the long climb would be turned back. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the blizzard will close the pass by dusk. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} hung {giftname} around {hero}'s neck. "Its sharp note echoes off ice and stone, and tells you how far away things are," {mentor} said. "And if you ever must, blow one long note and two short, and the echo will come back shorter from any wall with a gap behind it." => When {hero} came to {place2}, the stair was a long white slope of ice, and every step was as slippery as glass. {hero} blew the whistle, and the echo came back sharp, and by it {hero} found the steps beneath the frost one by one. At the top, {companion}, {companion.role}, sat stuck in a drift, shivering and cross. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the whistle filled with ice and made no sound at all. A deep hum rolled out of the cave, and {object} began to ring by itself, so loudly that icicles shattered from the ceiling and every echo in the mountain answered at once. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the whistle thawed and gave a clear, bright note again. {guardian} stepped aside, and the way out lay open. => There, the cave mouth was blocked by a wall of fallen snow, and no way out could be seen. {hero} remembered {mentor}'s words and blew one long note and two short. The echo came back shorter from one place in the wall, and there the snow was thin, and {hero} and {companion} dug through it together into the daylight. => Behind them, a soft slide of snow covered the cave mouth and sealed it as smoothly as a lid. By the time the blizzard reached the monastery, {hero} and {companion} were warm inside, and {object} slept in the silent dark, where it had always been. => Behind them, gray clouds had piled up over the peak, and the first flakes were drifting down on {place1}. => By now, the snow was falling thickly, and {place1} had vanished behind a white curtain. => Far below, the drifts were rising, and the trail past {place1} could no longer be seen. => {hero} and {companion} reached the cave with the blizzard already howling at its mouth. => Every moment counted, for the blizzard was coming, and the pass would soon be closed. => There was no time to waste, for the clouds were building, and the pass would soon be shut. => And all the while the snow deepened, and the way down was filling up. => Not a moment was left to spare, and both of them knew it, for the storm outside was only getting worse. => the Frozen Stair => mountain
+The Amber Sun-Crystal => the amber sun-crystal => a hooked climbing pole => the Crystal Gallery => At last the old climbing journal had been deciphered, and it led to a hidden gallery high in the cliffs, where an amber sun-crystal had glowed for ages in the dark. => A rival expedition had found the same journal and was climbing fast, and if {object} was not reached first, it would be taken away to a locked vault, where no one would ever see it again. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the rival climbers are only hours behind us. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} set {giftname} in {hero}'s hands. "It tests every hold and every ledge before you trust it," {mentor} said. "And if you ever must, wedge the end in a crack and lean on it with all your weight, and it will lift a stone ten times your own." => When {hero} came to {place2}, the narrow ledge crumbled away in a cloud of dust, and a wide crack opened in the path. {hero} laid the pole across the crack, tested it, and crossed one careful step at a time. On the far side, {companion}, {companion.role}, was hugging the rock wall with both arms. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the pole turned limp and heavy in {hero}'s hands. A deep hum filled the gallery, and {object} blazed up with a warm golden light, so strong that the stone walls grew clear as amber and the whole mountain seemed to hum along. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the pole stiffened and grew light in {hero}'s hands again. {guardian} stepped aside, and the way out lay open. => There, a fallen block of stone lay across the narrow way out, far too heavy for anyone to move. {hero} remembered {mentor}'s words, wedged the pole into a crack and leaned on it with all {hero}'s weight. The great block rolled aside with a groan, and {hero} and {companion} squeezed through. => Behind them, the rock slid shut with a long, grinding sigh, and the gallery was gone. When the rival climbers reached the top at last, they found only a bare cliff and a ledge of fresh dust, and they turned for home. {Object} stayed where it had always been, safe in the dark. => Behind them, a string of tiny lights had appeared on the lower ridge, creeping toward {place1}. => By now, the rival climbers had passed {place1}, and their ropes hung down the cliff. => Far above, the rival climbers' voices drifted over the rocks, and their lights were drawing close behind. => {hero} and {companion} reached the last gallery with the rival lanterns shining at the top of the cliff. => Every moment counted, for the rival climbers were only hours behind, and the crystal had to be reached first. => There was no time to waste, for the rivals were climbing fast, and the cliff gave no place to hide. => And all the while the rival lights crept higher, and there was nowhere left to run. => Not a moment was left to spare, and both of them knew it, for the rivals were nearly at the top. => the Crumbling Ledge => mountain
+The Black Pearl of the Tide Cave => the great black pearl => a small trowel and brush => the Pearl Chamber => The old ship's log had been dried out at last, and it told of a sea cave beneath the cliffs, where a great black pearl had lain hidden since before the harbor was built. => The highest tide of the year was about to turn, and if {object} was not reached before the water filled the cave, the passages would stay flooded for weeks, and the chance would be gone. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the tide turns at sundown and fills the cave to the roof. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} tucked {giftname} into {hero}'s pack. "They uncover anything buried, and never scratch it," {mentor} said. "And if you ever must, sweep the brush slowly across a floor, and the safe stones will show up pale, while the false ones stay dark." => When {hero} came to {place2}, the floor of the cave was buried under thick gray silt, and the pale water was lapping at the edges. {hero} brushed the silt away in a long sweep, and a carved arrow appeared under it, pointing the way. Around the bend, {companion}, {companion.role}, sat on a high ledge, where the climb to keep dry had left no way down. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the bristles of the brush clumped together and went stiff. A deep hum shook the chamber, and {object} flashed with a cold blue-black light, so that the walls shimmered like moving water and a shiver of sound ran through the stone. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the bristles loosened and swept free again. {guardian} stepped aside, and the way out lay open. => There, the great floor of the entrance hall was a checkerboard of stones, and the rising water was already hiding the edges. {hero} remembered {mentor}'s words and swept the brush across it in a slow arc. The safe stones showed up pale, and the false ones stayed dark, and {hero} led {companion} across to the stairway, one stone at a time. => Behind them, the cave doors swung shut and the sea poured in, filling the passages to the roof. {hero} and {companion} reached the cliff top just as the tide covered the last stair, and {object} lay safe beneath the waves, where it had always been. => Behind them, the tide had turned and was creeping up the beach toward {place1}. => By now, the water had covered the sand, and waves were lapping at the steps of {place1}. => Far away, the sea had swallowed the beach, and the water was rushing in past {place1}. => {hero} and {companion} reached the entrance hall with the sea already surging over the threshold. => Every moment counted, for the tide was on its way in, and the cave would soon be full to the roof. => There was no time to waste, for the water was rising, and every passage was filling. => And all the while the sea crept in, and the way out was getting shorter. => Not a moment was left to spare, and both of them knew it, for the water was already at their knees. => the Tide Cave => sea
+The Golden Sea-Horn => the golden sea-horn => a brass pocket telescope => the Horn Cavern => A sailor's old song had finally been traced to its source, and it led to a cavern in the sea cliffs, where a golden sea-horn was said to lie, as old as the oldest ship. => The great storm of the season was sweeping in from the open sea, and if {object} was not reached before it broke on the cliffs, the waves would batter the old stair to pieces, and the only way into the cavern would be lost for good, and everyone who had followed the sailor's song would go home with nothing. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the storm will break over the cliffs by sundown. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} pushed {giftname} into {hero}'s coat. "It shows the far side of any bay, as sharp as if it were next door," {mentor} said. "And if you ever must, look through the wrong end at a bare wall, and any carving hidden under the dust will glow." => When {hero} came to {place2}, the old stair was slick with weed, and the sea surged up it in great gray gulps. {hero} raised the telescope and saw, far above, the dry ledge where the stair began again, and then timed the waves and climbed between them. There on the ledge stood {companion}, {companion.role}, who had been waiting out the waves for an hour. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the telescope clouded over and showed nothing but gray. A deep note rolled through the cavern, and {object} shone like a rising sun, so that the sea in the cave rose and fell as one great breath and the whole cliff trembled. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the lens cleared and showed the cavern sharp and bright. {guardian} stepped aside, and the way out lay open. => There, the last passage ended in a blank wall, and no latch could be seen. {hero} remembered {mentor}'s words, turned the telescope around and looked through the wrong end. A carved handle glowed in the dust, and {hero} pulled it, and the wall swung open onto the gray daylight. => Behind them, the cavern doors swung shut and the sea hammered against the cliff in vain. {hero} and {companion} reached the cliff top as the first great wave broke over the stair, and {object} lay safe in the dark, with the storm roaring harmlessly overhead. => Behind them, dark clouds had climbed over the horizon, and the first big waves were rolling in toward {place1}. => By now, the sea had turned gray and rough, and the boats at {place1} were tugging at their ropes. => Far behind, the storm had broken over the bay, and {place1} was lost in the spray. => {hero} and {companion} reached the last stairway with the surf already crashing at the foot of the cliff. => Every moment counted, for the storm was coming, and the old stair would soon be under the waves. => There was no time to waste, for the waves were growing, and the cliff stairs were slick already. => And all the while the sea grew wilder, and the way back was shrinking. => Not a moment was left to spare, and both of them knew it, for the waves were already pounding the rocks below. => the Barnacle Stair => sea
+The Crystal Hourglass => the crystal hourglass => a round magnifying glass => the Sand Chamber => At last the riddle in the old book had been solved, and it led to a hidden temple, where a crystal hourglass had stood untouched since before the nearest town was built. => The temple's great doors closed of their own accord when the bell tolled seven, and if {object} was not found before then, they would stay shut for a hundred years, and the secret of the temple would be lost to everyone who had worked so hard to find it. => "{Object} lies in {place3}, and {guardian}, {guardian.role}, has watched over it for longer than anyone can say," {mentor} said. "Every passage on the way is full of old traps, and the great doors will close for good when the bell tolls seven. I cannot make the climb myself, and I keep coming back to you." => Before {hero} left, {mentor} slipped {giftname} into {hero}'s pocket. "It reads the smallest writing on the oldest stone," {mentor} said. "And if you ever must, hold it between a lamp and a wall, and any hidden mark painted there with old paint will glow." => When {hero} came to {place2}, a hundred stopped clocks hung on the walls, and each one was carved with the same tiny symbol. {hero} held up the glass, read the tiny writing beneath one, and found the clue that showed which door was the true one. Behind it stood {companion}, {companion.role}, who had been shut in for an hour and had counted every clock twice. "Come with me," {hero} said, and {companion} gladly did. => The air in {place3} turned heavy, and the glass fogged over and showed only a blur. A deep hum shook the chamber, and {object} began to glow, and all at once every clock in the temple started ticking, and the dust hung still in the air as if time itself had stopped to listen. A great slab of stone crashed down between {hero} and {companion}, and the only way out was sealed. => The great slab ground slowly upward, and the glass cleared and shone sharp and bright. {guardian} stepped aside, and the way out lay open. => There, the last door was closing, and its painted marks were too faint to see. {hero} remembered {mentor}'s words, held the glass between the lamp and the wall, and a bright mark glowed on the stone. {hero} pressed it, and the door stopped and held, just long enough to slip through. => Behind them, the great doors thudded shut as the bell tolled seven, and the silence of a hundred years settled over the temple. {Object} lay safe in the dark, with all its power still sleeping, and no hand would ever wake it. => Behind them, a bell tolled four, slow and deep, and its echo rolled over {place1}. => By now, the bell had tolled five, and its echo had died away over {place1}. => Far above, the bell tolled six, and the great doors began to creak, as {place1} fell silent. => {hero} and {companion} reached the last hall just as the bell began to toll seven. => Every moment counted, for the bell was tolling the hours, and the doors would soon close for good. => There was no time to waste, for each toll brought the closing of the doors nearer. => And all the while the bell rang on, and the heavy doors above began to swing shut. => Not a moment was left to spare, and both of them knew it, for the bell was about to toll seven. => the Hall of Sleeping Clocks => any
+
+# What ties the cast to the story. One line per mission, found by its title:
+#   title => hero's second line => mentor's second line => companion's second line => keeper's second line => aftermath
+# The four second lines replace the random background lines of the cast ({X.extra}); written with names (never he or she), none
+# mentions the crisis or the object itself. aftermath is a short calm sight or sound (a noun phrase) that fits how THIS story ends; the
+# closing slot offers it as its example ({aftermath}). A mission without a line here keeps the random lines.
+@pool a.link
+The Golden Sun-Disc => {hero} loved the old tales of the desert, and could never look at a dune without wondering what lay beneath it. => {mentor} had spent many seasons digging in the dunes, and had read more old maps of the desert than anyone. => {companion} had grown up at the edge of the desert, and could read the sky for a sandstorm hours before anyone else. => {guardian} had watched the tomb through countless storms, and knew the way of every trap. => the soft glow of the camp lamps against the dunes => the Keeper of the Sun Chamber => {Object} held a power that could turn night into day across the whole desert, and {guardian} had sworn that no one would ever carry it out into the world.
+The Star-Stone => {hero} loved the night sky, and could name every bright star above the cliffs. => {mentor} had chased the story of the star-stone for years, and had followed the old map page by page. => {companion} could find the way by the stars alone, and had never once been lost. => {guardian} had watched over the star-stone since before anyone could remember, and knew each star by name. => a sky full of quiet stars above the cliffs => the Keeper of the Star Chamber => {Object} held a power that could call every star in the sky down over the cliffs, and {guardian} had sworn that no one would ever carry it out into the world.
+The Emerald Crown => {hero} loved the green hush of the jungle, and knew the call of nearly every bird. => {mentor} had spent years drying out and piecing together the old explorer's journal. => {companion} could climb any vine and cross any stream, and had never once been afraid of the forest. => {guardian} had watched over the crown since before the first explorers came, and knew every vine of the temple. => the chorus of birds high in the green leaves => the Warden of the Hall of Green Light => {Object} held a power that could make every vine in the jungle grow wild overnight, and {guardian} had sworn that no one would ever carry it out into the world.
+The Moon-Heart => {hero} liked to wander the edge of the jungle at dusk, and watch the first light of the moon come through the trees. => {mentor} had spent years copying the old cave drawings, and knew their meaning by heart. => {companion} had a sharp ear for echoes, and could tell a deep cave from a shallow one by the sound. => {guardian} had watched over the moon-heart since long before the jungle grew, and loved its glow. => the pale light of the moon on the leaves => the Keeper of the Moon Chamber => {Object} held a power that could pull the moon down close over the jungle and hold it there, and {guardian} had sworn that no one would ever carry it out into the world.
+The Silver Bell => {hero} loved the cold, clear air of the high mountains, and the long quiet of the snow. => {mentor} had spent years writing down the monks' old chant, one verse at a time. => {companion} had grown up in the mountains, and could read the snow like a book. => {guardian} had watched over the silver bell through many winters, and knew its voice. => the hush of fresh snow on the monastery roof => the Hermit of the High Cave => {Object} held a power that could ring in every valley of the mountains and wake all that slept there, and {guardian} had sworn that no one would ever carry it out into the world.
+The Amber Sun-Crystal => {hero} loved to climb, and always chose the harder way up a cliff. => {mentor} had spent years deciphering the old climbing journal, one page at a time. => {companion} was sure-footed as a goat, and had never once slipped on a ledge. => {guardian} had watched over the sun-crystal since before the cliffs were first climbed, and loved its glow. => the warm gold of the evening sun on the rock face => the Keeper of the Crystal Gallery => {Object} held a power that could warm the whole mountain until the snows ran down in floods, and {guardian} had sworn that no one would ever carry it out into the world.
+The Black Pearl of the Tide Cave => {hero} loved the sea, and could tell the turn of the tide by the sound of the waves. => {mentor} had spent years drying out and reading the old ship's log, line by line. => {companion} had grown up in a fishing village, and could swim like a seal. => {guardian} had watched over the pearl since before the harbor was built, and knew the tides by heart. => the slow, soft wash of the tide on the sand => the Keeper of the Tide Cave => {Object} held a power that could call the tide up to the top of the cliffs and keep it there, and {guardian} had sworn that no one would ever carry it out into the world.
+The Golden Sea-Horn => {hero} loved old sailors' songs, and hummed them while working. => {mentor} had spent years tracing the sailor's song to its source, verse by verse. => {companion} knew every knot there was to tie, and could handle a small boat with ease. => {guardian} had watched over the sea-horn since before the oldest ship was built, and knew each wave by name. => the distant call of gulls over the quiet water => the Keeper of the Horn Cavern => {Object} held a power that could raise the sea over the cliffs with a single note, and {guardian} had sworn that no one would ever carry it out into the world.
+The Crystal Hourglass => {hero} loved a good riddle, and always kept one in mind to puzzle over at odd moments. => {mentor} had spent years solving the riddle in the old book, one clue at a time. => {companion} had a quick eye for patterns, and loved nothing more than a puzzle. => {guardian} had watched over the hourglass since before the nearest town was built, and counted every grain. => the soft tick of a single clock somewhere nearby => the Keeper of the Sand Chamber => {Object} held a power that could stop time itself, and {guardian} had sworn that no one would ever carry it out into the world.
+
+@pool a.sound
+the rustle of old paper
+the creak of a rope
+the clink of a tin canteen
+the scuff of boots on stone
+the drip of water in a cave
+the chirr of insects
+the flap of a canvas tent
+the tap of a distant pick
+
+@pool a.sight
+the glow of a lantern on old stone
+a line of canvas tents
+a map pinned flat with stones
+the shine of polished brass
+the long shadow of a pillar
+the slow drift of dust in a sunbeam
+a coil of rope hanging on a peg
+
+@pool a.smell
+the smell of warm canvas
+the smell of damp earth
+the smell of old paper
+the smell of lamp oil
+the smell of dry dust
+the smell of woodsmoke
+the smell of leather and rope
+
+# Everyday detail of the place, four lines drawn per story (parts 1, 2, 3 and 5), by kind of setting. They describe how
+# the place looks, never whether a storm or a tide is coming, so they fit before and during the deadline.
+@pool a.world.desert
+Golden dunes rolled away on every side, rippled like a sea of sand.
+Flat-roofed houses of baked mud stood shoulder to shoulder, with brightly woven cloths hung in every doorway.
+Tall pillars of weathered stone leaned in the distance, half buried in the drifts.
+Camels dozed in the shade of the walls, chewing slowly and looking down on the world.
+Every doorway was carved with faded pictures of birds, boats and suns.
+A narrow ribbon of green followed the old well, and the leaves of the palms hung quite still.
+Lamps of beaten brass hung from every beam, and their light swung gently across the walls.
+The old stones were warm to the touch, even long after the sun had gone.
+
+@pool a.world.jungle
+Great trees rose on every side, hung with ropes of vine and starred with orange flowers.
+A wide brown river slid past the clearing, thick with floating leaves.
+Birds with bright feathers called to one another from the high branches.
+Thatched roofs stood on tall wooden stilts, joined by swinging rope bridges.
+Every path was lined with broad green leaves, dripping with moisture.
+Mossy stone steps climbed into the trees, worn smooth by many years of rain.
+Tiny colored frogs sat on the leaves, as bright as jewels.
+The air was thick and warm, and hummed with insects.
+
+@pool a.world.mountain
+Great white peaks stood against the sky, their tops lost in cloud.
+Prayer flags in red and gold snapped along the stone walls.
+Narrow paths climbed the mountainside, marked every few yards with a pile of stones.
+Little yaks stood in the yard, steaming in the cold, with bells at their necks.
+Stone houses clung to the slope, with smoke curling from every chimney.
+Frost glittered on the railings, and every breath hung in the air.
+Rope bridges swung over deep gorges, hung with bundles of colored cloth.
+Far below, a silver river ran along the bottom of the valley.
+
+@pool a.world.sea
+Fishing boats painted red and blue rocked gently in the harbor.
+White gulls wheeled over the quay, crying to one another.
+Nets hung drying along the sea wall, and coils of rope lay in neat piles.
+A tall lighthouse stood on the headland, its white paint streaked with salt.
+The cobbled lanes ran steeply down to the water, lined with whitewashed houses.
+Wooden signs creaked over the doors, painted with anchors and fish.
+Lobster pots were stacked beside every door, smelling of salt and tar.
+Far out, a line of small islands lay low on the water.
+
+# Lines that make use of the hero's job (empty when the reader gave none): after the first trap, after the trap on the
+# way, and near the end. {hero.job} is "the museum guide", "the schoolteacher" ...
+@pool a.job.trial
+Being {hero.job}, {hero} knew how to keep a steady head when things went wrong.
+{hero}, {hero.job}, had met trouble before, and did not let it show.
+It was the kind of trouble that {hero.job} learns to handle, and {hero} handled it.
+
+@pool a.job.peril
+All the years of being {hero.job} had taught {hero} to move quickly and think clearly.
+{hero}, {hero.job}, did not waste a moment, and did not panic.
+Even {hero.job} could be shaken by a moment like that, and {hero} took a long breath before going on.
+
+@pool a.job.close
+And {hero}, {hero.job}, went back to work as though nothing had happened, though everyone knew that something had.
+Being {hero.job} was never quite the same to {hero} again, for {hero} knew now what it could mean.
+People came to {hero}, {hero.job}, to hear the tale, and {hero} always told it, up to the last chamber, and no farther.
+
+# The reader's three choices before each part (keys are the part number plus 40, so they do not mix with the other
+# genres'). The story sentence ({idea}) is in the past tense.
+@ideas 42
+{hero} packs the satchel carefully and checks the map twice | {hero} packed the satchel carefully and checked the map twice.
+{hero} asks {mentor} what to watch for in the old traps | {hero} asked {mentor} what to watch for in the old traps.
+{hero} takes a last look around {place1} before leaving | {hero} took a last look around {place1} before leaving.
+
+@ideas 43
+{hero} tests each step and talks with {companion} along the way | {hero} tested each step and talked with {companion} along the way.
+{hero} stops to study the old carvings along the way | {hero} stopped to study the old carvings along the way.
+{hero} hurries along while there is still time | {hero} hurried along while there was still time.
+
+@ideas 44
+{hero} steps boldly into {place3} | {hero} stepped boldly into {place3}.
+{hero} asks {companion} to wait at the entrance and goes in alone | {hero} asked {companion} to wait at the entrance and went in alone.
+{hero} goes in quietly, hoping to speak with {guardian} politely | {hero} went in quietly, hoping to speak with {guardian} politely.
+
+@ideas 45
+{hero} sits quietly for a moment and thinks it all through | {hero} sat quietly for a moment and thought it all through.
+{hero} looks across at {companion} and finds courage there | {hero} looked across at {companion} and found courage there.
+{hero} thinks of everyone waiting at camp and of how much {mentor} trusted {hero.him} | {hero} thought of everyone waiting at camp and of how much {mentor} had trusted {hero.him}.
+
+# ---------------------------------------------------------------------------
+# SET 41 -- the Adventure set (Mini Story, five parts)
+# ---------------------------------------------------------------------------
+@set 41
+
+@part 1 The Map
+It was {pick: a hot afternoon | a long afternoon | a still afternoon} in {setting}, and {hero} was {task1}. {pick: In the distance, | All around, | Nearby,} {sound1} {pick: carried on the air | rose and fell | drifted past}, and {sight1} {pick: caught the eye | drew the eye | held the eye}. {pick: The air carried | Over everything hung | Faintly, there was} {smell1}.
+[WORLD]
+{hero.trait} {hero.extra} {hero} {pick: wore | was dressed in | was in the habit of wearing} {clothes1} and {clothes2}, and kept {gear1} and {gear2} close at hand. {pick: Most days began with {food1}, and most evenings ended with {food2}. | {hero} usually started the day with {food1}, and finished it with {food2}. | A day for {hero} began with {food1} and closed with {food2}.}
+{ordinary} {pick: Far off, {wonder1} could be seen, and everyone for miles around knew it by name. | On clear days, {wonder1} could be seen from {place1}, and people liked to point it out. | Beyond {place1}, {wonder1} marked the edge of the known land.} {pick: Around {place1} grew {plant1} and {plant2}, and it was common to see {animal1} there. | {Plant1} and {plant2} grew thick near {place1}, and {animal1} came and went. | Near {place1}, {plant1} crowded the paths, and {animal1} paid no attention to anyone.} {pick: Around the evening fire, people still told the tale of {legend1}, though no one alive had seen it. | The old tale of {legend1} was told to every child, and smiled over by every grown-up. | On slow evenings, nothing was told so often as the tale of {legend1}, and nobody knew where it began.} {pick: {Local1} sometimes passed through {place1}, and always had a story to tell. | {Local1} was a familiar sight in {place1}, and always stopped to talk. | {Local1} came by now and then, and called out, "{Greeting1}!"}
+One day, {mentor}, {mentor.role}, came to {place1} with a rolled map under one arm. {mentor.trait} {mentor.extra} {pick: {mentor}'s face was flushed, and the eyes were bright and tired. | {mentor}'s voice was low and quick, though the hands were not quite still. | {mentor}'s coat was dusty, and the eyes were full of eager care.}
+{stake} {consequence}
+{call}
+{motive} The map lay open between them, and {hero} could think of nothing but {object}, and the long way to {place3}.
+
+@part 2 Into the Dark
+{pick: Before the sun had moved far, {hero} had made up {hero.his} mind. | A moment later, {hero} knew what had to be done. | There was no time left to wonder, and the choice was made.} {idea} {pick: {hero} went about it quietly, with a careful and steady hand. | {hero} took care over every small thing, and said very little. | {hero} moved quickly, thinking of the road ahead.}
+[HERO]
+{press2}
+{gift}
+{pick: {mentor}'s eyes were bright, and the smile was a little sad. | {mentor}'s hands rested a moment on {hero}'s shoulders, warm and steady. | {mentor}'s voice was quiet, and the goodbye was a short one.} "{Farewell1}, {hero}," {mentor} said. {mentor.callback} {parting}
+{pick: At last, | Soon after, | Then,} {hero} set out, and {sound2} {pick: grew faint behind {hero} | faded behind {hero} | drifted away behind {hero}}, and the light {pick: shifted a little as {hero} went. | grew softer along the way. | changed as the path turned.} {pick: On the way out, {hero} passed stalls selling {goods1} and {goods2}, and {local2} called out, "{Farewell2}!" | At the edge of {place1}, {hero} went by stalls selling {goods1} and {goods2}, and a voice behind called, "{Farewell2}!" | Further on, {hero} walked by stalls selling {goods1} and {goods2}, and heard someone call, "{Farewell2}!"} {world2} {pick: The path ran between {plant3} and {plant4}. | On either side of the path grew {plant3} and {plant4}. | The way led on between {plant3} and {plant4}.}
+{trial} {quirk1} {job.trial}
+{companion.trait} {companion.extra} {pick: {companion}'s face was dusty but cheerful, and the thanks were warm and short. | {companion}'s laugh was a little shaky, and the grin was glad. | {companion}'s eyes were bright with relief, and the voice was quick and warm.} {pick: {hero} felt nervous, but a little braver for the company. | {hero} felt a small, steady hope, and was glad not to be alone. | {hero} felt both afraid and curious, and the two feelings kept pace side by side.}
+Together, {hero} and {companion} headed for {place3}. {tick1}
+
+@part 3 Trap After Trap
+{idea} {pick: {hero} watched the path unwind, and the minutes went by. | {hero} glanced back now and then, and thought of everyone back home. | The minutes slipped away, and {hero} kept a careful eye on the ground.} {pick: As the hours dragged by, | Little by little, | Deeper in,} {sight2} {pick: shifted in the changing light | seemed to change shape | looked different than before}, and the air {pick: grew a little cooler. | felt thick and still. | carried the smell of damp earth.}
+[ROAD]
+{pick: Far off, {wonder2} came into view, and then slid behind the hills. | For a long while, {wonder2} stood on the horizon, and {companion} stopped to look at it. | They passed within sight of {wonder2}, and neither of them wasted breath on it.} {pick: Beside the path grew {plant5}, and {animal2} went on its way without a glance. | {Plant5} crowded the way, and {animal2} watched from a safe distance. | The air smelled of {plant5}, and somewhere close by, {animal2} made small noises in the dark.} {world3} {peril} {quirk2} {job.peril} {tick2}
+{hero.habit} {pick: It did no harm yet, but {companion} noticed. | It was a small thing, and no one minded. | {companion} said nothing about it, but {companion} saw.}
+{pick: Later, | At the halfway point, | After a while,} they stopped for {food3}, and {pick: finished the meal without a word. | made the meal last. | felt better for it.} {pick: Now and then, {hero} thought of home, and of {task2}, and walked a little faster. | As they went, {hero}'s thoughts turned to {task2}, and to home. | Somewhere along the way, {hero} thought of {task2}, and wished the road shorter.} {pick: Along the way, they met {local3}, who was carrying {goods3} and who called out, "{Greeting2}!" and, as the path took them apart, "{Farewell3}!" | {Local3} came along the path carrying {goods3}, called "{Greeting2}!" in passing, and went on with a wave. | They shared the path for a little while with {local3}, who was carrying {goods3} and who greeted them with "{Greeting2}!" and parted from them with "{Farewell3}!"} {pick: As the path wound on, {companion} told the old tale of {legend2}, and {hero} listened without a word. | As they walked, {companion} spoke of {legend2}, which the people of {place1} said no one had ever found, and {hero} half smiled. | In a quiet stretch, {companion} told what little anyone knew of {legend2}, and then forgot the rest.}
+The way led, at last, toward {place3}, where {guardian}, {guardian.role}, kept watch over {object}. {guardian.trait} {guardian.extra} {rule}
+{warning}
+{hero} {pick: nodded | shrugged | said nothing}, {pick: and walked on a little faster than before. | and kept {hero.his} eyes on the path ahead. | and shifted the pack higher on {hero.his} back. | and walked on, a little closer to {companion} than before.} {press3} {pick: By the time the path ended, | Before long, | At last,} the two of them stood at the entrance to {place3}, ready to go in.
+
+@part 4 The Chamber
+{idea} {pick: {hero} kept to a steady pace, and tried to look calm. | {hero} listened to every small sound, and said nothing. | {hero} did not hurry, and the last few steps seemed very long.} {pick: In the stillness, | For a moment, | Beyond the entrance,} {sound3} {pick: faded away | died down | came to a stop}, and the silence {pick: settled over {place3}. | grew deeper. | stretched on.}
+[PLACE]
+{pick: A few pale roots of {plant6} had crept in between the stones, and nobody had come to clear them in years. | Pale roots of {plant6} ran thin through the cracks of the floor. | Here and there, a few roots of {plant6} had found a way in, and spread across the stones.} {pick: Not even {animal3} stirred among the stones. | There was no sign of {animal3}, or of anything else alive. | Even {animal3} had gone away from the stones.} {guardian} was waiting there, beside the stone pedestal where {object} rested, plain to see. {pick: {guardian}'s eyes followed every step, and the face gave nothing away. | {guardian}'s hands were folded, and the gaze was steady and calm. | {guardian} stood perfectly still, as though the place itself were holding its breath.}
+{act}
+{setback} {pick: From the far side of the slab, {companion} pounded on the stone, and the sound was faint. | From the far side of the slab, {companion} called out, but the sound was thin and far away. | From the far side of the slab, {companion} pressed close to the stone, and the breathing was quick and worried.} {quirk3}
+{condition}
+{tick3} Alone with the humming stone, {hero} {pick: sat down where {hero.he} stood, and turned {mentor}'s gift over and over, but it gave no answer. | listened for {companion}'s voice through the slab, and heard only the hum. | laid a hand flat against the slab, and felt it shiver, but it did not move. | looked back along the path, and could not see where it began.} {pick: For the first time since the map, {hero} wished only to be back at {place1}. | {hero} thought of {place1}, and of how far away it was now.}
+{press4}
+
+@part 5 The Way Out
+{journey.recap}{idea} {pick: {hero} breathed out slowly, and the fear began to ease. | {hero} breathed slowly, and the pounding in the chest grew quieter. | {hero} lifted {hero.his} head, and something in {hero.his} heart grew steady again.} {pick: In the quiet, {hero} remembered what {guardian} had said. | {hero} turned the words {guardian} had spoken over and over. | Little by little, the meaning of {guardian}'s words came clear.} {cost} {pass}
+{release} {companion} {pick: came hurrying | came running} to {hero}'s side, and neither of them was alone any more.
+{pick: {guardian}'s face had softened, and there was warmth in the steady eyes. | {guardian} smiled for the first time, and it changed the whole strict face. | {guardian}'s voice was gentle now, and the strict look was gone.} {guardian} said, "{pick: Well done. | You have chosen wisely. | That is all this place ever asked.} The way is open. Go now, and go quickly, for it will not stay open long."
+{press5} {homecoming}
+[ROADHOME]
+{payoff} {tick4}
+{finale}
+{reward}
+{pick: Once outside, {hero} found the road home quiet, and {wonder3} stood in the distance, looking small and far away. | {Wonder3} came and went before {hero} knew it, and the miles seemed to melt away. | {companion} pointed out {wonder3} in the distance, and {hero} nodded without really looking.} {pick: {Local1} nodded to them on the way, as though nothing had changed. | A little further, {local1} called out a cheerful word, and {hero} waved back. | {Local1} gave them a curious look, and went on.} {world4}
+{confession}
+Back at {place1}, {mentor} saw at once that {hero}'s hands were empty. {hero} told the whole tale, and {mentor} listened without a word, and then said, "{pick: I always knew you could do it. | I would not have had you do anything else. | You went out as one person, and you have come back as another.} {pick: I am prouder of you than I can say. | You have done a harder thing than finding it, and I am glad to have seen it. | I knew you had it in you, and now you know it too.}" {pick: That night, everyone shared {food4}, and {hero}, wearing {clothes3}, was given the place of honor. | That night, {food4} went around the fire, and {hero}, in {clothes3}, was asked to tell it all again. | Everyone at {place1} feasted on {food4} until late, and {hero}, wearing {clothes3}, was thanked by everyone.} {pick: People who had scarcely looked at {hero} before now called out, "{Greeting3}, {hero}!" as {hero} passed. | Within a week, the tale of {legend1} had a new ending, and {hero} was in it. | Before the month was out, children were acting out {legend2}, and {hero} was asked to tell it again.}
+{pick: In the quiet days that followed, as the lamps near {place1} were lit for the evening, everything was warm and quiet again. | In the quiet days that followed, as the lamps near {place1} were lit for the evening, the whole place felt gentle and safe. | In the quiet days that followed, as the lamps near {place1} were lit for the evening, a soft stillness lay over everything.} {hero.callback} {pick: {hero} felt calm, and quietly proud, and entirely at home. | {hero} felt a deep and steady peace, like a person who has come a long way. | {hero} felt taller than before, and more at ease than in years.} {job.close} {closing}

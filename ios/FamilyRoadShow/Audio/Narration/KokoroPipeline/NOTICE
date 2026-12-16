@@ -1,0 +1,8 @@
+This folder contains source files derived from kokoro-coreml
+(https://github.com/mattmireles/kokoro-coreml), commit cec66e8,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Modified for Wander Story: in KokoroPipeline.swift, duration models with
+token sizes of 128 and above are run on the CPU only, to avoid a GPU
+crash on device. The files were copied into the app source and are no
+longer built as a separate Swift package.

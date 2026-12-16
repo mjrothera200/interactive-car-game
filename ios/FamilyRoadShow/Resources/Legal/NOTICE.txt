@@ -1,0 +1,11 @@
+Family Road Show - Notices
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.
+
+Family Road Show includes the Gemma 3 1B instruction-tuned model (4-bit quantized, MLX format; mlx-community/gemma-3-1b-it-qat-4bit). The model files have not been modified by Family Road Show. Use of Gemma is subject to the Gemma Terms of Use (https://ai.google.dev/gemma/terms) and the Gemma Prohibited Use Policy (https://ai.google.dev/gemma/prohibited_use_policy).
+
+Kokoro-82M by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M) is licensed under the Apache License, Version 2.0 (see Apache-2.0.txt). It is based on the StyleTTS 2 architecture by Yinghao Aaron Li et al. (MIT License). The Kokoro-82M weights and voice packs used by Family Road Show have been converted to MLX and Core ML formats and are modified from the originals.
+
+The CMU Pronouncing Dictionary is Copyright (C) 1993-2015 Carnegie Mellon University and is used under the license in CMU-Pronouncing-Dictionary-License.txt.
+
+Open-source software libraries (MLX Swift, MLX Swift LM, MLX Audio Swift, Swift Transformers, Swift HuggingFace, Swift Jinja, EventSource, yyjson, KokoroCoreML, and Apple's Swift packages) are used under the MIT License or the Apache License, Version 2.0. See Settings > About > Licenses in the app.
