@@ -33,7 +33,7 @@ struct SettingsView: View {
     // itself are all still here and untouched — `AIServiceFactory.make()`
     // still reads the preference on every call, this just removes the
     // one screen that let a reader flip it by hand.
-    private var rows: [Row] { tripRows + baseRows + (AppConfig.voiceLabEnabled ? [Row(kind: .voiceLab, symbol: "waveform", title: "Voice Lab (test)", value: nil)] : []) }
+    private var rows: [Row] { tripRows + baseRows }
 
     /// "Players" and "My Trips", first in the list: manage players (you included; My Profile is your player) and saved
     /// trips outside game setup. Each value is the count.
@@ -117,7 +117,6 @@ struct SettingsView: View {
                 case .upgradePlans: UpgradePlansView()
                 case .iCloudSync: ICloudSyncDetailView()
                 case .recentlyDeleted: RecentlyDeletedView()
-                case .voiceLab: VoiceLabView()
                 case .myTrips: MyTripsView()
                 case .players: PlayersView()
                 }

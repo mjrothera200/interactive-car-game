@@ -15,10 +15,10 @@ struct AudioModeExplainerView: View {
     }
 
     private let rows: [Row] = [
-        Row(icon: "speaker.wave.2.fill", title: "We'll read your story aloud", subtitle: "Narrated automatically, wherever you are"),
-        Row(icon: "mic.fill", title: "Just say which way it goes", subtitle: "No typing — say “Option 1”, “2” or “3” when it's your turn"),
-        Row(icon: "list.bullet", title: "Jump between chapters anytime", subtitle: "Kept simple — big, glanceable controls only"),
-        Row(icon: "lock.open.fill", title: "Keep your phone unlocked", subtitle: "Your screen stays on by default while you use Audio Only Mode. If you lock your phone, background narration and voice replies may not work reliably.")
+        Row(icon: "speaker.wave.2.fill", title: "Your host runs the game out loud", subtitle: "Every question, every turn and the big finish, spoken for the whole car"),
+        Row(icon: "mic.fill", title: "Just say your answer", subtitle: "No typing. The host calls each player by name, so say your word when it's your turn"),
+        Row(icon: "hand.tap.fill", title: "Hands-free, with big simple controls", subtitle: "Nothing to read. Glance at the screen only if you want to"),
+        Row(icon: "lock.open.fill", title: "Keep your phone unlocked", subtitle: "Your screen stays on by default while you use Audio Only Mode. If you lock your phone, the host's voice and your spoken answers may not work reliably.")
     ]
 
     var body: some View {
@@ -41,7 +41,7 @@ struct AudioModeExplainerView: View {
                     VStack(spacing: 3) {
                         Text("Audio Only Mode")
                             .font(.wpSerif(21, weight: .semibold))
-                        Text("How Family Road Show sounds with just your headphones")
+                        Text("How Family Road Show plays with just your voices")
                             .font(.wpSans(12.5))
                             .foregroundStyle(WPColor.inkSoft)
                     }
@@ -72,7 +72,7 @@ struct AudioModeExplainerView: View {
                             Text("Stay aware of your surroundings")
                                 .font(.wpSans(13, weight: .bold))
                                 .foregroundStyle(WPColor.ink)
-                            Text("Great for a walk or a hike — keep one ear open and stay mindful of traffic, trails, and the people around you.")
+                            Text("Great for the car, a walk or a hike. Drivers, keep your eyes on the road, and everyone stay mindful of traffic, trails and the people around you.")
                                 .font(.wpSans(11.5))
                                 .foregroundStyle(WPColor.inkSoft)
                         }

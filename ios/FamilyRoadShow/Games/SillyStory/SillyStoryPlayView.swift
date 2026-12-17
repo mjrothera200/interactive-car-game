@@ -197,15 +197,18 @@ struct SillyStoryPlayView: View {
 }
 
 /// The word countdown: a ring that empties over the seconds left, with the number in the middle; red for the last 5.
-private struct CountdownRing: View {
+struct CountdownRing: View {
     let secondsLeft: Int
     let total: Int
+    /// The number's color when time isn't short (the car palette's cream on Audio Mode's dark screen).
+    var textColor: Color = WPColor.ink
+    var trackColor: Color = WPColor.line
 
     private var urgent: Bool { secondsLeft <= 5 }
 
     var body: some View {
         ZStack {
-            Circle().stroke(WPColor.line, lineWidth: 8)
+            Circle().stroke(trackColor, lineWidth: 8)
             Circle()
                 .trim(from: 0, to: CGFloat(secondsLeft) / CGFloat(max(1, total)))
                 .stroke(urgent ? WPColor.error : WPColor.amberDeep, style: StrokeStyle(lineWidth: 8, lineCap: .round))
@@ -214,7 +217,7 @@ private struct CountdownRing: View {
             Text("\(secondsLeft)")
                 .font(.wpSans(26, weight: .bold))
                 .monospacedDigit()
-                .foregroundStyle(urgent ? WPColor.error : WPColor.ink)
+                .foregroundStyle(urgent ? WPColor.error : textColor)
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.default, value: secondsLeft)
         }

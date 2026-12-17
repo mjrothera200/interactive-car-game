@@ -4,9 +4,11 @@ import Combine
 
 enum AudioScreen {
     case explainer, nowPlaying, outline
+    /// The host collecting a Silly Story's words by voice (`SillyStoryAudioPlay`), before the story is narrated.
+    case hosting
 }
 
-/// Audio Only Mode: narrates a saved game, chapter by chapter, with the recap offer and the car's controls. (Family Road
+/// Audio Only Mode: narrates a saved game, chapter by chapter, with the car's controls. (Family Road
 /// Show step 8b: the Wander Story turn loop, "What happens next?" plus three spoken options, is removed; the game host
 /// comes in step 10.) It used to live inside `AudioModeFlowView`, a SwiftUI screen, so the loop only existed while that screen
 /// did, and a story picked from CarPlay while another one was playing left the old loop running. Now there is exactly one
@@ -40,10 +42,25 @@ final class AudioModeController: ObservableObject {
     }
     /// Still passed to Now Playing, which no longer uses it (see the long comment on its own property).
     @Published var showsFirstFragmentOfChapter = false
-    /// True while the "Welcome back! Would you like a quick recap?" offer is open: Now Playing shows "Hear recap" and "Skip".
-    @Published var recapOfferPending = false
 
     private var startChapter: Int?
+
+    // Silly Story host (see the "Silly Story host" section).
+    private var play: SillyStoryAudioPlay?
+    private var playWords: [String: String] = [:]
+    private var playIndex = 0
+    private var playRetries = 0
+    /// Bumped at every listen, so a listen that was cut short (Pick for me, leaving) can't act when it ends.
+    private var listenGeneration = 0
+    private var countdownTimer: Timer?
+    /// The player being asked, the ask, which word of how many, the seconds left and the last word heard, for the
+    /// host screen.
+    @Published var hostPlayer: Player?
+    @Published var hostAsk = ""
+    @Published var hostWordNumber = 0
+    @Published var hostWordCount = 0
+    @Published var hostSecondsLeft: Int?
+    @Published var hostLastWord: String?
     private var skipExplainer = false
     /// What was most recently narrated (as separate per-fragment segments), so "Play It Again" can repeat exactly that.
     private var lastNarratedText: [String]?
@@ -156,17 +173,25 @@ final class AudioModeController: ObservableObject {
         isActive = true
 
         storyID = session.id
+        play = session.play
+        playWords = [:]
+        playIndex = 0
+        playRetries = 0
+        hostPlayer = nil
+        hostAsk = ""
+        hostLastWord = nil
+        hostWordNumber = 0
+        hostWordCount = session.play?.slots.count ?? 0
         startChapter = session.startChapter
         skipExplainer = onboarding.hasSeenAudioModeIntro
         lastNarratedText = nil
-        recapOfferPending = false
 
         // A finished story reads start to finish, so Chapter 1 is what shows from the very first frame; a chosen chapter
         // (the car's chapter list) shows that chapter.
         let startsComplete = appState.story(with: session.id)?.isComplete ?? false
         currentChapterIndex = session.startChapter ?? (startsComplete ? 0 : nil)
         showsFirstFragmentOfChapter = startsComplete
-        screen = skipExplainer ? .nowPlaying : .explainer
+        screen = skipExplainer ? (session.play != nil ? .hosting : .nowPlaying) : .explainer
 
         // Requesting here means the system permission prompts appear while the reader is still on the explainer.
         voice.requestPermissionsIfNeeded()
@@ -191,11 +216,9 @@ final class AudioModeController: ObservableObject {
         // ask again and listen.
         voice.onListeningInterruptionEnded = { [weak self] in
             guard let self, self.isActive else { return }
-            if self.recapOfferPending {
-                self.voice.speak(StandardVoicePrompt.welcomeBack.text) { [weak self] in
-                    guard let self, self.recapOfferPending else { return }
-                    self.listenForRecapAnswer()
-                }
+            if self.screen == .hosting, self.play != nil {
+                self.voice.resumeShowTheme()
+                self.askCurrentWord()
             }
         }
         refreshNowPlayingInfo()
@@ -208,7 +231,9 @@ final class AudioModeController: ObservableObject {
     func end(releasingSession: Bool = true) {
         token = UUID()
         isActive = false
-        recapOfferPending = false
+        voice.stopShowTheme(fade: 0)
+        stopCountdown()
+        listenGeneration += 1
         statusTimer?.invalidate()
         statusTimer = nil
         UIApplication.shared.isIdleTimerDisabled = false
@@ -231,7 +256,7 @@ final class AudioModeController: ObservableObject {
         onboarding.hasSeenAudioModeIntro = true
         skipExplainer = true
         voice.requestPermissionsIfNeeded()
-        withAnimation { screen = .nowPlaying }
+        withAnimation { screen = play != nil ? .hosting : .nowPlaying }
         startInitialNarration()
     }
 
@@ -274,6 +299,16 @@ final class AudioModeController: ObservableObject {
             lastTracedCoverBytes = story.coverImageData?.count ?? 0
             CoverArtLog.log("audio_mode_refresh_now_playing", story: story.id, type: story.storyType,
                             "Audio Mode is republishing Now Playing; the story's cover is now \(CoverArtLog.describePicture(story.coverImageData))")
+        }
+        if let play, screen == .hosting || story == nil {
+            voice.updateNowPlayingInfo(
+                storyTitle: play.template.title,
+                chapterTitle: "Collecting silly words",
+                chapterNumber: 1,
+                totalChapters: 1,
+                albumLine: hostWordNumber > 0 ? "Word \(hostWordNumber) of \(hostWordCount)" : "Silly Story"
+            )
+            return
         }
         guard let story, story.chapters.indices.contains(effectiveChapterIndex) else {
             voice.clearNowPlayingInfo()
@@ -341,16 +376,17 @@ final class AudioModeController: ObservableObject {
     // MARK: - First narration
 
     /// Starts the very first narration of this session: a chosen chapter reads from there on, a finished story is heard
-    /// start to finish, one still in progress is picked up where it left off (with a recap offer when there is a recap).
+    /// start to finish, one still in progress is picked up where it left off.
     private func startInitialNarration() {
-        // The genre's intro music plays first (see `narrateAfterIntroMusic`), except when the reader is offered a recap:
-        // then the offer is spoken at once, and the music comes after the answer (and after the recap, on a yes).
+        if play != nil {
+            startHosting()
+            return
+        }
+        // The genre's intro music plays first (see `narrateAfterIntroMusic`).
         if let chapter = startChapter, let current = story, current.chapters.indices.contains(chapter) {
             narrateAfterIntroMusic { [self] in narrateChapters(startingAt: chapter, of: current) }
         } else if story?.isComplete == true {
             narrateAfterIntroMusic { [self] in narrateWholeStoryFromBeginning() }
-        } else if shouldOfferRecap {
-            offerRecap()
         } else {
             narrateAfterIntroMusic { [self] in narrateAndAdvance([latestFragmentText()], showsFirstFragmentOfChapter: false) }
         }
@@ -366,75 +402,6 @@ final class AudioModeController: ObservableObject {
             voice.releaseIntroHoldPending()
         } else {
             voice.playIntroMusic(for: story?.narrationGenre, then: narrate)
-        }
-    }
-
-    // MARK: - Recap (story so far)
-
-    /// The saved recap of the story so far as it is spoken, or nil when the newest part has none. Everything that offers,
-    /// speaks or lists the recap goes through this, so none of it appears when there is nothing to say.
-    private var recapSpokenText: String? {
-        guard AppConfig.recapEnabled,
-              let text = story?.latestRecap?.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return text
-    }
-
-    /// Re-opening an unfinished story that has a recap: ask first whether to hear it. A story with a single part, a finished
-    /// story (read from the beginning) and a story with no recap carry on without the offer.
-    private var shouldOfferRecap: Bool {
-        guard recapSpokenText != nil, let story else { return false }
-        return !story.isComplete && story.fragmentCount >= 2
-    }
-
-    /// "Welcome back! Would you like a quick recap?" A yes or no is listened for only after the prompt. Silence is a no. The
-    /// on-screen "Hear recap" and "Skip" buttons do the same as the voice answers.
-    private func offerRecap() {
-        recapOfferPending = true
-        voice.speak(StandardVoicePrompt.welcomeBack.text) { [self] in
-            guard recapOfferPending else { return }
-            listenForRecapAnswer()
-        }
-    }
-
-    private func listenForRecapAnswer() {
-        voice.startListeningForCommand(
-            onFinal: { [self] transcript in answerRecapOffer(VoiceCommandParser.parseAnswer(transcript)) },
-            onTimeout: { [self] in answerRecapOffer(.no) }
-        )
-    }
-
-    /// Closes the offer. A yes reads the recap, then the music, then the newest part in full; a no plays the music and then
-    /// the newest part. Only the first answer counts.
-    func answerRecapOffer(_ answer: SpokenAnswer) {
-        guard recapOfferPending else { return }
-        recapOfferPending = false
-        voice.stopListening()
-        // Yes or no, the genre's music plays before the newest part: right away on a no, after the recap on a yes, so the
-        // recap and the story are not run together.
-        let narrateLatest = { [self] in
-            narrateAfterIntroMusic { [self] in narrateAndAdvance([latestFragmentText()], showsFirstFragmentOfChapter: false) }
-        }
-        if answer == .yes, recapSpokenText != nil {
-            speakRecap(then: narrateLatest)
-        } else {
-            narrateLatest()
-        }
-    }
-
-    /// "OK, just a moment.", then "OK, here's the story so far." and the saved recap, then `next`. With no recap it just
-    /// carries on. The recap takes a few seconds to render and the voice plays nothing until everything in one request is
-    /// ready, so the short "just a moment" is said at once (it is a standard prompt, already rendered) and the recap starts
-    /// rendering in the background at the same time. It is listed first so the standard prompts still being rendered ahead
-    /// carry on after it.
-    private func speakRecap(then next: @escaping () -> Void) {
-        guard let text = recapSpokenText else {
-            next()
-            return
-        }
-        voice.setNarrationGenre(story?.narrationGenre)
-        voice.prerenderNarration([text] + StandardVoicePrompt.allTexts)
-        voice.speak(StandardVoicePrompt.okJustAMoment.text) { [self] in
-            voice.speak([StandardVoicePrompt.okRecap.text, text]) { next() }
         }
     }
 
@@ -482,6 +449,168 @@ final class AudioModeController: ObservableObject {
             voice.stopEverything()
         }
     }
+
+    // MARK: - Silly Story host
+
+    /// The opening (welcome, title, Starring, how it works), then the first word.
+    private func startHosting() {
+        guard let play else { return }
+        withAnimation { screen = .hosting }
+        voice.setNarrationGenre(nil)
+        voice.prerenderNarration(play.linesToPrepare)
+        refreshNowPlayingInfo()
+        // The theme opens the show, then sits softly under the host.
+        voice.startShowTheme { [self] in
+            guard isActive, self.play != nil else { return }
+            voice.speak(play.openingLines) { [self] in askCurrentWord() }
+        }
+    }
+
+    /// "Ava, give me an animal, like a llama or a shark!", then listen.
+    private func askCurrentWord() {
+        guard isActive, let play else { return }
+        guard play.slots.indices.contains(playIndex) else { finishHosting(); return }
+        let slot = play.slots[playIndex]
+        hostPlayer = play.askedOf[slot.key]
+        hostAsk = play.ask(for: slot)
+        hostWordNumber = playIndex + 1
+        refreshNowPlayingInfo()
+        voice.setShowThemeListening(false)
+        voice.speak(play.askLine(for: slot)) { [self] in listenForWord() }
+    }
+
+    /// Listens for one word, for at most the word's time (the Word Countdown Timer, or a longer cap when it is off).
+    private func listenForWord() {
+        guard isActive, let play else { return }
+        listenGeneration += 1
+        let generation = listenGeneration
+        startCountdown(play.listenSeconds, shown: play.timed)
+        voice.setShowThemeListening(true)
+        voice.startListeningForCommand(
+            silenceTimeout: 1.4,
+            overallTimeout: TimeInterval(play.listenSeconds),
+            onFinal: { [self] transcript in
+                guard generation == listenGeneration, isActive else { return }
+                stopCountdown()
+                voice.setShowThemeListening(false)
+                heardWord(transcript)
+            },
+            onTimeout: { [self] in
+                guard generation == listenGeneration, isActive else { return }
+                stopCountdown()
+                voice.setShowThemeListening(false)
+                wordTimedOut()
+            }
+        )
+    }
+
+    private func heardWord(_ transcript: String) {
+        guard let play, play.slots.indices.contains(playIndex) else { return }
+        let slot = play.slots[playIndex]
+        switch SillyStoryAudioPlay.heard(transcript) {
+        case .pickForMe:
+            useExample(saying: SillyStoryAudioPlay.HostLine.noProblem)
+        case .repeatAsk:
+            voice.speak(play.askLine(for: slot)) { [self] in listenForWord() }
+        case .nothing:
+            wordTimedOut()
+        case .word(let word):
+            // Every spoken word gets the same on-device safety check as a typed one.
+            guard InputSafety.isAllowed(word) else {
+                playRetries += 1
+                if playRetries >= 2 {
+                    useExample(saying: SillyStoryAudioPlay.HostLine.pickingClean)
+                } else {
+                    voice.speak(SillyStoryAudioPlay.HostLine.tryAgainClean) { [self] in listenForWord() }
+                }
+                return
+            }
+            accept(word, saying: "\(word)! Got it.")
+        }
+    }
+
+    /// Nothing heard in time: with the timer on the host picks; with it off the host asks once more first.
+    private func wordTimedOut() {
+        guard let play else { return }
+        if !play.timed, playRetries == 0 {
+            playRetries += 1
+            voice.speak(SillyStoryAudioPlay.HostLine.didntHear) { [self] in askCurrentWord() }
+        } else {
+            useExample(saying: SillyStoryAudioPlay.HostLine.timeUp)
+        }
+    }
+
+    /// "Pick for me" on the host screen.
+    func pickWordForPlayer() {
+        guard screen == .hosting, play != nil else { return }
+        listenGeneration += 1
+        stopCountdown()
+        voice.stopEverything()
+        voice.setShowThemeListening(false)
+        useExample(saying: SillyStoryAudioPlay.HostLine.noProblem)
+    }
+
+    private func useExample(saying line: String) {
+        guard let play, play.slots.indices.contains(playIndex) else { return }
+        let example = play.slots[playIndex].example
+        accept(example, saying: "\(line) \(example).")
+    }
+
+    private func accept(_ word: String, saying line: String) {
+        guard let play, play.slots.indices.contains(playIndex) else { return }
+        playWords[play.slots[playIndex].key] = word
+        hostLastWord = word
+        playRetries = 0
+        playIndex += 1
+        voice.speak(line) { [self] in askCurrentWord() }
+    }
+
+    /// Every word is in: fill the story in, save the game, then narrate it (title and Starring first).
+    private func finishHosting() {
+        guard let play else { return }
+        stopCountdown()
+        let flavor = play.trip.flatMap { SillyStoryFlavorStore.shared.current(for: $0) } ?? SillyStoryFlavor()
+        let renderer = SillyStoryRenderer(template: play.template, trip: play.trip, players: play.players,
+                                          casting: play.casting, words: playWords, askedOf: play.askedOf, picks: [:],
+                                          flavor: flavor, short: play.short)
+        let rendering = renderer.render()
+        let game = SillyStoryGame.makeGame(template: play.template, trip: play.trip, players: play.players,
+                                           casting: play.casting, rendering: rendering,
+                                           markupExport: renderer.exportText(rendering, note: "Played in Audio Mode."))
+        appState.addGame(game)
+        self.play = nil
+        storyID = game.id
+        currentChapterIndex = 0
+        withAnimation { screen = .nowPlaying }
+        refreshNowPlayingInfo()
+        // Start rendering the story now, so it is ready (or nearly) when the host finishes talking.
+        voice.prerenderNarration(chapterNarrationSegments(0))
+        voice.setShowThemeListening(false)
+        voice.speak([SillyStoryAudioPlay.HostLine.allDone, SillyStoryAudioPlay.HostLine.hereItIs]) { [self] in
+            // The theme fades out as the story starts; it comes back under "The End.".
+            voice.stopShowTheme(fade: AppConfig.showThemeOutroFadeSeconds)
+            narrateWholeStoryFromBeginning()
+        }
+    }
+
+    private func startCountdown(_ seconds: Int, shown: Bool) {
+        stopCountdown()
+        guard shown else { return }
+        hostSecondsLeft = seconds
+        countdownTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let left = self.hostSecondsLeft else { return }
+                self.hostSecondsLeft = max(0, left - 1)
+            }
+        }
+    }
+
+    private func stopCountdown() {
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+        hostSecondsLeft = nil
+    }
+
 
     // MARK: - What to narrate
 

@@ -30,11 +30,10 @@ struct AudioModeFlowView: View {
                     onPreviousChapter: { controller.goToChapter(controller.effectiveChapterIndex - 1) },
                     onNextChapter: { controller.goToChapter(controller.effectiveChapterIndex + 1) },
                     onSkipToEnd: { controller.goToChapter(controller.lastChapterIndex) },
-                    onReplay: { controller.replayWholeStory() },
-                    recapOffer: controller.recapOfferPending
-                        ? RecapOfferActions(onHear: { controller.answerRecapOffer(.yes) }, onSkip: { controller.answerRecapOffer(.no) })
-                        : nil
+                    onReplay: { controller.replayWholeStory() }
                 )
+            case .hosting:
+                AudioModeHostView(controller: controller, voice: controller.voice)
             case .outline:
                 AudioModeOutlineView(
                     storyID: controller.storyID,

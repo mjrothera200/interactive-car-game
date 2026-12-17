@@ -11,8 +11,11 @@ final class NavCoordinator: ObservableObject {
     struct AudioModeSession: Identifiable {
         let id: RoadGame.ID
         /// Set when Audio Mode should start at a given chapter and read on from there (the CarPlay chapter list), instead of
-        /// its usual start (recap offer, latest part, or the whole story from the beginning). nil: the usual start.
+        /// its usual start (the latest part, or the whole story from the beginning). nil: the usual start.
         var startChapter: Int?
+        /// Set when Audio Mode hosts a Silly Story round (collecting the words by voice) before the game exists; `id`
+        /// is then only a placeholder until the game is saved.
+        var play: SillyStoryAudioPlay?
     }
 
     @Published var audioModeSession: AudioModeSession?
@@ -42,6 +45,13 @@ final class NavCoordinator: ObservableObject {
     /// Back to My Games from anywhere in its navigation stack (the end of a game's setup and play).
     func returnToLibrary() {
         returnToLibrarySignal = UUID()
+    }
+
+    /// Opens Audio Mode to play a Silly Story round hands-free (see `SillyStoryAudioPlay`).
+    func presentAudioMode(playing play: SillyStoryAudioPlay) {
+        let session = AudioModeSession(id: UUID(), play: play)
+        SharedApp.audio.begin(session)
+        audioModeSession = session
     }
 
     func dismissAudioMode() {

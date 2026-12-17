@@ -36,22 +36,11 @@ struct LicensesView: View {
         Library(name: "Swift Collections, Numerics, Crypto, ASN1, Argument Parser", author: "Apple Inc. and the Swift project authors", license: "Apache 2.0"),
     ]
 
-    /// Intro music for Audio Mode (see IntroMusic in Audio/VoiceController.swift). All of it is by Kevin MacLeod under
+    /// Music bundled in Sounds/. All of it is by Kevin MacLeod under
     /// Creative Commons Attribution 4.0, which requires the title, the author, a link to the source and a link to the
     /// license. The list mirrors other/music-attribution.txt: add a track here whenever one is added to the app.
     private static let musicTracks: [String] = [
-        "Deadly Roulette",
-        "Classic Horror 1",
-        "Phantom from Space",
-        "Crusade - Heavy Industry",
-        "Procession of the King",
-        "Crossing the Chasm",
-        "Autumn Day",
-        "Take the Lead",
-        "Thunderbird",
-        "Wagon Wheel",
-        "Run Amok",
-        "Sing Along with Jim",
+        "Happy Happy Game Show",
     ]
 
     private static let mitText = """
@@ -143,7 +132,7 @@ struct LicensesView: View {
                 licenseText(Self.bundledText("CMU-Pronouncing-Dictionary-License"))
             }
 
-            heading("Music played before your stories")
+            heading("Game show music")
             DetailCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Music by Kevin MacLeod (incompetech.com)")

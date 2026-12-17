@@ -1112,7 +1112,7 @@ final class KokoroCoreMLNarrationEngine: NSObject, NarrationEngine {
         return RenderedFragment(url: destination, seconds: seconds, buckets: buckets, didRender: true)
     }
 
-    // MARK: - Voice Lab (test only, `AppConfig.voiceLabEnabled`)
+    // MARK: - Lab sample (test only, used by GeneratorABTests)
 
     /// Extra voice packs the Voice Lab can use besides the shipped ones: `voices_extra.safetensors`, looked for in the
     /// bundled `Kokoro-82M` folder and in the app's Documents folder. Made by `other/voice_lab_add_voices.py`. Nothing

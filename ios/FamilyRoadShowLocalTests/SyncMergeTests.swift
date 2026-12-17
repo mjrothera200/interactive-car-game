@@ -134,16 +134,12 @@ final class SyncMergeTests: XCTestCase {
         }
     }
 
-    func testEmptyPodcastAndRecapSyncAndComeBackInTheSameOrder() {
+    func testMarkupExtraSyncsAndComesBack() {
         var story = makeStory()
-        story.extras = StoryExtra.placeholders(for: story)
-        XCTAssertEqual(story.extras?.map(\.kind).sorted(), ["podcast", "recap"])
-        XCTAssertTrue(story.extras?.allSatisfy(\.isEmpty) ?? false)
+        story.extras = [StoryExtra(kind: StoryExtra.kindMarkup, title: "Markup", text: "<w>pickles</w>", createdAt: story.createdAt)]
 
         let drafts = StoryParts(story: story).drafts()
-        XCTAssertEqual(drafts.values.filter { $0.recordType == SyncNames.RecordType.extra }.count, 2)
-        // Same ids on every device, and the story composes back to exactly itself.
-        XCTAssertEqual(StoryExtra.placeholders(for: story).map(\.id), story.extras?.map(\.id))
+        XCTAssertEqual(drafts.values.filter { $0.recordType == SyncNames.RecordType.extra }.count, 1)
         XCTAssertEqual(StoryParts(story: story).compose().story, story)
     }
 

@@ -15,7 +15,7 @@ import CryptoKit
 ///   chapter-<id>     one per chapter: title and position
 ///   part-<id>        one per part: the text, who wrote it, the OpenAI reply id, and the part it follows
 ///   cover            the cover picture, when the reader made or uploaded one (as an asset)
-///   extra-<id>       one per Extra (the podcast placeholder and anything added later)
+///   extra-<id>       one per Extra (such as a game's markup export)
 ///   event-<id>       one per history entry (audit log)
 ///
 /// A zone per story is what lets a story be shared with friends later (CloudKit shares work per zone).

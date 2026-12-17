@@ -273,14 +273,6 @@ final class AppState: ObservableObject {
         story.coverArtGenerationCount = (story.coverArtGenerationCount ?? 0) + 1
     }
 
-    /// Adds a recap Extra, or replaces the one already saved for the same part (only the ending's recap is ever
-    /// replaced, when the ending is rewritten).
-    private func storeRecap(_ extra: StoryExtra, in story: inout RoadGame) {
-        var list = story.extras ?? []
-        if let i = list.firstIndex(where: { $0.id == extra.id }) { list[i] = extra } else { list.append(extra) }
-        story.extras = list.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-    }
-
     /// Saves a game that was just played (see `SillyStoryGame.makeGame`) at the top of My Games.
     func addGame(_ game: RoadGame) {
         soloStories.removeAll { $0.id == game.id }

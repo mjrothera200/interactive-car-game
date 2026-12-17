@@ -1,0 +1,108 @@
+import Foundation
+
+/// One round of Silly Story played hands-free in Audio Mode: what the host needs to run it (see the "Silly Story host"
+/// part of `AudioModeController`). The host greets the family, reads the title and the Starring cast, asks each player
+/// by name for each word, listens (the Word Countdown Timer caps every listen, because the microphone can't stay open
+/// for ever), says the word back, then saves the game and narrates the finished story.
+struct SillyStoryAudioPlay {
+    let template: SillyStoryTemplate
+    let trip: Trip?
+    let players: [Player]
+    let casting: [String: Player?]
+    let short: Bool
+    let timed: Bool
+
+    /// How long the host listens for a word when the Word Countdown Timer is off (still capped, then asked again once).
+    static let untimedListenSeconds = 30
+
+    var slots: [SillyStoryTemplate.WordSlot] { template.slots(short: short) }
+    var askedOf: [String: Player] { template.wordAssignments(players, short: short) }
+    var cast: [GameCastMember] { SillyStoryGame.castList(template: template, casting: casting) }
+    var listenSeconds: Int { timed ? SillyStoryPlayView.wordTimerSeconds : Self.untimedListenSeconds }
+
+    /// The ask on screen and in the host's mouth, worded for the player's age.
+    func ask(for slot: SillyStoryTemplate.WordSlot) -> String {
+        slot.asks.text(for: SillyStoryTemplate.band(forAge: askedOf[slot.key]?.age))
+    }
+
+    /// "Ava, give me an animal, like a llama or a shark!"
+    func askLine(for slot: SillyStoryTemplate.WordSlot) -> String {
+        let ask = ask(for: slot)
+        guard let name = askedOf[slot.key]?.displayName else { return ask }
+        return "\(name), " + ask.prefix(1).lowercased() + ask.dropFirst()
+    }
+
+    /// The opening: welcome, the title, the Starring cast and how it works.
+    var openingLines: [String] {
+        let names = cast.map(\.line)
+        let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : (names.first ?? "")
+        var lines = [
+            "Welcome to Family Road Show! Today's Silly Story is \(template.title).",
+            "Starring \(list).",
+            "I'll ask each of you for a silly word. Just say it out loud!"
+        ]
+        if timed { lines.append("You have \(SillyStoryPlayView.wordTimerSeconds) seconds for each word. Here we go!") }
+        return lines
+    }
+
+    /// Everything the host says that is known before play starts, to render ahead so the asks come without a wait.
+    var linesToPrepare: [String] {
+        openingLines + slots.map { askLine(for: $0) } + HostLine.fixed
+    }
+
+    /// The host's fixed lines.
+    enum HostLine {
+        static let tryAgainClean = "Let's keep it family friendly. Try another word!"
+        static let pickingClean = "Let's keep it family friendly. I'll pick one."
+        static let timeUp = "Time's up! I'll pick."
+        static let noProblem = "No problem! I'll pick."
+        static let didntHear = "I didn't hear a word. One more time!"
+        static let allDone = "That's all the words! Thank you, everyone."
+        static let hereItIs = "And now, here's your story."
+        static let fixed = [tryAgainClean, pickingClean, timeUp, noProblem, didntHear, allDone, hereItIs]
+    }
+
+    /// What a player said while the host listened for a word.
+    enum Heard: Equatable {
+        case word(String)
+        /// "Skip", "pass", "you pick": the host uses the slot's example.
+        case pickForMe
+        /// "Say that again", "repeat": the host asks again.
+        case repeatAsk
+        case nothing
+    }
+
+    static func heard(_ transcript: String) -> Heard {
+        let lower = transcript.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        if ["skip", "pass", "next", "you pick", "pick for me", "you choose", "i don't know", "i dont know"].contains(lower)
+            || lower.contains("pick for me") || lower.contains("you pick") {
+            return .pickForMe
+        }
+        if ["repeat", "again", "what", "huh", "pardon", "say that again", "say it again", "repeat that"].contains(lower)
+            || lower.contains("say that again") || lower.contains("repeat the question") {
+            return .repeatAsk
+        }
+        let word = spokenWord(transcript)
+        return word.isEmpty ? .nothing : .word(word)
+    }
+
+    /// Tidies what the speech recognizer heard into a story word: no fillers ("um", "my word is"), no end punctuation,
+    /// and the capital the recognizer adds to a single word ("Elephant.") taken off, so it reads like a typed word.
+    static func spokenWord(_ transcript: String) -> String {
+        var text = transcript.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        let fillers = ["um ", "uh ", "umm ", "uhh ", "er ", "my word is ", "i say ", "i'll say ", "how about ", "i want ", "maybe "]
+        var changed = true
+        while changed {
+            changed = false
+            for filler in fillers where text.lowercased().hasPrefix(filler) {
+                text = String(text.dropFirst(filler.count))
+                changed = true
+            }
+        }
+        let words = text.split(separator: " ")
+        if words.count == 1, let first = text.first, first.isUppercase, text.dropFirst().allSatisfy({ !$0.isUppercase }) {
+            text = first.lowercased() + text.dropFirst()
+        }
+        return SillyStoryGame.cleanedWord(text)
+    }
+}

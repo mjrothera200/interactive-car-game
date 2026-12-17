@@ -34,9 +34,6 @@ struct AudioModeNowPlayingView: View {
     /// from the play button once the story has finished (ended, or at its
     /// fragment cap) and narration has stopped -- see `canReplay`.
     var onReplay: () -> Void = {}
-    /// The "Welcome back! Would you like a quick recap?" offer, while it is open: shown as "Hear recap" and "Skip"
-    /// buttons, the backup for answering by voice. Nil (nothing shown) whenever there is no offer.
-    var recapOffer: RecapOfferActions? = nil
 
     @EnvironmentObject private var appState: AppState
 
@@ -197,11 +194,6 @@ struct AudioModeNowPlayingView: View {
                     }
                     .padding(.top, 24)
 
-                    if let recapOffer {
-                        recapOfferRow(recapOffer)
-                            .padding(.top, 16)
-                    }
-
                     Spacer(minLength: 20)
                 }
             }
@@ -221,34 +213,6 @@ struct AudioModeNowPlayingView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: voice.preparingEstimatedFinish != nil)
-    }
-
-    /// "Would you like a quick recap?" with its two buttons, shown only while the Welcome Back offer is open.
-    private func recapOfferRow(_ offer: RecapOfferActions) -> some View {
-        VStack(spacing: 10) {
-            Text("Would you like a quick recap?")
-                .font(.wpSans(13, weight: .semibold))
-                .foregroundStyle(WPColor.carCream)
-            HStack(spacing: 12) {
-                Button(action: offer.onHear) {
-                    Label("Hear recap", systemImage: "text.quote")
-                        .font(.wpSans(13, weight: .bold))
-                        .foregroundStyle(WPColor.carBgDeep)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 11)
-                        .background(WPColor.carAmberDeep, in: Capsule())
-                }
-                Button(action: offer.onSkip) {
-                    Text("Skip")
-                        .font(.wpSans(13, weight: .semibold))
-                        .foregroundStyle(WPColor.carInkSoft)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 11)
-                        .background(WPColor.carSurface, in: Capsule())
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
     }
 
     /// "Preparing narration — 0:23 left." Re-evaluated twice a second
@@ -403,10 +367,4 @@ struct AudioModeNowPlayingView: View {
         .padding(.horizontal, 22)
         .multilineTextAlignment(.leading)
     }
-}
-
-/// What the two buttons of the Welcome Back recap offer do (see `AudioModeNowPlayingView.recapOffer`).
-struct RecapOfferActions {
-    var onHear: () -> Void
-    var onSkip: () -> Void
 }

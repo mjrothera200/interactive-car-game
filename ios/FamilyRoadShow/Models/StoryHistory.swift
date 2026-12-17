@@ -50,14 +50,13 @@ enum StoryHistory {
             events.append(StoryEvent(kind: StoryEventKind.storyFinished, date: now))
         }
 
-        // Extras (the podcast placeholder and anything added later).
+        // Extras (such as the markup export).
         let oldExtraIDs = Set((before.extras ?? []).map(\.id))
         let newExtraIDs = Set((after.extras ?? []).map(\.id))
-        // A recap is saved with every part and is not worth its own line: the part's own "Part added" line covers it.
-        for extra in after.extras ?? [] where !oldExtraIDs.contains(extra.id) && extra.kind != StoryExtra.kindRecap {
+        for extra in after.extras ?? [] where !oldExtraIDs.contains(extra.id) {
             events.append(StoryEvent(kind: StoryEventKind.extraAdded, date: now, detail: extra.kind))
         }
-        for extra in before.extras ?? [] where !newExtraIDs.contains(extra.id) && extra.kind != StoryExtra.kindRecap {
+        for extra in before.extras ?? [] where !newExtraIDs.contains(extra.id) {
             events.append(StoryEvent(kind: StoryEventKind.extraRemoved, date: now, detail: extra.kind))
         }
 

@@ -15,9 +15,11 @@ struct SillyStorySpinStep: View {
     let winner: SillyStoryTemplate
     /// Who plays which part in the winning story, shown as "Starring" once the wheel lands.
     let cast: [GameCastMember]
-    /// "Start the Show": straight into play.
+    /// "Play in Reading Mode": straight into play on the screen.
     var onStart: () -> Void
     var onSpinAgain: (() -> Void)?
+    /// "Play in Audio Mode": the host collects the words by voice instead of typing.
+    var onStartAudio: (() -> Void)?
 
     /// Always this many wedges: with fewer stories than this, they repeat around the wheel.
     private static let wedgeCount = 8
@@ -65,12 +67,15 @@ struct SillyStorySpinStep: View {
             }
 
             VStack(spacing: 8) {
-                PrimaryPillButton(title: landed ? "Start the Show" : (spinning ? "Spinning…" : "Spin!"),
-                                  systemImage: landed ? "play.fill" : "arrow.clockwise") {
+                PrimaryPillButton(title: landed ? "Play in Reading Mode" : (spinning ? "Spinning…" : "Spin!"),
+                                  systemImage: landed ? "book.fill" : "arrow.clockwise") {
                     if landed { onStart() } else { spin() }
                 }
                 .disabled(spinning)
                 .opacity(spinning ? 0.45 : 1)
+                if landed, let onStartAudio {
+                    SecondaryPillButton(title: "Play in Audio Mode", systemImage: "headphones", action: onStartAudio)
+                }
                 if landed, let onSpinAgain {
                     Button("Spin again", action: onSpinAgain)
                         .font(.wpSans(13.5, weight: .semibold))

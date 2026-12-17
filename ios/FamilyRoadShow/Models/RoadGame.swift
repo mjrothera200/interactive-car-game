@@ -392,7 +392,7 @@ struct RoadGame: Identifiable, Codable, Equatable {
     //
     // All optional, so a story saved before these existed still loads.
 
-    /// Things added to the story after it was written, such as a podcast transcript (text only, never audio).
+    /// Things added to the story after it was written, such as a Silly Story's markup export.
     /// Nothing creates one yet; the field is here so iCloud Sync and `.wander` files already carry it. See `StoryExtra`.
     var extras: [StoryExtra]?
     /// Who started this story: the CloudKit id of that person's iCloud account (see `AuthorIdentity`). Set when the
@@ -508,9 +508,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
         }
         return lastResponseID
     }
-
-    /// The podcasts added to this story (an empty list when there are none, which is the case until that feature ships).
-    var podcasts: [StoryExtra] { (extras ?? []).filter { $0.kind == StoryExtra.kindPodcast } }
 
     var fragmentCount: Int { chapters.reduce(0) { $0 + $1.fragments.count } }
     var chapterCount: Int { chapters.count }

@@ -87,6 +87,10 @@ final class VoiceController: NSObject, ObservableObject {
     /// Music under the "wait" while a finished story's narration renders, and under "The End." (see
     /// `speak(_:waitMusicFor:onFinish:)` and `playStoryEnding`).
     private let backgroundMusic = BackgroundMusicPlayer()
+    /// The game show theme under the Silly Story host (see `startShowTheme`). Its own player, so the wait and ending
+    /// music and `stopEverything` (used by "Pick for me") leave it alone; Audio Mode stops it with `stopShowTheme`.
+    private let showTheme = BackgroundMusicPlayer()
+    private var showThemeTask: Task<Void, Never>?
     /// The music file to play if the NEXT narration has to be prepared first (set by `speak`, nil when there is none).
     private var waitMusicURL: URL?
     private var isPlayingWaitMusic = false
@@ -253,7 +257,8 @@ final class VoiceController: NSObject, ObservableObject {
     /// plays during the wait INSTEAD of the spoken "Stand by. Warming up narration." / time-left announcements.
     func speak(_ segments: [String], waitMusicFor genre: StoryGenreCategory? = nil, onFinish: @escaping () -> Void) {
         stopBackgroundMusic()
-        waitMusicURL = AppConfig.audioWaitMusic ? IntroMusic.url(for: genre) : nil
+        // Only a caller that names a genre gets wait music (with no genre file that is the show theme); plain host lines never do.
+        waitMusicURL = (AppConfig.audioWaitMusic && genre != nil) ? IntroMusic.url(for: genre) : nil
         // Anything that starts the voice (a chapter jump, a skip button ...) also ends the intro music, and the
         // narration the music was waiting to start is not started a second time.
         if introHoldPending {
@@ -388,6 +393,50 @@ final class VoiceController: NSObject, ObservableObject {
                 onFinish()
             }
         }
+    }
+
+    // MARK: - Game show theme (Silly Story host)
+
+    /// The theme plays out loud for `AppConfig.showThemeOpenSeconds`, then fades down to a soft bed under the host, and
+    /// `onReady` runs once the fade is done (at once when there is no music). It loops until `stopShowTheme`.
+    func startShowTheme(then onReady: @escaping () -> Void) {
+        stopShowTheme(fade: 0)
+        guard AppConfig.showThemeMusic, let url = ShowTheme.url,
+              showTheme.play(url: url, volume: Float(AppConfig.showThemeLoudVolume)) else {
+            onReady()
+            return
+        }
+        showThemeTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(AppConfig.showThemeOpenSeconds * 1_000_000_000))
+            guard !Task.isCancelled, let self else { return }
+            self.showTheme.setVolume(Float(AppConfig.showThemeBedVolume), fade: AppConfig.showThemeFadeSeconds)
+            try? await Task.sleep(nanoseconds: UInt64(AppConfig.showThemeFadeSeconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            onReady()
+        }
+    }
+
+    /// While the microphone is open the theme drops to `showThemeListeningVolume` (default silent: the mic would hear it
+    /// through the speaker and mishear the word), and comes back to the soft bed when the host speaks again.
+    func setShowThemeListening(_ listening: Bool) {
+        guard showTheme.isPlaying else { return }
+        if listening {
+            showTheme.setVolume(Float(AppConfig.showThemeListeningVolume), fade: 0.25)
+        } else {
+            showTheme.setVolume(Float(AppConfig.showThemeBedVolume), fade: 0.8)
+        }
+    }
+
+    /// After a phone call or navigation prompt (iOS pauses the player): back to the soft bed.
+    func resumeShowTheme() {
+        showTheme.resume()
+        setShowThemeListening(false)
+    }
+
+    func stopShowTheme(fade: TimeInterval) {
+        showThemeTask?.cancel()
+        showThemeTask = nil
+        if fade > 0 { showTheme.fadeOutAndStop(after: 0, fade: fade) } else { showTheme.stop() }
     }
 
     func stopSpeaking() {
@@ -1217,16 +1266,27 @@ enum IntroMusic {
     ]
     static let extensions = ["m4a", "mp3", "wav", "caf", "aac"]
 
-    /// The bundled sound file for the genre, or nil when there is none (or intro music is off).
+    /// The bundled sound file for the genre, else the game show theme (`ShowTheme`), or nil when intro music is off.
     static func url(for genre: StoryGenreCategory?) -> URL? {
-        guard AppConfig.audioIntroMusic, let genre, let name = fileNames[genre] else { return nil }
+        guard AppConfig.audioIntroMusic else { return nil }
+        guard let genre, let name = fileNames[genre] else { return ShowTheme.url }
         for ext in extensions {
             if let url = Bundle.main.url(forResource: name, withExtension: ext)
                 ?? Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Sounds") {
                 return url
             }
         }
-        return nil
+        return ShowTheme.url
+    }
+}
+
+/// The game show theme: "Happy Happy Game Show" by Kevin MacLeod (CC BY 4.0, credited in Settings > Licenses).
+enum ShowTheme {
+    static let fileName = "Happy Happy Game Show"
+
+    static var url: URL? {
+        Bundle.main.url(forResource: fileName, withExtension: "mp3")
+            ?? Bundle.main.url(forResource: fileName, withExtension: "mp3", subdirectory: "Sounds")
     }
 }
 
@@ -1371,6 +1431,12 @@ final class BackgroundMusicPlayer {
 
     func setVolume(_ volume: Float, fade: TimeInterval) {
         player?.setVolume(volume, fadeDuration: max(fade, 0))
+    }
+
+    /// Plays again after iOS paused it (an interruption). Does nothing when stopped.
+    func resume() {
+        guard let player, !player.isPlaying else { return }
+        player.play()
     }
 
     /// After `delay` seconds, fades to silence over `fade` seconds and stops.

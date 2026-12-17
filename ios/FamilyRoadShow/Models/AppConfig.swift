@@ -209,6 +209,18 @@ enum AppConfig {
     /// music fades out anyway.
     static var audioIntroMaxWaitSeconds: Double = 180
 
+    /// Audio Mode, Silly Story host: the game show theme ("Happy Happy Game Show") plays out loud for
+    /// `showThemeOpenSeconds`, fades over `showThemeFadeSeconds` to a soft bed under the host's voice, drops to
+    /// `showThemeListeningVolume` while the microphone listens for a word (0 = silent, so the mic doesn't hear it), and
+    /// fades out over `showThemeOutroFadeSeconds` when the finished story starts. Volumes are 0 to 1.
+    static var showThemeMusic = true
+    static var showThemeLoudVolume: Double = 0.9
+    static var showThemeBedVolume: Double = 0.12
+    static var showThemeListeningVolume: Double = 0.0
+    static var showThemeOpenSeconds: Double = 6
+    static var showThemeFadeSeconds: Double = 3
+    static var showThemeOutroFadeSeconds: Double = 3
+
     /// Silly Story Markup Mode (checking templates): when `true`, a Silly Story shows where every filled-in value came
     /// from, color-coded with its slot name (cast, player word, trip flavor and where that came from, template choice,
     /// trip setup), and offers "Export Markup" with the marked-up story plus a log of every input: trip, players and
@@ -345,38 +357,6 @@ enum AppConfig {
     /// nothing: not recommended).
     static var handleAudioInterruptions = true
 
-    // MARK: Recap feature
-
-    /// Master switch for the Recap feature (1.2): the "story so far" recap OpenAI writes with each part of a Short or Long
-    /// Story, saved as a per-part "recap" Extra. When `true` the recap shows as the "Story so far" card on the Outline
-    /// and as the "Story so far" link on the turn screen, the Welcome Back offer is made in the Reading Screen and in
-    /// Audio Mode, and the Audio Mode "recap" command works and is listed in Help. Each of these appears only when a
-    /// recap exists for the newest part. When `false` none of them is shown (the recap is still requested and saved with
-    /// each part). The on-device (Gemma) recap code is no longer reached from anywhere; it stays in the project, unused.
-    static var recapEnabled = true
-
-    /// Also (OpenAI recaps, `AppState.saveRecap`): for every new part, one block with the part's text, the recap and
-    /// part line OpenAI returned with it, their word counts, and whether the recap was kept or dropped.
-    ///
-    /// Logs everything the Recap service does to the console (DEBUG builds only): the story text it was given, each
-    /// of the three prompts, each raw model reply, every check that passed or failed, which pieces fell back to the
-    /// Quick recap, the final recap and how long it took. Copy the console output from Xcode to share a run.
-    static var logRecap = false
-
-    // MARK: Voice Lab (hidden test feature)
-
-    /// TEST ONLY. Shows a "Voice Lab" row in Settings: a screen for listening to the shipped voices, the British voices
-    /// and blends of two voices (for example an American voice mixed with a British, Spanish or Mandarin one) with the
-    /// app's own Kokoro engine. Nothing in the stories or the narration uses it. OFF (the default): the Settings row is not shown. Turn on only to listen.
-    /// See the "Voices by genre" section of the "Family Road Show Podcast Feature Design" doc.
-    static var voiceLabEnabled = false
-
-    // MARK: Podcast feature (hidden test feature)
-
-    /// Logs everything the Podcast service does to the console (DEBUG builds only): the request, the raw reply, the
-    /// word count, the timing, the tokens (input, cached, cache write, output, reasoning) and the estimated cost.
-    static var logPodcast = false
-
     /// Master switch for everything the app writes to the Xcode console with `print(...)`. OFF: a clean run, no console
     /// output at all (the global `print` below ignores the call). Console output also comes back when ANY of the specific
     /// logging switches above is on (see `anyConsoleLoggingOn`), and always under XCTest, so the tests keep printing their
@@ -388,7 +368,7 @@ enum AppConfig {
         consolePrintsEnabled || logRawAIResponses || logRawAIRequests || logAIUsageCSV || logPromptCacheDiagnostics
             || logLocalLLMRequests || logLocalLLMResponses || logLocalLLMCallSummary
             || logMemoryMetrics || logKokoroCoreMLDebug || logKokoroUnknownWords
-            || logAudioDiagnostics || logRecap || logPodcast || logAudioTimings || logCoverArt
+            || logAudioDiagnostics || logAudioTimings || logCoverArt
     }
 
     /// Forces `DeviceCapability.meetsFreeTierHardwareRequirement` to

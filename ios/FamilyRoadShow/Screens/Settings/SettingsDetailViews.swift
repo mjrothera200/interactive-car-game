@@ -9,7 +9,6 @@ import MessageUI
 enum SettingsRowKind: Hashable {
     case account, narrationVoice, aiProvider, notifications, privacyData, helpSupport, advanced, about, upgradePlans
     case iCloudSync, recentlyDeleted
-    case voiceLab
     case myTrips
     case players
 }
@@ -1058,7 +1057,7 @@ enum PrivacyPolicyContent {
             "Family Road Show can keep your library the same on every iPhone and iPad signed in to your iCloud account, and bring your stories back if you delete the app or get a new device. It is on by default, and you can turn it off at any time in Settings, under iCloud Sync.",
             "What is stored in iCloud:"
         ], bullets: [
-            "Your stories: their text, titles, chapters, cover art, and extras that are added to a story later (such as a podcast transcript, text only, never audio).",
+            "Your stories: their text, titles, chapters, cover art, and extras saved with a game (such as its word list).",
             "A change history for each story: a short log of what was done to the story and when (for example, \"part added\" or \"title changed\"). It does not keep the earlier wording of anything that changed.",
             "For Short Stories and Long Stories, a code that OpenAI returned for each part, which lets another of your devices carry on the same story. It is a code, not story text.",
             "How many stories and covers you have used in each plan, so your allowance is the same on all your devices and cannot be reset by deleting and reinstalling the app."

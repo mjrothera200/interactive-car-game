@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A game's setup and play, one step at a time: trip, players, category, the spin (in a sheet, ending on the Starring
-/// cast and "Start the Show"), the words (text mode), then the finished story.
+/// cast, "Play in Reading Mode" or "Play in Audio Mode"), the words (text mode), then the finished story.
 struct GameSetupView: View {
     let gameType: GameType
     /// Surprise Me: the latest trip, the first four players (the owner first) and a random shelf, straight to the spin.
@@ -33,6 +33,7 @@ struct GameSetupView: View {
         let winner: SillyStoryTemplate
         /// The winner's cast, worked out with the draw: the sheet can't read `drawnCasting` safely (see below).
         let cast: [GameCastMember]
+        let casting: [String: Player?]
     }
     @ObservedObject private var trips = TripStore.shared
     @ObservedObject private var players = PlayerStore.shared
@@ -84,7 +85,19 @@ struct GameSetupView: View {
                                    spinRequest = nil
                                    step = .play
                                },
-                               onSpinAgain: canDrawAgain ? { drawTemplate(avoiding: request.winner.id) } : nil)
+                               onSpinAgain: canDrawAgain ? { drawTemplate(avoiding: request.winner.id) } : nil,
+                               onStartAudio: {
+                                   spinRequest = nil
+                                   let play = SillyStoryAudioPlay(template: request.winner, trip: selectedTrip,
+                                                                  players: pickedPlayers, casting: request.casting,
+                                                                  short: playShort, timed: wordTimer)
+                                   // The host runs in Audio Mode's full-screen cover (leaving it returns to My Games),
+                                   // opened once this sheet has gone so the two presentations don't collide.
+                                   Task {
+                                       try? await Task.sleep(for: .milliseconds(600))
+                                       nav.presentAudioMode(playing: play)
+                                   }
+                               })
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
@@ -191,7 +204,8 @@ struct GameSetupView: View {
             spinRequest = SpinRequest(id: spinCount,
                                       options: SillyStoryTemplateLibrary.shared.eligible(in: selectedCategory, players: pickedPlayers),
                                       winner: drawnTemplate,
-                                      cast: SillyStoryGame.castList(template: drawnTemplate, casting: casting))
+                                      cast: SillyStoryGame.castList(template: drawnTemplate, casting: casting),
+                                      casting: casting)
         }
     }
 }

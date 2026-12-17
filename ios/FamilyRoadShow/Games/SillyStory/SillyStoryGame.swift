@@ -40,7 +40,7 @@ enum SillyStoryGame {
         game.authorID = author
         game.history = [StoryEvent(kind: StoryEventKind.storyStarted)]
         let markup = StoryExtra(kind: StoryExtra.kindMarkup, title: "Markup", text: markupExport, createdAt: game.createdAt)
-        game.extras = (StoryExtra.placeholders(for: game) + [markup])
+        game.extras = [markup]
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         return game
     }
