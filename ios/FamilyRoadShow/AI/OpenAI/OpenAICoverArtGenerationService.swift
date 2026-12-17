@@ -187,23 +187,6 @@ struct OpenAICoverArtGenerationService: CoverArtGenerationService {
         if let prewritten = context.prewrittenBrief {
             return CoverBrief(synopsis: prewritten.synopsis, scene: prewritten.scene, tokens: 0, costUSD: 0)
         }
-        // Chained: sent like a story call so the story's cache is reused.
-        if case .previousResponse(let responseID) = context.source, let setup = context.setup {
-            do {
-                let result = try await OpenAIResponsesStoryTextGenerationService(client: client)
-                    .askAboutStory(setup: setup, previousResponseID: responseID, task: briefTask(for: context, chained: true))
-                OpenAIDiagnostics.logUsageCSV(storyName: context.storyName, usage: result.usage, callSite: "coverArtBrief")
-                OpenAIDiagnostics.logCacheDiagnostics(storyName: context.storyName, callSite: "coverArtBrief", diagnostics: result.promptCacheDiagnostics)
-                let parts = OpenAIResponsesStoryTextGenerationService.suggestionsFromJSONReply(result.text) ?? []
-                return try makeBrief(
-                    synopsis: parts.count >= 2 ? parts[0] : nil,
-                    scene: parts.count >= 2 ? parts[1] : parts.first,
-                    result: result
-                )
-            } catch let error as OpenAIClient.ClientError where Self.looksLikeInvalidPreviousResponse(error) {
-                print("\(OpenAIDiagnostics.logTag) coverArtBrief: previous_response_id was rejected as invalid/expired — writing the brief from the story text instead. (\(error.diagnosticMessage))")
-            }
-        }
         // Unchained: the story text travels in the request.
         let storyText: String
         switch context.source {

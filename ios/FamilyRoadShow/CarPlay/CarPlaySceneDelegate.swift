@@ -13,9 +13,6 @@ extension Notification.Name {
 ///
 ///   Tab "Continue":    every story still in progress, newest change first (cover, title, parts). One tap resumes it.
 ///   Tab "My Stories":  up to 12 stories, newest change first. A tap opens that story's list.
-///   Tab "Surprise Me": one tap starts a new Mini, Short or Long Story from a ready-made pick (`SurpriseLauncher`), plus a
-///                      Children's Short Story shortcut. A length the reader has no plan for, or has used up, is greyed out
-///                      with the reason, the same states as the New Story screen (`StoryLengthState`).
 ///   Story list:        "Continue where you left off" (or "Play the whole story" for a finished one), then the chapters.
 ///   Now Playing:       pushed on top of the list once narration has been asked for. Its title, chapter, cover and the
 ///                      play, pause, previous and next buttons come from `VoiceController` (`MPNowPlayingInfoCenter` and
@@ -40,9 +37,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var interfaceController: CPInterfaceController?
     private var continueTemplate: CPListTemplate?
     private var storiesTemplate: CPListTemplate?
-    private var surpriseTemplate: CPListTemplate?
     private var libraryObserver: AnyCancellable?
-    private var planObserver: AnyCancellable?
 
     // MARK: - Scene life
 
@@ -56,7 +51,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         continueTemplate.tabTitle = "Continue"
         continueTemplate.tabImage = UIImage(systemName: "play.circle")
         continueTemplate.emptyViewTitleVariants = ["No games in progress"]
-        continueTemplate.emptyViewSubtitleVariants = ["Games you have started and not finished appear here. Start one in Family Road Show on your iPhone, try Surprise Me, or open My Games."]
+        continueTemplate.emptyViewSubtitleVariants = ["Games you have started and not finished appear here. Start one in Family Road Show on your iPhone, or open My Games."]
         self.continueTemplate = continueTemplate
 
         let storiesTemplate = CPListTemplate(title: "My Games", sections: storySections())
@@ -66,14 +61,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         storiesTemplate.emptyViewSubtitleVariants = ["Create a game in Family Road Show on your iPhone. It will be here the next time you drive."]
         self.storiesTemplate = storiesTemplate
 
-        var tabs: [CPTemplate] = [continueTemplate, storiesTemplate]
-        if AppConfig.surpriseMeEnabled {
-            let surpriseTemplate = CPListTemplate(title: "Surprise Me", sections: surpriseSections())
-            surpriseTemplate.tabTitle = "Surprise Me"
-            surpriseTemplate.tabImage = UIImage(systemName: "wand.and.stars")
-            self.surpriseTemplate = surpriseTemplate
-            tabs.append(surpriseTemplate)
-        }
+        let tabs: [CPTemplate] = [continueTemplate, storiesTemplate]
         let tabBar = CPTabBarTemplate(templates: tabs)
         interfaceController.setRootTemplate(tabBar, animated: false, completion: nil)
 
@@ -89,11 +77,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshLists() }
 
-        // A plan is bought or a credit is used (on the phone, or by a story started from this tab): the Surprise Me rows
-        // grey out or come back to match. `objectWillChange` fires before the change, so the rebuild waits a moment.
-        planObserver = SharedApp.subscriptionManager.objectWillChange
-            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
-            .sink { [weak self] _ in self?.surpriseTemplate?.updateSections(self?.surpriseSections() ?? []) }
     }
 
     func templateApplicationScene(
@@ -102,10 +85,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     ) {
         NotificationCenter.default.post(name: .carPlayDidDisconnect, object: nil)
         libraryObserver = nil
-        planObserver = nil
         continueTemplate = nil
         storiesTemplate = nil
-        surpriseTemplate = nil
         self.interfaceController = nil
     }
 
@@ -199,96 +180,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
         let template = CPListTemplate(title: story.title, sections: [CPListSection(items: items)])
         interfaceController?.pushTemplate(template, animated: true, completion: nil)
-    }
-
-    // MARK: - Surprise Me
-
-    /// The Surprise Me tab: a row for each story length (the saved default scope: Anything, or My mix from Settings for Short and Long Stories), then the
-    /// Children's Short Story shortcut. A length that cannot be started is greyed out and says why; the car cannot open the
-    /// upgrade sheet, so it only points to the phone. A Mini Story is not listed on a phone that cannot run it.
-    private func surpriseSections() -> [CPListSection] {
-        let manager = SharedApp.subscriptionManager
-        var rows: [CPListItem] = []
-        for type in StoryType.allCases {
-            let state = StoryLengthState.current(for: type, subscriptionManager: manager)
-            if case .hardwareLocked = state { continue }
-            let item = CPListItem(text: type.displayName, detailText: surpriseDetail(for: type, state: state))
-            item.isEnabled = state.canStart
-            item.handler = { [weak self] _, completion in
-                self?.startSurprise(type, scope: SurpriseHistory.shared.defaultScope(for: type))
-                completion()
-            }
-            rows.append(item)
-        }
-
-        var sections = [CPListSection(items: rows, header: "Surprise me", sectionIndexTitle: nil)]
-        let shortState = StoryLengthState.current(for: .shortStory, subscriptionManager: manager)
-        let children = CPListItem(text: "Children's Short Story", detailText: surpriseDetail(for: .shortStory, state: shortState, children: true))
-        children.isEnabled = shortState.canStart
-        children.handler = { [weak self] _, completion in
-            self?.startSurprise(.shortStory, scope: .oneGenre(.childrens))
-            completion()
-        }
-        sections.append(CPListSection(items: [children], header: "Surprise Me Children's", sectionIndexTitle: nil))
-        return sections
-    }
-
-    private func surpriseDetail(for type: StoryType, state: StoryLengthState, children: Bool = false) -> String {
-        switch state {
-        case .unlimited:
-            return "Made on your iPhone"
-        case .available(let remaining, let granted):
-            return children ? "A story for young listeners. \(remaining) of \(granted) left" : "\(remaining) of \(granted) left"
-        case .lockedNoEntitlement:
-            return "Needs a plan. Open Family Road Show on your iPhone."
-        case .exhausted:
-            return "None left this period."
-        case .hardwareLocked:
-            return "Not available on this iPhone"
-        }
-    }
-
-    /// One tap starts the story, with no confirmation: the seed is picked here, then Audio Mode opens and says "Stand by.
-    /// Generating the start of your story." as for any new story. The plan is checked again at the tap (it may have changed
-    /// since the rows were built), and a Short or Long Story needs the reader's earlier permission to send to OpenAI, which
-    /// cannot be asked in the car.
-    private func startSurprise(_ type: StoryType, scope: SurpriseScope) {
-        let state = StoryLengthState.current(for: type, subscriptionManager: SharedApp.subscriptionManager)
-        guard state.canStart else {
-            surpriseTemplate?.updateSections(surpriseSections())
-            return
-        }
-        if type != .microfiction && !CloudAIConsent.isGranted {
-            showNotice("Open Family Road Show on your iPhone and start a Short or Long Story once to allow it.")
-            return
-        }
-        // A scope with no story for this length (a Mini Story and a mix of genres it does not have) falls back to Anything.
-        var usedScope = scope
-        var pick = SurpriseLauncher.pick(type: type, scope: usedScope)
-        if pick == nil, scope != .anything, scope != .oneGenre(.childrens) {
-            usedScope = .anything
-            pick = SurpriseLauncher.pick(type: type, scope: usedScope)
-        }
-        guard let pick else {
-            showNotice("There is no story to start for that choice yet.")
-            return
-        }
-        let appState = SharedApp.appState
-        let chosenScope = usedScope
-        SharedApp.nav.presentAudioMode(creating: {
-            try await SurpriseLauncher.create(pick, scope: chosenScope, appState: appState)
-        })
-        openPhoneWindowIfNeeded()
-        showNowPlaying()
-    }
-
-    /// A short message on the car's screen with one OK button.
-    private func showNotice(_ text: String) {
-        let ok = CPAlertAction(title: "OK", style: .default) { [weak self] _ in
-            self?.interfaceController?.dismissTemplate(animated: true, completion: nil)
-        }
-        let alert = CPAlertTemplate(titleVariants: [text], actions: [ok])
-        interfaceController?.presentTemplate(alert, animated: true, completion: nil)
     }
 
     // MARK: - Starting narration

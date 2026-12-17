@@ -117,34 +117,11 @@ struct StoryRichSetupDetails: Codable, Equatable, Hashable {
     /// the setup flow itself always has a concrete value here (it defaults
     /// to `.light`, never left unset).
     var worldBuildingDepth: StoryWorldBuildingDepth? = nil
-    /// Which narrative shape (Rising Tension, Hero's Journey, ...) this
-    /// story's fragments are paced against — see `StoryFlowKind`. Optional
-    /// only for the same backward-compatibility reason as `timeframe`/
-    /// `worldDetails`/`worldBuildingDepth` above: the "Premise and Flow"
-    /// step of `OpenAIStorySetupFlow` always has a concrete value here (it
-    /// defaults to `.risingTension`, never left unset, mirroring how
-    /// `worldBuildingDepth` defaults to `.light`) for every story created
-    /// after this field existed. Nil means "this story predates Story
-    /// Flow" — treated as "no phase guidance" rather than silently
-    /// backfilled to Rising Tension, since retrofitting a flow onto
-    /// fragments already written under no flow at all could describe a
-    /// phase that doesn't actually match what's already on the page.
-    /// Never set for Microfiction (`StorySetupView`'s own plain flow never
-    /// touches `StoryRichSetupDetails` at all) — see `StoryFlowKind`'s own
-    /// doc comment for why Microfiction's 5-fragment cap doesn't suit any
-    /// of these flows' phase counts anyway.
-    var storyFlow: StoryFlowKind? = nil
     /// The person the hero falls for, when the primary or a secondary genre
     /// is Romance or a romantic subgenre (free text: a name, optionally with
     /// who they are). Optional for backward compatibility and because the
     /// field is optional in the setup flow.
     var romanticInterest: String? = nil
-    /// The opening situation and reveal kind chosen once, when a Short or Long Mystery story that uses one of the
-    /// Mystery flows is created (`MysteryFlowPlanner.makePlan`): see `StoryFlowPlan`. For a story in any other genre that
-    /// uses one of its genre's flows it is `StoryFlowPlan.genreFlow`, a marker with no reveal kind, plus a central trouble
-    /// (`GenreSeedPlanner`, opening text only) when the flow has a fitting seed. nil for a Mini
-    /// Story and for a story with no flow.
-    var flowPlan: StoryFlowPlan? = nil
 
     /// True when the primary or any secondary genre is Romance or a
     /// romantic subgenre.
@@ -152,135 +129,6 @@ struct StoryRichSetupDetails: Codable, Equatable, Hashable {
 
     /// True when the primary or any secondary genre is Children's Fiction (any of its subgenres).
     var isChildrens: Bool { primaryGenre.category == .childrens || secondaryGenres.contains { $0.category == .childrens } }
-
-    /// True when the story was created with a flow plan (a Mystery flow or a genre flow): it asks the model for three
-    /// suggestions with three different jobs (stay the course, the turn, a new direction) and for ending ideas with three jobs.
-    var usesThreeJobSuggestions: Bool { flowPlan != nil }
-}
-
-/// One turn of the ongoing conversation between the reader and the AI for a
-/// single story — either an idea the reader gave, or a fragment the AI
-/// generated in response.
-struct StoryTurn: Equatable {
-    enum Role: String {
-        case user, assistant
-    }
-    var role: Role
-    var text: String
-}
-
-/// Holds the running conversation state for one story's text generation —
-/// the "context or state remembered between calls" the conversational use
-/// case needs. One instance lives per story (see `AppState`), and every
-/// generation call is handed the same instance so it can see everything
-/// already established (the setup, plus every idea and every generated
-/// fragment so far) and append to it as it goes.
-///
-/// A reference type on purpose: passing it by reference lets a generation
-/// call record both the reader's idea and its own output into the shared
-/// history in place, so the very next call — possibly a different
-/// implementation entirely, if the provider is ever switched mid-story —
-/// already sees it without AppState having to thread an updated list back
-/// out of every call.
-final class StoryGenerationSession {
-    let setup: StorySetupContext
-    /// The story's current title, for `AppConfig.logAIUsageCSV`'s CSV
-    /// logging (`OpenAIDiagnostics.logUsageCSV(storyName:usage:)`) — a
-    /// `var`, not a `let`, since a reader can rename a story after its
-    /// session already exists (`AppState.commitCoverArtEdits`, which keeps
-    /// this in sync — see there). Purely a logging label: nothing about
-    /// generation itself reads this.
-    var storyName: String
-    private(set) var turns: [StoryTurn] = []
-    /// The `id` of the most recent OpenAI Responses API reply for this
-    /// story, or nil when there isn't one yet — a brand-new story, a story
-    /// still on the Chat Completions provider (which never touches this
-    /// property at all, threading state through `turns` instead), or one
-    /// whose chain was just reset after OpenAI reported the previous id as
-    /// expired/unrecognized. Seeded from `Story.lastResponseID` when a
-    /// session is created (see `AppState.session(for:)`), updated in place
-    /// by `OpenAIResponsesStoryTextGenerationService` after every
-    /// successful call, and persisted back onto the `Story` by `AppState`
-    /// so the chain survives relaunching the app.
-    var lastResponseID: String?
-
-    /// How many fragments this story has ALREADY had written, as of the
-    /// moment this session was last handed to `AppState` (see
-    /// `AppState.session(for:)`, which refreshes this from the real
-    /// `Story.fragmentCount` on every call — cache hit or not — right
-    /// before generating the next one). Not reconstructed from `turns`:
-    /// `session(for:)`'s own backfill path collapses every already-written
-    /// fragment into a SINGLE assistant turn, so `turns.count` alone would
-    /// undercount for any story reopened after a relaunch.
-    ///
-    /// Exists so `OpenAIResponsesStoryTextGenerationService
-    /// .suggestionsGuidance(for:)` can place the fragment ABOUT to be
-    /// written (`upcomingFragmentNumber` below) within a `StoryFlowKind`'s
-    /// phases, without `StoryTextGenerationService`'s protocol methods
-    /// needing a new parameter on every conformer for one provider's use.
-    var fragmentsWrittenSoFar: Int = 0
-
-    /// The three suggestions the model wrote for the latest part, in the order it wrote them (stay the course, the turn,
-    /// a new direction), kept only so `AppConfig.logPlotPrompts` can log which one the reader picked. Set for a story with a
-    /// plot plan; empty otherwise. Not saved.
-    var plotLastSuggestions: [String] = []
-
-    /// The chapter title the model proposed with the latest part, for a chapter that would open with the next part (see
-    /// `GeneratedFragment.nextChapterTitle`). Overwritten by every call, so it always comes from the latest reply; not
-    /// saved, so after a relaunch the New Chapter box falls back to the flow's own code-written name.
-    var suggestedNextChapterTitle: String? = nil
-
-    /// True while `AppState` rewrites or adjusts a part that is the story's ending (the recap Extra of that part is
-    /// marked as the ending). The OpenAI provider then asks for a fresh recap of the whole story with the rewritten
-    /// ending; for any other rewrite it asks for none. Set by `AppState.changeFragment` just before the call and
-    /// cleared after it, so no protocol method needs a new parameter.
-    var rewritingEnding = false
-
-    /// A random handful of character names for THIS story, which the
-    /// on-device model's prompts offer for any new character (see
-    /// `LocalNameVariety`). Empty when `AppConfig.localNameVariety` is off.
-    /// Saved with the story (`Story.namePool`) and put back by `AppState`, so a
-    /// reopened story keeps offering the same names.
-    private(set) var namePool: [String]
-
-
-    /// Puts back the name pool a story had when it was last saved, so a
-    /// reopened story keeps offering the same names.
-    func restoreNamePool(_ pool: [String]) {
-        guard !pool.isEmpty else { return }
-        namePool = pool
-    }
-
-    /// The 1-based fragment number about to be generated — `4` when 3
-    /// fragments already exist, matching how a reader would count
-    /// "the 4th fragment," and how `StoryFlowKind.phase(forFragmentNumber
-    /// :fragmentCap:)` expects its argument.
-    var upcomingFragmentNumber: Int { fragmentsWrittenSoFar + 1 }
-
-    init(setup: StorySetupContext, lastResponseID: String? = nil, storyName: String = "Untitled Story") {
-        self.setup = setup
-        self.lastResponseID = lastResponseID
-        self.storyName = storyName
-        self.namePool = LocalNameVariety.randomPool(count: AppConfig.localNamePoolSize, excluding: [setup.heroName, setup.setting, setup.loveInterest ?? ""])
-    }
-
-    /// Everything already established in this story that a name could be
-    /// found in: the premise text and every recorded turn (story pieces and
-    /// the reader's ideas).
-    var establishedText: String {
-        ([setup.heroName, setup.setting, setup.loveInterest ?? ""] + turns.map(\.text)).joined(separator: "\n")
-    }
-
-    /// Appends one turn to the session's history. Implementations of
-    /// `StoryTextGenerationService` are responsible for calling this — once
-    /// for the reader's idea (when there is one) and once for whatever text
-    /// they generated in response — so every later call in this session
-    /// sees the full conversation.
-    func record(_ role: StoryTurn.Role, _ text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        turns.append(StoryTurn(role: role, text: trimmed))
-    }
 }
 
 // MARK: - Cover art generation context

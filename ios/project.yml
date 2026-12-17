@@ -462,54 +462,10 @@ targets:
         # This target runs a script that edits files, so the project-wide script sandbox is off for it.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
 
-  # Manual-only OpenAI regression test target -- deliberately its OWN
-  # target and its own scheme below (never added to the `FamilyRoadShow`
-  # target's dependencies or the `FamilyRoadShow` scheme's build/test
-  # actions), so it is invisible to Cmd+U on the FamilyRoadShow scheme, to
-  # any `xcodebuild test -scheme FamilyRoadShow`, and to a plain
-  # `xcodebuild build`/`build-for-testing` targeting FamilyRoadShow. The
-  # only ways to run it are switching Xcode's active scheme to
-  # `FamilyRoadShowOpenAITests` and pressing Cmd+U, or clicking the Test
-  # Navigator diamond next to the test method directly. It makes REAL
-  # OpenAI API calls (real cost, several minutes per run) -- see
-  # FamilyRoadShowOpenAITests/OpenAIShortStoryRegressionTests.swift.
-  FamilyRoadShowOpenAITests:
-    type: bundle.unit-test
-    platform: iOS
-    deploymentTarget: "18.0"
-    sources:
-      - path: FamilyRoadShowOpenAITests
-    dependencies:
-      - target: FamilyRoadShow
-    settings:
-      base:
-        SWIFT_VERSION: "5.0"
-        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-        TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: ""
-        GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow.OpenAITests
-        # `@testable import FamilyRoadShow` needs this test bundle actually
-        # HOSTED by the FamilyRoadShow.app process at runtime -- an app
-        # target compiles to an executable, not a dynamic framework, so
-        # (unlike testing a framework target) the test bundle can't just
-        # link its symbols; it has to be injected into the running app
-        # binary named here. Without these two settings the project still
-        # builds, but every test run fails at launch with "no such module"
-        # / unresolved-symbol errors the first time it touches an
-        # `AppState` internal. This is exactly what Xcode's own "Unit
-        # Testing Bundle" template sets up for you when its host
-        # application is the app being tested.
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FamilyRoadShow.app/FamilyRoadShow"
-        BUNDLE_LOADER: "$(TEST_HOST)"
-
-  # Mode 2 (on-device model) regression test: writes ten Mystery stories through the real
-  # template pipeline and prints one compact report to paste back for review. It must run ON A
-  # DEVICE (the MLX model does not run in the simulator): choose the `FamilyRoadShowLocalTests`
-  # scheme and your iPhone, then run `testTenMysteries`. Its own target and scheme, like
-  # `FamilyRoadShowOpenAITests`, so Cmd+U on the `FamilyRoadShow` scheme never runs it. Unlike the
-  # OpenAI tests it needs a signing team, because it is installed and run on the phone.
+  # Local tests (templates, trip flavor checks, sync, narration). Tests that call the on-device model
+  # must run ON A DEVICE (the MLX model does not run in the simulator): choose the
+  # `FamilyRoadShowLocalTests` scheme and your iPhone. Its own target and scheme, so Cmd+U on the
+  # `FamilyRoadShow` scheme never runs it. It needs a signing team, because it can run on the phone.
   FamilyRoadShowLocalTests:
     type: bundle.unit-test
     platform: iOS
@@ -527,7 +483,7 @@ targets:
         DEVELOPMENT_TEAM: 3PQAAFBKRL
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.three-coves.familyroadshow.LocalTests
-        # Hosted by the FamilyRoadShow app (see the same two settings on FamilyRoadShowOpenAITests).
+        # Hosted by the FamilyRoadShow app: `@testable import FamilyRoadShow` needs the test bundle injected into the running app.
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FamilyRoadShow.app/FamilyRoadShow"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
@@ -540,21 +496,7 @@ schemes:
       config: Debug
     archive:
       config: Release
-  # Kept entirely separate from the `FamilyRoadShow` scheme above -- see the
-  # target's own comment for why. Includes FamilyRoadShow itself in `build`
-  # only because the test target depends on it and needs it built; there
-  # is no `run`/`archive` action here since this scheme exists to run
-  # tests, not to launch the app.
-  FamilyRoadShowOpenAITests:
-    build:
-      targets:
-        FamilyRoadShow: all
-        FamilyRoadShowOpenAITests: all
-    test:
-      config: Debug
-      targets:
-        - FamilyRoadShowOpenAITests
-  # Mode 2 regression test (see the target above). Test action only.
+  # Local tests (see the target above). Test action only.
   FamilyRoadShowLocalTests:
     build:
       targets:

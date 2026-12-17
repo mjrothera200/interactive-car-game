@@ -10,7 +10,6 @@ enum SettingsRowKind: Hashable {
     case account, narrationVoice, aiProvider, notifications, privacyData, helpSupport, advanced, about, upgradePlans
     case iCloudSync, recentlyDeleted
     case voiceLab
-    case surpriseMe
     case myTrips
     case players
 }
@@ -1306,14 +1305,13 @@ enum HelpFAQContent {
             .paragraph("Set up your story and choose its parts before you head out. If you are driving, please keep your eyes on the road and never hold or touch your phone while driving."),
         ]),
         HelpFAQItem(question: "Does Family Road Show work with CarPlay?", blocks: [
-            .paragraph("Yes. When your iPhone is connected to a car with CarPlay, Family Road Show appears on the car's screen with three tabs:"),
+            .paragraph("Yes. When your iPhone is connected to a car with CarPlay, Family Road Show appears on the car's screen with two tabs:"),
             .bullets([
                 "Continue. Every story you have not finished, newest first, including one you started on your iPhone. Tap one to carry on where you left off.",
                 "My Stories. Your stories, newest first, each with its cover. Open one to continue where you left off, hear the whole story, or start at a chapter.",
-                "Surprise Me. Starts a new story with one tap, using a genre, hero, and setting the app picks for you. Rows for story lengths your plan does not include, or that you have used up, are greyed out. A Short or Long Story from the car needs you to have given permission on your iPhone to send story details to OpenAI.",
             ]),
-            .paragraph("The story plays through the car's speakers, and the Now Playing screen shows the title, chapter, and cover, with play, pause, and previous and next chapter controls. Your steering wheel buttons can move between chapters. After each part, the app asks \"What happens next?\", reads you three options, and listens for your answer, exactly as it does on your iPhone. There is nothing to type or touch."),
-            .paragraph("You do not need to open Family Road Show on your iPhone first: start it from the car. Your iPhone still does the work, so keep it with you. If narration or your spoken replies ever stop, unlock your iPhone and try again. A Short Story or Long Story needs an internet connection, and a Mini Story does not. You cannot set up your own story from the car, so create it on your iPhone beforehand, or use Surprise Me. Please keep your eyes on the road and never hold or touch your phone while driving."),
+            .paragraph("The story plays through the car's speakers, and the Now Playing screen shows the title, chapter, and cover, with play, pause, and previous and next chapter controls. Your steering wheel buttons can move between chapters. There is nothing to type or touch."),
+            .paragraph("You do not need to open Family Road Show on your iPhone first: start it from the car. Your iPhone still does the work, so keep it with you. If narration or your spoken replies ever stop, unlock your iPhone and try again. A Short Story or Long Story needs an internet connection, and a Mini Story does not. You cannot set up your own story from the car, so create it on your iPhone beforehand. Please keep your eyes on the road and never hold or touch your phone while driving."),
         ]),
     ])
 

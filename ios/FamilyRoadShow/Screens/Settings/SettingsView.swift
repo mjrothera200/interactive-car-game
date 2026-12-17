@@ -33,20 +33,13 @@ struct SettingsView: View {
     // itself are all still here and untouched — `AIServiceFactory.make()`
     // still reads the preference on every call, this just removes the
     // one screen that let a reader flip it by hand.
-    private var rows: [Row] { tripRows + surpriseRows + baseRows + (AppConfig.voiceLabEnabled ? [Row(kind: .voiceLab, symbol: "waveform", title: "Voice Lab (test)", value: nil)] : []) }
+    private var rows: [Row] { tripRows + baseRows + (AppConfig.voiceLabEnabled ? [Row(kind: .voiceLab, symbol: "waveform", title: "Voice Lab (test)", value: nil)] : []) }
 
     /// "Players" and "My Trips", first in the list: manage players (you included; My Profile is your player) and saved
     /// trips outside game setup. Each value is the count.
     private var tripRows: [Row] {
         [Row(kind: .players, symbol: "person.3", title: "Players", value: players.players.isEmpty ? nil : "\(players.players.count)"),
          Row(kind: .myTrips, symbol: "car", title: "My Trips", value: trips.trips.isEmpty ? nil : "\(trips.trips.count)")]
-    }
-
-    /// "Surprise Me" (which genres a one-tap story picks from), right under My Profile; hidden when
-    /// `AppConfig.surpriseMeEnabled` is off.
-    private var surpriseRows: [Row] {
-        guard AppConfig.surpriseMeEnabled else { return [] }
-        return [Row(kind: .surpriseMe, symbol: "wand.and.stars", title: "Surprise Me", value: nil)]
     }
 
     private var baseRows: [Row] { [
@@ -125,7 +118,6 @@ struct SettingsView: View {
                 case .iCloudSync: ICloudSyncDetailView()
                 case .recentlyDeleted: RecentlyDeletedView()
                 case .voiceLab: VoiceLabView()
-                case .surpriseMe: SurpriseMeSettingsView()
                 case .myTrips: MyTripsView()
                 case .players: PlayersView()
                 }

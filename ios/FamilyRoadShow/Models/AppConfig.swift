@@ -209,11 +209,6 @@ enum AppConfig {
     /// music fades out anyway.
     static var audioIntroMaxWaitSeconds: Double = 180
 
-    /// Audio Mode, new Mini Story, reader without a Short Story plan: when `true`, the Short Story pitch
-    /// (`ShortStoryPitch.spokenLines`) is also SPOKEN after "Stand by" while the story is made. OFF for now (Nov 2026): it
-    /// competed with the "warming up narration" step. The visual carousel on the Stand By screen is not affected.
-    static var audioShortStoryPitchSpoken = false
-
     /// Silly Story Markup Mode (checking templates): when `true`, a Silly Story shows where every filled-in value came
     /// from, color-coded with its slot name (cast, player word, trip flavor and where that came from, template choice,
     /// trip setup), and offers "Export Markup" with the marked-up story plus a log of every input: trip, players and
@@ -230,12 +225,6 @@ enum AppConfig {
     /// line) print only while OpenAI request logging is on, so the console
     /// shows just the AI usage lines otherwise.
     static var logOpenAICallSummary: Bool { logRawAIRequests }
-
-    /// When `true`, a Mini Story's cover-art "brief" (teaser synopsis and picture scene) is written by the on-device
-    /// model (`MLXCoverBriefService`); when `false` (the default), OpenAI writes it for every story, reading the story
-    /// from the prompt cache where it can. Left off because the small model invented details and picked the wrong
-    /// character in testing.
-    static var coverBriefOnDevice = false
 
     /// When `true`, `MemoryMetricsLogger` prints one CSV line of memory
     /// metrics to the console after app launch and after every local
@@ -338,38 +327,6 @@ enum AppConfig {
     /// `KokoroPronunciationOverrides`. OFF by default: it must be false in a shipping (App Store) build.
     static var showPronunciationScan = false
 
-    /// When true, a Mystery story (Short or Long) is set up with one of the five Mystery flows (Whodunit, Closed Circle,
-    /// Cold Case, Falsely Accused, Inverted Mystery) instead of the general flows, and uses their own opening situation
-    /// and reveal kind. When false the app behaves as it did before the Mystery
-    /// flows existed. See `other/mystery-flows-design-v1.md`.
-    static var mysteryFlowsEnabled = true
-
-    /// When true, a Short or Long Story in any other genre (Fantasy, Science Fiction, Thriller, Horror, Romance, Crime,
-    /// Historical Fiction, Adventure, Literary Fiction, Drama, Comedy, Western, War & Military, Young Adult, Children's) is
-    /// set up with one of that genre's own flows instead of the general ones, and is written with the same clarity-first
-    /// prompts as the Mystery flows. When false those stories behave as they did before. See `other/genre-flows-design-v1.md`.
-    static var genreFlowsEnabled = true
-
-    /// When true, a genre-flow story is also given a central trouble drawn when it is created (GenreSeeds.swift,
-    /// GenreSeedPlanner.swift), so stories in one genre do not keep repeating the same kind of problem. When false it is
-    /// written with its flow only, as before. See `other/genre-seeds-pack-v1.md`.
-    static var genreSeedsEnabled = true
-
-    /// TEST BUILDS ONLY: when set, every new genre-flow story whose flow fits it uses this seed id (for example
-    /// "fantasy-seed-2") instead of a random one. nil (the default) means random. Must be nil in a shipping build.
-    static var genreSeedTestForcedID: String? = nil
-
-    /// TEST BUILDS ONLY: when set, every new Mystery-flow story uses this opening situation id (for example
-    /// "whodunit-seed-3") instead of a random one. nil (the default) means random. Must be nil in a shipping build.
-    static var mysteryTestForcedSeedID: String? = nil
-
-    /// TEST BUILDS ONLY: same for the reveal kind id (for example "whodunit-reveal-2"). Must be nil in a shipping build.
-    static var mysteryTestForcedRevealID: String? = nil
-
-    /// TEST BUILDS ONLY: when true, each Short or Long Story call that is written with a flow prints the per-call suggestions
-    /// item and the instruction it sends, so the prompts can be read in the Xcode console. MUST BE SET BACK TO false BEFORE A SHIPPING BUILD.
-    static var logPlotPrompts = false
-
     /// When true, Audio Mode writes a diagnostics file on the phone to find out why the microphone or speech recognition
     /// fails (found with Bluetooth AirPods): device and iOS version, permissions, the audio session setup, every audio
     /// route change, each attempt to listen (route, microphone format, whether the engine started, how much sound the
@@ -416,21 +373,9 @@ enum AppConfig {
 
     // MARK: Podcast feature (hidden test feature)
 
-    /// Master switch for the Podcast feature: a made-up, funny podcast interview between a host and the hero of a
-    /// finished Short or Long Story, written by OpenAI. When `false` the Podcast button is not shown anywhere and
-    /// nothing about podcasts is visible. Was ON for the first tests (Nov 5), which gathered the AI usage (see
-    /// `logAIUsageCSV`) so the way it will be offered can be decided. See the "Family Road Show Podcast Feature Design" doc.
-    static var podcastEnabled = false
-
     /// Logs everything the Podcast service does to the console (DEBUG builds only): the request, the raw reply, the
     /// word count, the timing, the tokens (input, cached, cache write, output, reasoning) and the estimated cost.
     static var logPodcast = false
-
-    /// True: the episode is requested on the story's own OpenAI response chain (the story is not sent again). Tested on
-    /// Nov 5 and set aside: the chain carried about 35,000 tokens that were mostly not served from cache, and the story
-    /// instructions on the chain made the model write prose twice instead of the script. False (the default): one
-    /// separate request carrying only the story text, with instructions written for the podcast alone.
-    static var podcastUsesStoryChain = false
 
     /// Master switch for everything the app writes to the Xcode console with `print(...)`. OFF: a clean run, no console
     /// output at all (the global `print` below ignores the call). Console output also comes back when ANY of the specific
@@ -616,46 +561,8 @@ enum AppConfig {
     /// (0.5) is steadier and more repetitive; higher (0.9) is livelier and drifts more. Not used by the short
     /// helper calls (hero gender, places, setting palette), which keep their own values.
     static let localStoryTemperature: Float = 0.7
-    /// Temperatures of the 2nd and 3rd attempts of a Mode 1 prefill story piece, used only when the earlier
-    /// attempt was rejected (too short, repeated text). Entries beyond `localStoryMaxRetries` are ignored.
-    static let localStoryRetryTemperatures: [Float] = [0.9, 1.0]
     static let localStoryRepetitionPenalty: Float = 1.1
     static let localStoryRepetitionContextSize: Int = 64
-
-    /// How many of the most recent story pieces the on-device model is shown
-    /// word for word. Every older piece is replaced by a two-sentence recap
-    /// (see `MLXStoryTextGenerationService.replayedTurns(from:)`): the ~1B
-    /// model copies whatever prose it is shown, so replaying the whole story
-    /// made later pieces re-narrate earlier ones. Raise to 2 if continuity
-    /// suffers (the model forgets what just happened); it also shrinks the
-    /// prompt, which lowers memory use.
-    static let localStoryReplayedRecentPieces = 1
-
-    /// Tokens allowed for the new piece in prefill mode (the story
-    /// is not written back, so nothing is spent on it).
-    static let localStoryPrefillMaxTokens = 450
-    /// The model may not end its reply (write its end-of-turn token) before
-    /// this many new tokens in prefill mode. With a long story
-    /// already in its reply the 1B model otherwise stops after one short
-    /// paragraph (pieces shrank 160 -> 92 -> 76 -> 34 words in the Oct 5 run,
-    /// and some replies were empty). About 1.35 tokens per word, so 110 is
-    /// roughly 80 words. Set to 0 to allow any length.
-    static let localStoryPrefillMinTokens = 110
-
-    /// The ending in prefill mode is written one paragraph at a
-    /// time (final choice / the choice solves the problem and someone reacts /
-    /// calm closing image), each as its own short call that continues the
-    /// story plus the paragraphs already written. The 1B model ignored "3
-    /// paragraphs of 2 sentences" when asked for the whole ending at once (it
-    /// wrote 130 words, new things, and no resolution). Generation for a
-    /// paragraph stops once it has this many sentences; nothing is cut from
-    /// what the model wrote, the model is just not allowed to keep going.
-    static let localEndingSentencesPerParagraph = 2
-    /// A story piece stops being written after this many sentences in total
-    /// (the idea sentence counts as one). The model otherwise ran to 29
-    /// sentences against a prompt asking for 8. Generation just stops at a
-    /// sentence end; nothing is cut out of the text afterward.
-    static let localStoryMaxSentences = 12
 
     /// Character-name variety for the on-device model (see
     /// `LocalNameVariety` in LocalLLMGuard.swift). The model keeps reaching
@@ -665,22 +572,8 @@ enum AppConfig {
     /// from. Nothing the model writes is changed; if an often-repeated name
     /// still appears, the log says so. Set to false to compare.
     static let localNameVariety = true
-    /// How many names go in each story's pool.
-    static let localNamePoolSize = 5
 
     // Retry settings for story pieces. A piece is never repaired, only redone.
-    /// A new piece with fewer words than this, or with too many repeated
-    /// sentences (below), is retried.
-    static let localStoryMinNewWords = 40
-    /// A middle piece shorter than this many words in total (the idea and plan
-    /// sentences count) is retried: the prompt asks for 130 to 180 words and a
-    /// 94-word piece came back in run 7. The best attempt is kept if all fall short.
-    static let localStoryMinPieceWords = 110
-    /// Retry when at least this share of the new piece's sentences repeat
-    /// earlier text. The repeats are never cut out; the call is just redone.
-    static let localStoryMaxRepeatShare = 0.4
-    /// Extra attempts after the first. Maximum 2.
-    static let localStoryMaxRetries = 2
 
     // MARK: Long-paragraph call settings (used by MLXModelCallTests' world-building tests)
 

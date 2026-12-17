@@ -236,3 +236,20 @@ enum TokenCostEstimator {
         return estimatedImageCostUSD(forTokens: usage.total_tokens)
     }
 }
+
+/// A provider-agnostic slice of one call's token usage — just enough to
+/// separate cached and cache-write input tokens (each billed at their own
+/// OpenAI rate — see `TokenCostEstimator`) from ordinary input and output
+/// tokens, without leaking `OpenAIClient`'s own Responses-API-shaped
+/// `TokenUsageDetail` type through this protocol. Nil wherever a provider
+/// doesn't report a real breakdown (Mock, MLX — same cases where
+/// `tokensUsed` itself is always 0); populated by every OpenAI-backed
+/// conformer here from its own call's `usage`. `cachedTokens` and
+/// `cacheWriteTokens` are both a SUBSET of `inputTokens`, per OpenAI's own
+/// accounting — see `OpenAIClient.TokenUsageDetail.InputTokensDetails
+/// .cache_write_tokens`'s doc comment.
+struct TokenUsageBreakdown {
+    var inputTokens: Int
+    var cachedTokens: Int
+    var cacheWriteTokens: Int
+}

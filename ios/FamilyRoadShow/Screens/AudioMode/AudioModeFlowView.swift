@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows Audio Only Mode (briefing -> now playing -> your-turn / outline) inside one full-screen cover presented from the
+/// Shows Audio Only Mode (briefing -> now playing / outline) inside one full-screen cover presented from the
 /// app root. It holds no state of its own and runs nothing: the whole hands-free voice loop (narrate, ask "What happens
 /// next?", listen, act, narrate again) lives in `AudioModeController`, one per process, which the phone's buttons and the
 /// car's lists both start. This view reflects the controller's state and forwards taps to it, so it can appear, disappear
@@ -12,8 +12,6 @@ struct AudioModeFlowView: View {
     var body: some View {
         Group {
             switch controller.screen {
-            case .creating:
-                AudioModeCreatingView(showsPitch: controller.showsPitch, onBack: { controller.cancelCreation() })
             case .explainer:
                 AudioModeExplainerView(storyID: controller.storyID) {
                     // Seen it now: every future entry into Audio Only Mode (this story or any other) skips straight past
@@ -31,26 +29,11 @@ struct AudioModeFlowView: View {
                     onSkipToBeginning: { controller.goToChapter(0) },
                     onPreviousChapter: { controller.goToChapter(controller.effectiveChapterIndex - 1) },
                     onNextChapter: { controller.goToChapter(controller.effectiveChapterIndex + 1) },
-                    onSkipToEnd: { controller.skipToEnd() },
+                    onSkipToEnd: { controller.goToChapter(controller.lastChapterIndex) },
                     onReplay: { controller.replayWholeStory() },
                     recapOffer: controller.recapOfferPending
                         ? RecapOfferActions(onHear: { controller.answerRecapOffer(.yes) }, onSkip: { controller.answerRecapOffer(.no) })
                         : nil
-                )
-            case .yourTurn:
-                AudioModeYourTurnView(
-                    storyID: controller.storyID,
-                    chapterIndex: controller.effectiveChapterIndex,
-                    voice: controller.voice,
-                    options: controller.options,
-                    optionsAreEndings: controller.optionsAreEndings,
-                    isLoadingOptions: controller.isLoadingOptions,
-                    isGenerating: controller.isGenerating,
-                    onBack: { controller.exitAudioMode() },
-                    onPause: { controller.exitAudioMode() },
-                    onManualStart: { controller.listenForTurn() },
-                    onChooseOption: { number in controller.chooseOptionByTap(number) },
-                    onRepeatOptions: { controller.announceOptions() }
                 )
             case .outline:
                 AudioModeOutlineView(
@@ -62,59 +45,10 @@ struct AudioModeFlowView: View {
             }
         }
         .transition(.opacity)
-        // The Now Playing, Your Turn and Outline screens are always dark (the car palette), so they ask for dark system
+        // The Now Playing and Outline screens are always dark (the car palette), so they ask for dark system
         // chrome (white status bar, dark keyboard and alerts) even when the phone is in light mode. The explainer
         // follows the phone's setting like the rest of the app.
         .preferredColorScheme(controller.screen == .explainer ? nil : .dark)
     }
 }
 
-
-/// Shown while a new story begun in Audio Only Mode is being made: the same "Stand by" the reader sees when the next part is
-/// being generated, with a line that changes every 10 seconds so the long wait for the opening still shows progress.
-private struct AudioModeCreatingView: View {
-    /// True for a reader without a Short Story plan: the Short Story pitch is shown above the progress (and spoken; see
-    /// `ShortStoryPitch.spokenLines`).
-    var showsPitch: Bool
-    var onBack: () -> Void
-
-    private static let messages = [
-        "Generating the start of your story…",
-        "Still working on it. Stand by…",
-        "Almost there…",
-        "Just a little longer…",
-        "Thank you for waiting…"
-    ]
-
-    var body: some View {
-        ZStack {
-            RadialGradient(colors: [WPColor.carSurface, WPColor.carBg], center: .top, startRadius: 10, endRadius: 500)
-                .ignoresSafeArea()
-            VStack(spacing: 16) {
-                Spacer()
-                // Family Road Show (step 3b): the Wander Story Short Story upgrade pitch that showed here is removed.
-                Text("Stand by")
-                    .font(.wpSerifItalic(26, weight: .semibold))
-                    .foregroundStyle(WPColor.carCream)
-                ProgressView()
-                    .controlSize(.large)
-                    .tint(WPColor.carAmber)
-                CyclingProgressText(messages: Self.messages, font: .wpSans(15, weight: .semibold), color: WPColor.carCream)
-                Text("This can take a little while. You'll hear it as soon as it's ready.")
-                    .font(.wpSans(12.5))
-                    .foregroundStyle(WPColor.carInkSoft)
-                    .multilineTextAlignment(.center)
-                Spacer()
-                Button(action: onBack) {
-                    Text("Back")
-                        .font(.wpSans(12.5, weight: .semibold))
-                        .foregroundStyle(WPColor.carInkFaint)
-                        .underline()
-                }
-                .buttonStyle(.plain)
-                .padding(.bottom, 24)
-            }
-            .padding(.horizontal, 28)
-        }
-    }
-}

@@ -151,13 +151,7 @@ struct AudioModeNowPlayingView: View {
                         .opacity(voice.isPlayingIntro || voice.isSpeaking || canReplay ? 1 : 0.4)
 
                         transportButton("forward.end.fill", size: 52, action: onNextChapter)
-                        // Skips straight to the story's actual tip and
-                        // opens "What happens next?" there — the same
-                        // destination "Stop & Ask" used to be a separate
-                        // button for. There's no meaningful seek target for
-                        // narrated text otherwise, so "skip forward" means
-                        // "jump to where the story leaves off," not "scrub
-                        // ahead."
+                        // Skips to the game's last chapter and reads it from its beginning.
                         transportButton("forward.fill", size: 44, action: onSkipToEnd)
                     }
                     .padding(.top, 28)

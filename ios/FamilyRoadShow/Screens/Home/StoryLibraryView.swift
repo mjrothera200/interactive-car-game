@@ -37,14 +37,12 @@ struct StoryLibraryView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var nav: NavCoordinator
 
-    private struct ContinueSheetTarget: Identifiable { let id: RoadGame.ID }
 
     @State private var path = NavigationPath()
     @Environment(\.requestReview) private var requestReview
     @State private var searchText = ""
     /// Focus of the search box, so the keyboard can be closed by tapping elsewhere, dragging the list, or Done.
     @FocusState private var searchFocused: Bool
-    @State private var continueSheetTarget: ContinueSheetTarget?
     @State private var sortOption: LibrarySortOption = .newestFirst
 
 
@@ -122,7 +120,7 @@ struct StoryLibraryView: View {
                                 StoryCardView(story: story)
                                     .onTapGesture {
                                         searchFocused = false
-                                        continueSheetTarget = ContinueSheetTarget(id: story.id)
+                                        path.append(StoryRoute(storyID: story.id))
                                     }
                             }
                         }
@@ -152,39 +150,9 @@ struct StoryLibraryView: View {
             .navigationDestination(for: StoryRoute.self) { route in
                 StoryReadingView(storyID: route.storyID, path: $path)
             }
-            .sheet(item: $continueSheetTarget) { target in
-                ContinueStorySheet(
-                    storyID: target.id,
-                    onContinueReading: {
-                        continueSheetTarget = nil
-                        path.append(StoryRoute(storyID: target.id))
-                    },
-                    onContinueAudioMode: {
-                        // Deliberately does NOT also push the Reading Pane
-                        // onto `path` — Audio Mode and the Reading Pane are
-                        // an either/or choice, not a stack. Audio Mode is
-                        // presented as its own full-screen cover straight
-                        // from here, so dismissing it (back, X, or Pause)
-                        // reveals this library screen directly, instead of
-                        // surfacing a Reading Pane the reader never asked for.
-                        continueSheetTarget = nil
-                        nav.presentAudioMode(for: target.id)
-                    },
-                    onDeleted: {
-                        continueSheetTarget = nil
-                    }
-                )
-                // A story whose plan has ended shows the "plan has ended" card as well, which does not fit in the half-height
-                // sheet (least of all in a Mac window), so that one opens at three quarters of the screen instead.
-                // The Update Cover Art and Title button (only while the story has no generated cover) adds a fourth button, and
-                // the out-of-credit notice can add more, so those open taller still.
-                .presentationDetents(libraryDetents(for: target.id))
-                .presentationDragIndicator(.hidden)
-            }
             // A story was just finished: once the library is back on screen, ask for a review if one is due.
             .onChange(of: appState.reviewAskPending) { _, _ in askForReviewIfDue() }
             .onChange(of: path.count) { _, _ in askForReviewIfDue() }
-            .onChange(of: continueSheetTarget?.id) { _, _ in askForReviewIfDue() }
             .onChange(of: nav.returnToLibrarySignal) { _, newValue in
                 // Covers "began a new story in Audio Only Mode" specifically
                 // — StorySetupView is pushed onto `path` before Audio Mode
@@ -199,31 +167,16 @@ struct StoryLibraryView: View {
         }
     }
 
-    /// How tall the story sheet opens: three buttons normally; taller when the plan-ended card shows, and taller again
-    /// when the story has no generated cover and so also offers "Update Cover Art and Title".
-    private func libraryDetents(for storyID: RoadGame.ID) -> Set<PresentationDetent> {
-        let locked = appState.lockedStoryType(for: storyID) != nil
-        let needsCover = appState.story(with: storyID)?.coverImageData == nil
-        // The Podcast button (hidden test feature) adds one more row.
-        let hasPodcast = appState.podcastAvailable(for: storyID)
-        switch (locked, needsCover) {
-        case (false, false): return hasPodcast ? [.fraction(0.72), .large] : [.fraction(0.62), .large]
-        case (true, false): return hasPodcast ? [.fraction(0.92), .large] : [.fraction(0.85), .large]
-        case (false, true): return hasPodcast ? [.fraction(0.88), .large] : [.fraction(0.78), .large]
-        case (true, true): return [.large]
-        }
-    }
-
     /// Asks for an App Store review (Apple's own dialog) after the reader has finished a story, if one is due
     /// (`ReviewPrompt`). Only when the library itself is showing: nothing pushed on top, no sheet open, no Audio Mode.
     /// Waits a moment so the screen has settled, and checks again before asking.
     private func askForReviewIfDue() {
-        guard appState.reviewAskPending, path.isEmpty, continueSheetTarget == nil, nav.audioModeSession == nil else { return }
+        guard appState.reviewAskPending, path.isEmpty, nav.audioModeSession == nil else { return }
         appState.reviewAskPending = false
         guard ReviewPrompt.isDue() else { return }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard path.isEmpty, continueSheetTarget == nil, nav.audioModeSession == nil else { return }
+            guard path.isEmpty, nav.audioModeSession == nil else { return }
             ReviewPrompt.recordAsk()
             requestReview()
         }
