@@ -283,6 +283,12 @@ final class AppState: ObservableObject {
         story.extras = list.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
+    /// Saves a game that was just played (see `SillyStoryGame.makeGame`) at the top of My Games.
+    func addGame(_ game: RoadGame) {
+        soloStories.removeAll { $0.id == game.id }
+        soloStories.insert(game, at: 0)
+    }
+
     func endStory(_ id: RoadGame.ID) {
         updateStory(id) { $0.isComplete = true }
     }

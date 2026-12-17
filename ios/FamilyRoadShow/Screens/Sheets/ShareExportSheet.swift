@@ -12,6 +12,8 @@ struct ShareExportSheet: View {
     @State private var pdfURL: URL?
     @State private var isPreparingPDF = false
     @State private var exportError: String?
+    /// Markup Mode: the game's saved markup and log as a .txt file, for checking a template.
+    @State private var markupURL: URL?
 
     private enum Scope: String, CaseIterable, Identifiable, Hashable {
         case wholeStory = "Whole Story"
@@ -118,6 +120,20 @@ struct ShareExportSheet: View {
                             }
                         }
 
+                        if AppConfig.sillyStoryMarkupMode, let markupURL {
+                            ShareLink(item: markupURL, subject: Text("\(story.title) markup and log")) {
+                                HStack {
+                                    Image(systemName: "highlighter")
+                                    Text("Export Markup and Log").fontWeight(.bold)
+                                }
+                                .font(.wpSans(15.5))
+                                .foregroundStyle(WPColor.tealDeep)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, WPMetrics.pillPadding)
+                                .overlay(Capsule().stroke(WPColor.tealDeep, lineWidth: 1.5))
+                            }
+                        }
+
                         if AppConfig.showAITokenUsageDebugInfo {
                             tokenUsageDebugPanel(for: story)
                         }
@@ -133,8 +149,17 @@ struct ShareExportSheet: View {
                 .presentationDetents([.large])
         }
         .task(id: storyID) {
+            prepareMarkup()
             await preparePDF()
         }
+    }
+
+    /// Writes the game's saved markup and log (`RoadGame.markupExport`) to a .txt file to share; none for a game without one.
+    private func prepareMarkup() {
+        guard AppConfig.sillyStoryMarkupMode, let story, let text = story.markupExport else { return }
+        let name = (story.templateID ?? "game") + "-markup.txt"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        if (try? text.write(to: url, atomically: true, encoding: .utf8)) != nil { markupURL = url }
     }
 
     /// Builds the PDF once, off the main thread — `StoryPDFExporter` only

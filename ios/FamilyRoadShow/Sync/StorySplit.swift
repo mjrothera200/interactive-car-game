@@ -30,10 +30,8 @@ struct StorySetup: Codable, Equatable {
     var setting: String
     var richDetails: StoryRichSetupDetails?
     var romanticInterest: String?
-    var namePool: [String]?
     var aiProviderKind: AIProviderKind?
     var storyType: StoryType?
-    var aiModelName: String?
     var createdAt: Date
     var schemaVersion: String
     var appVersionCreated: String
@@ -44,6 +42,7 @@ struct StorySetup: Codable, Equatable {
     var tripID: UUID?
     var playerIDs: [UUID]
     var templateID: String?
+    var cast: [GameCastMember]?
 
     init(of story: RoadGame) {
         theme = story.theme
@@ -52,10 +51,8 @@ struct StorySetup: Codable, Equatable {
         setting = story.setting
         richDetails = story.richDetails
         romanticInterest = story.romanticInterest
-        namePool = story.namePool
         aiProviderKind = story.aiProviderKind
         storyType = story.storyType
-        aiModelName = story.aiModelName
         createdAt = story.createdAt
         schemaVersion = story.schemaVersion
         appVersionCreated = story.appVersionCreated
@@ -65,6 +62,7 @@ struct StorySetup: Codable, Equatable {
         tripID = story.tripID
         playerIDs = story.playerIDs
         templateID = story.templateID
+        cast = story.cast
     }
 
     func apply(to story: inout RoadGame) {
@@ -74,10 +72,8 @@ struct StorySetup: Codable, Equatable {
         story.setting = setting
         story.richDetails = richDetails
         story.romanticInterest = romanticInterest
-        story.namePool = namePool
         story.aiProviderKind = aiProviderKind
         story.storyType = storyType
-        story.aiModelName = aiModelName
         story.createdAt = createdAt
         story.schemaVersion = schemaVersion
         story.appVersionCreated = appVersionCreated
@@ -87,6 +83,7 @@ struct StorySetup: Codable, Equatable {
         story.tripID = tripID
         story.playerIDs = playerIDs
         story.templateID = templateID
+        story.cast = cast
     }
 }
 
@@ -133,12 +130,6 @@ struct StoryState: Codable, Equatable {
 }
 
 struct StoryWork: Codable, Equatable {
-    var suggestedNextIdeas: [String]?
-    var lastIdeaOptions: [String]?
-    var lastChosenIdea: String?
-    var conclusionIdeas: [String]?
-    var adjustmentIdeas: [String]?
-    var adjustmentIdeasPartCount: Int?
     var generatedTitleSuggestions: [String]?
     var lastResponseID: String?
     var totalTokensUsed: Int?
@@ -150,12 +141,6 @@ struct StoryWork: Codable, Equatable {
     var totalCacheWriteTokens: Int?
 
     init(of story: RoadGame) {
-        suggestedNextIdeas = story.suggestedNextIdeas
-        lastIdeaOptions = story.lastIdeaOptions
-        lastChosenIdea = story.lastChosenIdea
-        conclusionIdeas = story.conclusionIdeas
-        adjustmentIdeas = story.adjustmentIdeas
-        adjustmentIdeasPartCount = story.adjustmentIdeasPartCount
         generatedTitleSuggestions = story.generatedTitleSuggestions
         lastResponseID = story.lastResponseID
         totalTokensUsed = story.totalTokensUsed
@@ -168,12 +153,6 @@ struct StoryWork: Codable, Equatable {
     }
 
     func apply(to story: inout RoadGame) {
-        story.suggestedNextIdeas = suggestedNextIdeas
-        story.lastIdeaOptions = lastIdeaOptions
-        story.lastChosenIdea = lastChosenIdea
-        story.conclusionIdeas = conclusionIdeas
-        story.adjustmentIdeas = adjustmentIdeas
-        story.adjustmentIdeasPartCount = adjustmentIdeasPartCount
         story.generatedTitleSuggestions = generatedTitleSuggestions
         story.lastResponseID = lastResponseID
         story.totalTokensUsed = totalTokensUsed

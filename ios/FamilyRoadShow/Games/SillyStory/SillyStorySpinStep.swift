@@ -13,7 +13,11 @@ struct SillyStorySpinStep: View {
     /// The stories on the wheel (eligible templates in the category); `winner` is one of them.
     let options: [SillyStoryTemplate]
     let winner: SillyStoryTemplate
-    var onLanded: () -> Void
+    /// Who plays which part in the winning story, shown as "Starring" once the wheel lands.
+    let cast: [GameCastMember]
+    /// "Start the Show": straight into play.
+    var onStart: () -> Void
+    var onSpinAgain: (() -> Void)?
 
     /// Always this many wedges: with fewer stories than this, they repeat around the wheel.
     private static let wedgeCount = 8
@@ -40,23 +44,39 @@ struct SillyStorySpinStep: View {
                 .animation(.easeInOut, value: landed)
                 .padding(.top, 16)
 
-            ZStack(alignment: .top) {
-                wheel
-                    .rotationEffect(.degrees(rotation))
-                    .padding(.top, 18)
-                pointer
-            }
-            .frame(maxWidth: 340)
-            .padding(.horizontal, 20)
+            ScrollView {
+                VStack(spacing: 16) {
+                    ZStack(alignment: .top) {
+                        wheel
+                            .rotationEffect(.degrees(rotation))
+                            .padding(.top, 18)
+                        pointer
+                    }
+                    // Once it lands the wheel steps back so the cast fits on screen.
+                    .frame(maxWidth: landed ? 200 : 340)
+                    .animation(.spring(duration: 0.5), value: landed)
 
-            Spacer(minLength: 0)
-
-            PrimaryPillButton(title: landed ? "See your story" : (spinning ? "Spinning…" : "Spin!"),
-                              systemImage: landed ? "arrow.right" : "arrow.clockwise") {
-                if landed { onLanded() } else { spin() }
+                    if landed {
+                        StarringCard(cast: cast)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .padding(.horizontal, 20)
             }
-            .disabled(spinning)
-            .opacity(spinning ? 0.45 : 1)
+
+            VStack(spacing: 8) {
+                PrimaryPillButton(title: landed ? "Start the Show" : (spinning ? "Spinning…" : "Spin!"),
+                                  systemImage: landed ? "play.fill" : "arrow.clockwise") {
+                    if landed { onStart() } else { spin() }
+                }
+                .disabled(spinning)
+                .opacity(spinning ? 0.45 : 1)
+                if landed, let onSpinAgain {
+                    Button("Spin again", action: onSpinAgain)
+                        .font(.wpSans(13.5, weight: .semibold))
+                        .foregroundStyle(WPColor.inkSoft)
+                }
+            }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
@@ -157,7 +177,7 @@ struct SillyStorySpinStep: View {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             sounds.ding()
             spinning = false
-            landed = true
+            withAnimation(.spring(duration: 0.5)) { landed = true }
         }
     }
 }

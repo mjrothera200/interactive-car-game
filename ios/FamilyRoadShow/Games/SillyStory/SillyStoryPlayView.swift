@@ -1,0 +1,236 @@
+import SwiftUI
+
+/// Text-mode play: the host asks each player, by name and in words sized to their age, for one silly word at a time.
+/// Every word runs through the on-device safety check (`InputSafety`) before it can be used. After the last word the
+/// story is filled in with the trip's flavor, saved to My Games (with its Markup Mode export) and handed to `onFinished`.
+struct SillyStoryPlayView: View {
+    let template: SillyStoryTemplate
+    let trip: Trip?
+    let players: [Player]
+    let casting: [String: Player?]
+    /// A short game asks only the core words; the rest use their examples.
+    let short: Bool
+    /// The template choices already shown on the ready screen (Markup Mode preview), so the story matches it.
+    var picks: [String: String] = [:]
+    var onFinished: (RoadGame, SillyStoryRenderer.Rendering) -> Void
+
+    @EnvironmentObject private var appState: AppState
+    @ObservedObject private var flavorStore = SillyStoryFlavorStore.shared
+    @State private var index = 0
+    @State private var words: [String: String] = [:]
+    @State private var draft = ""
+    @State private var isSaving = false
+    @FocusState private var fieldFocused: Bool
+
+    private var slots: [SillyStoryTemplate.WordSlot] { template.slots(short: short) }
+    private var askedOf: [String: Player] { template.wordAssignments(players, short: short) }
+    private var slot: SillyStoryTemplate.WordSlot? { slots.indices.contains(index) ? slots[index] : nil }
+    private var player: Player? { slot.flatMap { askedOf[$0.key] } }
+    private var cleaned: String { SillyStoryGame.cleanedWord(draft) }
+    private var isBlocked: Bool { !InputSafety.isAllowed(cleaned) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let slot {
+                ScrollView {
+                    VStack(spacing: 18) {
+                        progress
+                        if let player {
+                            PlayerAvatar(player: player, size: 72)
+                                .padding(.top, 8)
+                            Text("\(player.displayName), you're up!")
+                                .font(.wpSans(15, weight: .bold))
+                                .foregroundStyle(WPColor.tealDeep)
+                        }
+                        Text(slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age)))
+                            .font(.wpSerif(26, weight: .bold))
+                            .foregroundStyle(WPColor.ink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        TextField("e.g. \(slot.example)", text: $draft)
+                            .font(.wpSans(20, weight: .semibold))
+                            .multilineTextAlignment(.center)
+                            .textInputAutocapitalization(.never)
+                            .submitLabel(.next)
+                            .focused($fieldFocused)
+                            .onSubmit(next)
+                            .padding(.vertical, 14)
+                            .padding(.horizontal, 16)
+                            .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous)
+                                .stroke(isBlocked ? WPColor.error : WPColor.line, lineWidth: 1.5))
+                            .onChange(of: draft) { _, value in
+                                if value.count > SillyStoryGame.maxWordLength { draft = String(value.prefix(SillyStoryGame.maxWordLength)) }
+                            }
+                        if isBlocked {
+                            Label("That word can't be used in a family game. Try another one!", systemImage: "exclamationmark.triangle.fill")
+                                .font(.wpSans(13, weight: .semibold))
+                                .foregroundStyle(WPColor.error)
+                        }
+                        Button("Stuck? Use \"\(slot.example)\"") { useExample() }
+                            .font(.wpSans(13, weight: .semibold))
+                            .foregroundStyle(WPColor.inkSoft)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity)
+                    // Tapping anywhere off the text box closes the keyboard (the box and buttons take their own taps).
+                    .contentShape(Rectangle())
+                    .onTapGesture { fieldFocused = false }
+                }
+                // Dragging the screen closes the keyboard too.
+                .scrollDismissesKeyboard(.interactively)
+
+                VStack(spacing: 10) {
+                    PrimaryPillButton(title: index == slots.count - 1 ? "Read the story" : "Next word",
+                                      systemImage: index == slots.count - 1 ? "book.fill" : "arrow.right", action: next)
+                        .disabled(cleaned.isEmpty || isBlocked || isSaving)
+                        .opacity(cleaned.isEmpty || isBlocked || isSaving ? 0.45 : 1)
+                    if index > 0 {
+                        SecondaryPillButton(title: "Previous word", systemImage: "arrow.left", action: previous)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+            } else {
+                ProgressView("Putting your story together…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        // A "Done" bar above the keyboard closes it.
+        .keyboardDoneBar(isShown: fieldFocused)
+        .onAppear { fieldFocused = true }
+        // Usually ready already (asked when the trip was picked); the story uses whatever has arrived by the last word.
+        .task {
+            if let trip { _ = await flavorStore.flavor(for: trip) }
+        }
+    }
+
+    private var progress: some View {
+        VStack(spacing: 6) {
+            Text("Word \(index + 1) of \(slots.count)")
+                .font(.wpSans(12, weight: .bold))
+                .foregroundStyle(WPColor.inkFaint)
+            ProgressView(value: Double(index), total: Double(max(1, slots.count)))
+                .tint(WPColor.amberDeep)
+        }
+    }
+
+    private func next() {
+        guard let slot, !cleaned.isEmpty, !isBlocked, !isSaving else { return }
+        words[slot.key] = cleaned
+        advance()
+    }
+
+    private func useExample() {
+        guard let slot else { return }
+        words[slot.key] = slot.example
+        advance()
+    }
+
+    private func previous() {
+        guard index > 0 else { return }
+        if let slot, !cleaned.isEmpty, !isBlocked { words[slot.key] = cleaned }
+        index -= 1
+        draft = words[slots[index].key] ?? ""
+        fieldFocused = true
+    }
+
+    private func advance() {
+        if index + 1 < slots.count {
+            index += 1
+            draft = words[slots[index].key] ?? ""
+            fieldFocused = true
+        } else {
+            finish()
+        }
+    }
+
+    /// Fills the story in, saves the game and hands it on.
+    private func finish() {
+        isSaving = true
+        fieldFocused = false
+        let flavor = trip.flatMap { flavorStore.current(for: $0) } ?? SillyStoryFlavor()
+        let renderer = SillyStoryRenderer(template: template, trip: trip, players: players, casting: casting, words: words,
+                                          askedOf: askedOf, picks: picks, flavor: flavor, short: short)
+        let rendering = renderer.render()
+        let export = renderer.exportText(rendering, note: "Played in text mode.")
+        let game = SillyStoryGame.makeGame(template: template, trip: trip, players: players, casting: casting,
+                                           rendering: rendering, markupExport: export)
+        appState.addGame(game)
+        index = slots.count
+        onFinished(game, rendering)
+    }
+}
+
+/// The end of a round: the finished story (highlighted in Markup Mode), with Listen and Done.
+struct SillyStoryRevealView: View {
+    let game: RoadGame
+    let rendering: SillyStoryRenderer.Rendering
+
+    @EnvironmentObject private var nav: NavCoordinator
+    @State private var exportURL: URL?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Here's your story!")
+                        .font(.wpSans(14, weight: .semibold))
+                        .foregroundStyle(WPColor.inkSoft)
+                    Text(game.title)
+                        .font(.wpSerif(30, weight: .bold))
+                        .foregroundStyle(WPColor.ink)
+                    if AppConfig.sillyStoryMarkupMode {
+                        HStack {
+                            Label("Markup Mode", systemImage: "highlighter")
+                                .font(.wpSans(12, weight: .bold))
+                                .foregroundStyle(WPColor.inkSoft)
+                            Spacer()
+                            if let exportURL {
+                                ShareLink(item: exportURL) {
+                                    Label("Export Markup", systemImage: "square.and.arrow.up")
+                                        .font(.wpSans(12.5, weight: .semibold))
+                                }
+                            }
+                        }
+                        Text(rendering.markupAttributed)
+                            .font(.wpSerif(17))
+                            .foregroundStyle(WPColor.ink)
+                            .lineSpacing(6)
+                            .textSelection(.enabled)
+                    } else {
+                        Text(rendering.cleanText)
+                            .font(.wpSerif(17))
+                            .foregroundStyle(WPColor.ink)
+                            .lineSpacing(7)
+                            .textSelection(.enabled)
+                    }
+                    Text("Saved to My Games.")
+                        .font(.wpSans(12.5))
+                        .foregroundStyle(WPColor.inkFaint)
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+            }
+
+            VStack(spacing: 10) {
+                PrimaryPillButton(title: "Listen in Audio Mode", systemImage: "headphones") {
+                    nav.presentAudioMode(for: game.id)
+                }
+                SecondaryPillButton(title: "Done", systemImage: "checkmark") {
+                    nav.returnToLibrary()
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+        }
+        .onAppear(perform: writeExport)
+    }
+
+    private func writeExport() {
+        guard AppConfig.sillyStoryMarkupMode, exportURL == nil, let text = game.markupExport else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(game.templateID ?? "silly-story")-markup.txt")
+        if (try? text.write(to: url, atomically: true, encoding: .utf8)) != nil { exportURL = url }
+    }
+}

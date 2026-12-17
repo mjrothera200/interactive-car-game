@@ -35,6 +35,9 @@ struct StoryReadingView: View {
 
     private var story: RoadGame? { appState.story(with: storyID) }
 
+    /// False for a one-chapter game, which shows no "Chapter 1".
+    private var hasChapters: Bool { (story?.chapters.count ?? 1) > 1 }
+
     private var pages: [PageRef] {
         guard let story else { return [] }
         var refs: [PageRef] = []
@@ -126,11 +129,14 @@ struct StoryReadingView: View {
     @ViewBuilder
     private func chapterOpening(chapterIndex: Int, title: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Chapter \(chapterIndex + 1)")
-                .font(.wpSans(12, weight: .bold))
-                .tracking(1.6)
-                .textCase(.uppercase)
-                .foregroundStyle(WPColor.amberDeep)
+            // A one-chapter game (every Silly Story) needs no chapter number.
+            if hasChapters {
+                Text("Chapter \(chapterIndex + 1)")
+                    .font(.wpSans(12, weight: .bold))
+                    .tracking(1.6)
+                    .textCase(.uppercase)
+                    .foregroundStyle(WPColor.amberDeep)
+            }
             Text(title)
                 .font(.wpSerif(27, weight: .semibold))
                 .foregroundStyle(WPColor.ink)
@@ -186,10 +192,12 @@ struct StoryReadingView: View {
             Spacer()
 
             VStack(spacing: 1) {
-                Text("Chapter \(chapterIndex + 1)")
-                    .font(.wpSans(11, weight: .bold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(WPColor.inkFaint)
+                if hasChapters {
+                    Text("Chapter \(chapterIndex + 1)")
+                        .font(.wpSans(11, weight: .bold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(WPColor.inkFaint)
+                }
                 Text(chapterTitle)
                     .font(.wpSerifItalic(15))
                     .foregroundStyle(WPColor.ink)
@@ -337,36 +345,39 @@ struct StoryReadingView: View {
     @ViewBuilder
     private func footer(story: RoadGame) -> some View {
         VStack(spacing: 14) {
-            HStack {
-                Button {
-                    goToPreviousPage()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .frame(width: 38, height: 38)
-                        .background(WPColor.paper, in: Circle())
-                        .overlay(Circle().stroke(WPColor.line, lineWidth: 1.5))
+            // A one-part game (every Silly Story) reads on one page: no arrows or part count.
+            if pages.count > 1 {
+                HStack {
+                    Button {
+                        goToPreviousPage()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .frame(width: 38, height: 38)
+                            .background(WPColor.paper, in: Circle())
+                            .overlay(Circle().stroke(WPColor.line, lineWidth: 1.5))
+                    }
+                    .disabled(displayIndex == 0)
+                    .opacity(displayIndex == 0 ? 0.35 : 1)
+
+                    Spacer()
+
+                    Text("Part \(displayIndex + 1) of \(pages.count)")
+                        .font(.wpSans(12, weight: .semibold))
+                        .foregroundStyle(WPColor.inkFaint)
+
+                    Spacer()
+
+                    Button {
+                        goToNextPage()
+                    } label: {
+                        Image(systemName: "chevron.right")
+                            .frame(width: 38, height: 38)
+                            .background(WPColor.paper, in: Circle())
+                            .overlay(Circle().stroke(WPColor.line, lineWidth: 1.5))
+                    }
+                    .disabled(isAtLastSlot)
+                    .opacity(isAtLastSlot ? 0.35 : 1)
                 }
-                .disabled(displayIndex == 0)
-                .opacity(displayIndex == 0 ? 0.35 : 1)
-
-                Spacer()
-
-                Text("Part \(displayIndex + 1) of \(pages.count)")
-                    .font(.wpSans(12, weight: .semibold))
-                    .foregroundStyle(WPColor.inkFaint)
-
-                Spacer()
-
-                Button {
-                    goToNextPage()
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .frame(width: 38, height: 38)
-                        .background(WPColor.paper, in: Circle())
-                        .overlay(Circle().stroke(WPColor.line, lineWidth: 1.5))
-                }
-                .disabled(isAtLastSlot)
-                .opacity(isAtLastSlot ? 0.35 : 1)
             }
 
             // Audio Mode reads the saved game aloud (it no longer writes new parts).

@@ -5,6 +5,8 @@ import SwiftUI
 struct SillyStoryCategoryStep: View {
     let players: [Player]
     @Binding var selectedCategory: SillyStoryCategory?
+    /// A quick game asks only each story's core words.
+    @Binding var quickGame: Bool
     var onContinue: () -> Void
 
     private let library = SillyStoryTemplateLibrary.shared
@@ -28,6 +30,21 @@ struct SillyStoryCategoryStep: View {
                             selectedCategory = category
                         }
                     }
+
+                    Toggle(isOn: $quickGame) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Quick game")
+                                .font(.wpSans(15, weight: .bold))
+                                .foregroundStyle(WPColor.ink)
+                            Text("Fewer silly words to collect.")
+                                .font(.wpSans(12.5))
+                                .foregroundStyle(WPColor.inkSoft)
+                        }
+                    }
+                    .tint(WPColor.tealDeep)
+                    .padding(12)
+                    .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
+                    .padding(.top, 6)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
@@ -88,160 +105,5 @@ private struct CategoryRow: View {
         .buttonStyle(.plain)
         .disabled(!available)
         .opacity(available ? 1 : 0.6)
-    }
-}
-
-/// The end of setup: which story was drawn, for whom, on which trip. Play starts here in step 8.
-struct SillyStoryReadyStep: View {
-    let template: SillyStoryTemplate
-    let trip: Trip?
-    let players: [Player]
-    /// Who plays each part (see `SillyStoryTemplate.casting`); a part with no player shows its stand-in.
-    let casting: [String: Player?]
-    var onDrawAgain: (() -> Void)?
-
-    /// Markup Mode only: the template rendered with each word's example (the real words come in play), so the
-    /// template can be checked before play exists, and exported.
-    @State private var preview: SillyStoryRenderer.Rendering?
-    @State private var exportURL: URL?
-    @ObservedObject private var flavorStore = SillyStoryFlavorStore.shared
-
-    /// The trip's flavor lists once the on-device model has answered (empty until then: fallbacks fill in).
-    private var flavor: SillyStoryFlavor { trip.flatMap { flavorStore.current(for: $0) } ?? SillyStoryFlavor() }
-    private var isAskingModel: Bool { trip.map { flavorStore.asking.contains($0.id) } ?? false }
-
-    private var renderer: SillyStoryRenderer {
-        SillyStoryRenderer(template: template, trip: trip, players: players, casting: casting, words: [:],
-                           askedOf: template.wordAssignments(players, short: false), picks: preview?.picks ?? [:],
-                           flavor: flavor, short: false)
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 14) {
-                    Image(systemName: template.category.systemImage)
-                        .font(.system(size: 40, weight: .semibold))
-                        .foregroundStyle(WPColor.amberDeep)
-                        .padding(.top, 24)
-                    Text("You're playing")
-                        .font(.wpSans(14, weight: .semibold))
-                        .foregroundStyle(WPColor.inkSoft)
-                    Text(template.title)
-                        .font(.wpSerif(30, weight: .bold))
-                        .foregroundStyle(WPColor.ink)
-                        .multilineTextAlignment(.center)
-                    if let trip {
-                        Label(trip.name, systemImage: "car.fill")
-                            .font(.wpSans(14, weight: .semibold))
-                            .foregroundStyle(WPColor.tealDeep)
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Starring")
-                            .font(.wpSans(12, weight: .bold))
-                            .foregroundStyle(WPColor.inkFaint)
-                        ForEach(template.cast, id: \.key) { member in
-                            let player = casting[member.key] ?? nil
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(player?.displayName ?? member.fallback)
-                                    .font(.wpSans(14, weight: .bold))
-                                    .foregroundStyle(player == nil ? WPColor.inkSoft : WPColor.ink)
-                                Text("as " + member.part)
-                                    .font(.wpSans(13))
-                                    .foregroundStyle(WPColor.inkSoft)
-                            }
-                        }
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
-                    Text("\(template.wordSlots.count) silly words to collect · \(template.category.displayName)")
-                        .font(.wpSans(12.5))
-                        .foregroundStyle(WPColor.inkFaint)
-                    if isAskingModel, let trip {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text("Adding a little \(trip.to.trimmedText) flavor…")
-                                .font(.wpSans(12.5, weight: .semibold))
-                                .foregroundStyle(WPColor.tealDeep)
-                        }
-                    }
-
-                    if AppConfig.sillyStoryMarkupMode, let preview {
-                        markupPreview(preview)
-                    }
-                }
-                .padding(.horizontal, 24)
-                .frame(maxWidth: .infinity)
-            }
-
-            VStack(spacing: 10) {
-                PrimaryPillButton(title: "Start the show", systemImage: "play.fill") {}
-                    .disabled(true)
-                    .opacity(0.45)
-                Text("Playing comes in the next step.")
-                    .font(.wpSans(12))
-                    .foregroundStyle(WPColor.inkFaint)
-                if let onDrawAgain {
-                    SecondaryPillButton(title: "Spin again", systemImage: "arrow.clockwise", action: onDrawAgain)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
-        }
-        .onAppear { buildPreview() }
-        .task {
-            // Usually already asked when the trip was picked; this covers a trip whose flavor isn't saved yet.
-            if let trip { _ = await flavorStore.flavor(for: trip) }
-        }
-        .onChange(of: flavor) { _, _ in buildPreview(force: true) }
-    }
-
-    private func markupPreview(_ rendering: SillyStoryRenderer.Rendering) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("Markup Mode", systemImage: "highlighter")
-                    .font(.wpSans(12, weight: .bold))
-                    .foregroundStyle(WPColor.inkSoft)
-                Spacer()
-                if let exportURL {
-                    ShareLink(item: exportURL) {
-                        Label("Export Markup", systemImage: "square.and.arrow.up")
-                            .font(.wpSans(12.5, weight: .semibold))
-                    }
-                }
-            }
-            Text("Preview with each word's example. Green: cast · yellow: player word · blue: trip flavor (src says trip, model or fallback) · purple: choice · orange: trip.")
-                .font(.wpSans(11))
-                .foregroundStyle(WPColor.inkFaint)
-            if let trip {
-                Button {
-                    Task { _ = await flavorStore.flavor(for: trip, refresh: true) }
-                } label: {
-                    Label(isAskingModel ? "Asking the model…" : "Ask the model again", systemImage: "arrow.triangle.2.circlepath")
-                        .font(.wpSans(12.5, weight: .semibold))
-                }
-                .disabled(isAskingModel)
-            }
-            Text(rendering.markupAttributed)
-                .font(.wpSans(14))
-                .foregroundStyle(WPColor.ink)
-                .textSelection(.enabled)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
-        .padding(.top, 8)
-    }
-
-    /// Renders once per drawn story (so the random choices hold still) and writes the export file; renders again,
-    /// keeping the same choices, when the trip's flavor arrives.
-    private func buildPreview(force: Bool = false) {
-        guard AppConfig.sillyStoryMarkupMode, preview == nil || force else { return }
-        let rendering = renderer.render()
-        preview = rendering
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(SillyStoryRenderer.exportFilename(for: template))
-        let text = renderer.exportText(rendering, note: "Preview from the setup screen: words are each slot's example.")
-        if (try? text.write(to: url, atomically: true, encoding: .utf8)) != nil { exportURL = url }
     }
 }

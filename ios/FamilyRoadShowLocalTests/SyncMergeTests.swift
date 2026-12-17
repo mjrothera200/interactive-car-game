@@ -192,8 +192,6 @@ final class SyncMergeTests: XCTestCase {
         let before = makeStory()
         var after = before
         after.updatedAt = Date(timeIntervalSince1970: 5_000)
-        after.suggestedNextIdeas = ["A door opens.", "The lamp goes out."]
-        after.lastChosenIdea = "A door opens."
         after.lastResponseID = "resp_123"
         after.totalTokensUsed = 4_200
         after.chapters[0].fragments.append(Fragment(text: "Part 4 text."))
@@ -210,7 +208,6 @@ final class SyncMergeTests: XCTestCase {
         story.authorID = "_owner"
         story.richDetails = nil
         story.lastResponseID = "resp_9"
-        story.suggestedNextIdeas = ["One", "Two"]
         let records = detailRecords(of: story)
 
         XCTAssertNil(StoryParts.bootstrap(from: [records[0]]), "no setup yet")

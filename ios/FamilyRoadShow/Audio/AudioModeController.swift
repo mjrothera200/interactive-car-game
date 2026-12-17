@@ -486,8 +486,16 @@ final class AudioModeController: ObservableObject {
     // MARK: - What to narrate
 
     /// "Chapter 1. The Departure." spoken right before that chapter's first fragment, wherever narration reaches it.
+    ///
+    /// A one-chapter game with a cast (every Silly Story) opens like a game show instead: "The Great Snack Heist.
+    /// Starring Ava as the detective who cracks the case, Dad as the snack thief, …"
     private func chapterAnnouncement(_ chapterIndex: Int, title: String) -> String {
-        "Chapter \(chapterIndex + 1). \(title)."
+        if let story, story.chapters.count == 1, let cast = story.cast, !cast.isEmpty {
+            let names = cast.map(\.line)
+            let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : names[0]
+            return "\(story.title). Starring \(list)."
+        }
+        return "Chapter \(chapterIndex + 1). \(title)."
     }
 
     private func latestFragmentText() -> String {

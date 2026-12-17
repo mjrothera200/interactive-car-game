@@ -111,7 +111,13 @@ struct SillyStoryRenderer {
                 segments.append(Segment(kind: .text, text: "{\(body)}"))
                 continue
             }
-            if p.withArticle { seg.text = Self.article(for: seg.text) + " " + seg.text }
+            if p.kind == .word {
+                // A player who types "the slushie machine" where the story already says "the", or "a tuxedo" where it
+                // adds "a": drop theirs, so it doesn't read "the the".
+                let before = segments.last?.kind == .text ? (segments.last?.text ?? "") : ""
+                if p.withArticle || Self.endsWithArticle(before) { seg.text = Self.droppingArticle(seg.text) }
+            }
+            if p.withArticle, !Self.startsWithArticle(seg.text) { seg.text = Self.article(for: seg.text) + " " + seg.text }
             segments.append(seg)
         }
         if !rest.isEmpty { segments.append(Segment(kind: .text, text: String(rest))) }
@@ -154,6 +160,26 @@ struct SillyStoryRenderer {
         case "car": return trip?.carNickname.trimmedText.nonEmpty ?? "the car"
         default: return key
         }
+    }
+
+    private static let articles = ["the ", "a ", "an "]
+
+    static func startsWithArticle(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return articles.contains { lower.hasPrefix($0) }
+    }
+
+    /// "the slushie machine" → "slushie machine"; anything else as it is.
+    static func droppingArticle(_ text: String) -> String {
+        let lower = text.lowercased()
+        guard let article = articles.first(where: { lower.hasPrefix($0) }), text.count > article.count else { return text }
+        return String(text.dropFirst(article.count))
+    }
+
+    /// True when template text ends with "the ", "a " or "an " (so the word after it needs none of its own).
+    static func endsWithArticle(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return articles.contains { lower.hasSuffix(" " + $0) || lower == $0 }
     }
 
     /// "a" or "an" for the word that follows.

@@ -62,6 +62,6 @@ final class SillyStoryFlavorTests: XCTestCase {
         let items = flavor.sourcedItems(.activities, trip: trip)
         XCTAssertEqual(items.prefix(2).map(\.text), ["visiting Grandma", "riding the Swan Boats"])
         XCTAssertEqual(items.prefix(3).map(\.source), [.trip, .model, .fallback])
-        XCTAssertEqual(SillyStoryFlavor.placesKey(for: trip), "albany|boston")
+        XCTAssertEqual(SillyStoryFlavor.placesKey(for: trip), "v\(SillyStoryFlavor.checksVersion)|albany|boston")
     }
 }

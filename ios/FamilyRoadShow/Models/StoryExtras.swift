@@ -19,6 +19,8 @@ struct StoryExtra: Identifiable, Codable, Equatable, Hashable {
     /// The kinds planned so far.
     static let kindPodcast = "podcast"
     static let kindRecap = "recap"
+    /// A Silly Story game's Markup Mode export (marked-up story, inputs, model log); see `SillyStoryGame`.
+    static let kindMarkup = "markup"
 
     let id: UUID
     /// What this is, such as "podcast". Unknown kinds are kept as they are.

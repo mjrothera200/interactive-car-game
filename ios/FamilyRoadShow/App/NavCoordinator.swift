@@ -39,6 +39,11 @@ final class NavCoordinator: ObservableObject {
         audioModeSession = session
     }
 
+    /// Back to My Games from anywhere in its navigation stack (the end of a game's setup and play).
+    func returnToLibrary() {
+        returnToLibrarySignal = UUID()
+    }
+
     func dismissAudioMode() {
         returnToLibrarySignal = UUID()
         audioModeSession = nil

@@ -77,7 +77,7 @@
       "key": "gasStationSpot",
       "type": "place",
       "core": false,
-      "example": "the slushie machine",
+      "example": "slushie machine",
       "asks": {
         "young": "A spot at a gas station.",
         "older": "A spot at a gas station, the weirder the better."
@@ -119,8 +119,8 @@
       "core": true,
       "example": "pickles",
       "asks": {
-        "young": "What's your favorite food?",
-        "older": "A food you could eat every day."
+        "young": "What's your favorite food? Like pickles or tacos!",
+        "older": "A food you could eat every day, like pickles or tacos."
       }
     },
     {
@@ -161,12 +161,12 @@
     "Somewhere between {setup.from} and {setup.to}, the snacks vanished.",
     "{cast.detective} gasped. The snack bag in {setup.car} was empty, except for one clue: {pick.firstClue}.",
     "\"I saw the whole thing,\" said {cast.witness}, who was still chewing. \"There was {a:word.sneakyWord} {word.animal}, {word.dancing} right on top of the cooler. Then it ran.\"",
-    "The {word.animal} had left a trail of {word.carFloorThing}. It led out the window, past {flavor.roadsideSights1}, all the way to {word.gasStationSpot} at the next rest stop.",
+    "The {word.animal} had left a trail of {word.carFloorThing}. It led out the window, past {flavor.roadsideSights1}, all the way to the {word.gasStationSpot} at the next rest stop.",
     "\"It was {pick.wrongSuspect}!\" cried {cast.sidekick}. It was not.",
     "{cast.detective} had to {word.moveWord} {word.howWord} past {flavor.animals1} and {flavor.roadsideSights2} before grabbing the {word.animal} by the tail.",
     "Off came the mask. It wasn't {a:word.animal} at all. It was {cast.thief}, wearing {a:word.clothing} and holding a bag of {flavor.foods1}. \"{pick.alibi}\" said {cast.thief}.",
     "Nobody believed it. At last {cast.thief} confessed: the snacks were for {pick.motive}.",
-    "So when they reached {setup.to}, everyone shared {word.favoriteFood} and a big plate of {flavor.foods2} at {flavor.landmarks1}, and the whole car shouted, \"{word.sillyWord}!\"",
+    "So when they reached {setup.to}, everyone shared a heaping pile of {word.favoriteFood} and a big plate of {flavor.foods2} at {flavor.landmarks1}, and the whole car shouted, \"{word.sillyWord}!\"",
     "And that is how the Great Snack Heist of {setup.tripName} was solved."
   ]
 }

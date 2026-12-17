@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// A game's setup, one step at a time: trip, then players, then category, then the story that was drawn.
+/// A game's setup and play, one step at a time: trip, players, category, the spin (in a sheet, ending on the Starring
+/// cast and "Start the Show"), the words (text mode), then the finished story.
 struct GameSetupView: View {
     let gameType: GameType
     /// Surprise Me: the latest trip, the first four players (the owner first) and a random shelf, straight to the spin.
     var surprise: Bool = false
 
-    private enum Step { case trip, players, category, ready }
+    private enum Step { case trip, players, category, play, reveal }
 
     @EnvironmentObject private var appState: AppState
     @State private var step: Step = .trip
@@ -19,12 +20,16 @@ struct GameSetupView: View {
     @State private var spinCount = 0
     @State private var spinRequest: SpinRequest?
     @State private var didStartSurprise = false
+    @State private var playShort = false
+    @State private var finished: (game: RoadGame, rendering: SillyStoryRenderer.Rendering)?
 
     /// What one spin shows: the stories on the wheel and the one it lands on.
     private struct SpinRequest: Identifiable {
         let id: Int
         let options: [SillyStoryTemplate]
         let winner: SillyStoryTemplate
+        /// The winner's cast, worked out with the draw: the sheet can't read `drawnCasting` safely (see below).
+        let cast: [GameCastMember]
     }
     @ObservedObject private var trips = TripStore.shared
     @ObservedObject private var players = PlayerStore.shared
@@ -48,14 +53,21 @@ struct GameSetupView: View {
             case .players:
                 PlayerPickerStep(selectedPlayerIDs: $selectedPlayerIDs) { step = .category }
             case .category:
-                SillyStoryCategoryStep(players: pickedPlayers, selectedCategory: $selectedCategory) {
+                SillyStoryCategoryStep(players: pickedPlayers, selectedCategory: $selectedCategory, quickGame: $playShort) {
                     drawTemplate()
                 }
-            case .ready:
+            case .play:
                 if let drawnTemplate {
-                    SillyStoryReadyStep(template: drawnTemplate, trip: selectedTrip, players: pickedPlayers, casting: drawnCasting,
-                                        onDrawAgain: canDrawAgain ? { drawTemplate(avoiding: drawnTemplate.id) } : nil)
-                        .id(spinCount)
+                    SillyStoryPlayView(template: drawnTemplate, trip: selectedTrip, players: pickedPlayers,
+                                       casting: drawnCasting, short: playShort) { game, rendering in
+                        finished = (game, rendering)
+                        step = .reveal
+                    }
+                    .id(spinCount)
+                }
+            case .reveal:
+                if let finished {
+                    SillyStoryRevealView(game: finished.game, rendering: finished.rendering)
                 }
             }
         }
@@ -63,11 +75,14 @@ struct GameSetupView: View {
         // `sheet(item:)` hands the sheet its own copy of what to show; reading `drawnTemplate` inside a
         // `sheet(isPresented:)` could see it before the draw landed and show a blank sheet.
         .sheet(item: $spinRequest) { request in
-            SillyStorySpinStep(options: request.options, winner: request.winner) {
-                spinRequest = nil
-                step = .ready
-            }
-            .presentationDetents([.fraction(0.8), .large])
+            SillyStorySpinStep(options: request.options, winner: request.winner,
+                               cast: request.cast,
+                               onStart: {
+                                   spinRequest = nil
+                                   step = .play
+                               },
+                               onSpinAgain: canDrawAgain ? { drawTemplate(avoiding: request.winner.id) } : nil)
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
         .onAppear(perform: startSurprise)
@@ -94,7 +109,8 @@ struct GameSetupView: View {
         case .trip: return nil
         case .players: return (.trip, "Trip")
         case .category: return (.players, "Players")
-        case .ready: return (.category, "Category")
+        case .play: return (.category, "Category")
+        case .reveal: return nil
         }
     }
 
@@ -139,11 +155,13 @@ struct GameSetupView: View {
         if let current { skip.insert(current) }
         drawnTemplate = SillyStoryTemplateLibrary.shared.draw(in: selectedCategory, players: pickedPlayers, playedOnTrip: skip)
         if let drawnTemplate {
-            drawnCasting = drawnTemplate.casting(pickedPlayers)
+            let casting = drawnTemplate.casting(pickedPlayers)
+            drawnCasting = casting
             spinCount += 1
             spinRequest = SpinRequest(id: spinCount,
                                       options: SillyStoryTemplateLibrary.shared.eligible(in: selectedCategory, players: pickedPlayers),
-                                      winner: drawnTemplate)
+                                      winner: drawnTemplate,
+                                      cast: SillyStoryGame.castList(template: drawnTemplate, casting: casting))
         }
     }
 }

@@ -44,6 +44,9 @@ struct StoryLibraryView: View {
     /// Focus of the search box, so the keyboard can be closed by tapping elsewhere, dragging the list, or Done.
     @FocusState private var searchFocused: Bool
     @State private var sortOption: LibrarySortOption = .newestFirst
+    /// The game whose intro (title, Starring, Read or Listen) is open.
+    @State private var introTarget: IntroTarget?
+    private struct IntroTarget: Identifiable { let id: RoadGame.ID }
 
 
     private var stories: [RoadGame] {
@@ -120,7 +123,7 @@ struct StoryLibraryView: View {
                                 StoryCardView(story: story)
                                     .onTapGesture {
                                         searchFocused = false
-                                        path.append(StoryRoute(storyID: story.id))
+                                        introTarget = IntroTarget(id: story.id)
                                     }
                             }
                         }
@@ -150,6 +153,22 @@ struct StoryLibraryView: View {
             .navigationDestination(for: StoryRoute.self) { route in
                 StoryReadingView(storyID: route.storyID, path: $path)
             }
+            .sheet(item: $introTarget) { target in
+                GameIntroSheet(
+                    gameID: target.id,
+                    onRead: {
+                        introTarget = nil
+                        path.append(StoryRoute(storyID: target.id))
+                    },
+                    onListen: {
+                        // Audio Mode is its own full-screen cover, so the reading view isn't pushed underneath.
+                        introTarget = nil
+                        nav.presentAudioMode(for: target.id)
+                    }
+                )
+                .presentationDetents([.fraction(0.75), .large])
+                .presentationDragIndicator(.hidden)
+            }
             // A story was just finished: once the library is back on screen, ask for a review if one is due.
             .onChange(of: appState.reviewAskPending) { _, _ in askForReviewIfDue() }
             .onChange(of: path.count) { _, _ in askForReviewIfDue() }
@@ -171,7 +190,7 @@ struct StoryLibraryView: View {
     /// (`ReviewPrompt`). Only when the library itself is showing: nothing pushed on top, no sheet open, no Audio Mode.
     /// Waits a moment so the screen has settled, and checks again before asking.
     private func askForReviewIfDue() {
-        guard appState.reviewAskPending, path.isEmpty, nav.audioModeSession == nil else { return }
+        guard appState.reviewAskPending, path.isEmpty, introTarget == nil, nav.audioModeSession == nil else { return }
         appState.reviewAskPending = false
         guard ReviewPrompt.isDue() else { return }
         Task { @MainActor in

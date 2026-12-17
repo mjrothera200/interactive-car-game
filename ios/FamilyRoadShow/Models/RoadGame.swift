@@ -156,6 +156,17 @@ enum CoverPalette: String, Codable, CaseIterable, Equatable, Hashable {
     case duskBlue, emberOrange, mossGreen, plumViolet
 }
 
+/// One character in a played game: the player's name (or the stand-in) and the part ("the detective who cracks the case").
+struct GameCastMember: Codable, Equatable, Hashable {
+    var name: String
+    var part: String
+    /// False for a stand-in ("Captain Crumbs, the car's stuffed bear") playing a part no player took.
+    var isPlayer: Bool
+
+    /// "Ava as the detective who cracks the case".
+    var line: String { "\(name) as \(part)" }
+}
+
 struct RoadGame: Identifiable, Codable, Equatable {
     /// A `var` only so iCloud Sync can make the copy it keeps when two devices continued one story at once (see
     /// `StoryParts.compose()`); nothing else ever changes a story's id.
@@ -183,33 +194,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// app, not just the current run.
     var coverImageData: Data?
     var isComplete: Bool
-    /// Three AI-suggested "what happens next" ideas, grounded in this
-    /// story's own hero/setting/plot-so-far — generated as a side effect of
-    /// the most recent `StoryTextGenerationService` call (opening a story,
-    /// continuing it, changing a fragment, or opening a new chapter) and
-    /// shown as the suggestion chips the next time `AddInputSheet` opens.
-    /// Optional (rather than defaulting to `[]`) so a story saved before
-    /// this field existed still decodes cleanly from disk — nil, same as an
-    /// empty array, just means "no AI suggestions yet." `AddInputSheet`
-    /// shows no suggestion chips at all in that case, rather than a
-    /// generic, story-agnostic fallback that wouldn't actually be relevant.
-    var suggestedNextIdeas: [String]?
-    /// The ideas that were on offer when the LATEST part was written (what `suggestedNextIdeas` held just before that
-    /// part was generated), and the idea the reader actually used for it (a tapped suggestion, or their own words).
-    /// The Change dialog's "Rewrite" shows the offered ideas the reader did NOT use, so it can steer the part another
-    /// way; an idea the reader typed or edited matches none of them, so all of them are shown. Replaced every time a
-    /// part is added; nil for a story saved before this existed, for the opening part and for a part whose ideas
-    /// were not stored.
-    var lastIdeaOptions: [String]?
-    var lastChosenIdea: String?
-    /// The "how should it end" ideas most recently fetched for this story, kept so that, once the ending is written,
-    /// they can be shown again in "Rewrite" as the other ways the ending could have gone.
-    var conclusionIdeas: [String]?
-    /// The (at most three) "Adjustments" ideas fetched for the latest part, and how many parts the story had when
-    /// they were fetched. They are only valid while the story still has that many parts (they always apply to the
-    /// last part), so the Change dialog's Adjustments tab does not ask again when it is reopened.
-    var adjustmentIdeas: [String]?
-    var adjustmentIdeasPartCount: Int?
     /// The `id` of this story's most recent OpenAI Responses API reply —
     /// only set/used when `AIProviderPreference.selected == .openAI`,
     /// nil otherwise (including for stories generated under a different
@@ -229,7 +213,7 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// which has no real per-token cost — see `AIProviderKind.local`.
     ///
     /// Optional (rather than defaulting to 0), same reasoning as
-    /// `suggestedNextIdeas` above: so a story saved before this field
+    /// the fields above: so a story saved before this field
     /// existed still decodes cleanly from disk. Every reader treats nil
     /// the same as 0 — there's no meaningful difference between "never
     /// tracked" and "tracked, and it's zero so far."
@@ -335,11 +319,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// do not list it), it is removed from an exported `.wander` file and cleared on import, so a story that reaches
     /// another phone never makes that phone use its own reader's selfie for it.
     var heroIsSelf: Bool?
-    /// The names the on-device model's prompts offer for any new character in
-    /// this story (`StoryGenerationSession.namePool`), saved so a reopened story
-    /// keeps offering the same ones. Optional, so stories saved before this field
-    /// existed still load. Nil for Open AI stories.
-    var namePool: [String]?
     /// Which AI provider actually generated this story's text —
     /// `.openAI` or `.local` — captured from `AIProviderPreference
     /// .selected` at creation time (nil for a story created under
@@ -368,14 +347,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// for any story saved before this field existed, both of which fall
     /// back to `.microfiction`.
     var storyType: StoryType?
-    /// The specific model string actually used for this story's text —
-    /// e.g. "gpt-6.2-sol" for Open AI, the bundled on-device model's
-    /// identifier for Local — read from `StoryTextGenerationService
-    /// .modelName` at creation time. A plain historical record,
-    /// alongside `aiProviderKind` above, kept for display/diagnostics;
-    /// nothing in the app currently branches on it. Optional for the
-    /// same reason as `aiProviderKind`.
-    var aiModelName: String?
     /// When this story was first created — powers "Newest First"/"Oldest
     /// First" sorting in the library.
     var createdAt: Date
@@ -444,6 +415,8 @@ struct RoadGame: Identifiable, Codable, Equatable {
     /// The Silly Story template this game was drawn from (see `SillyStoryTemplate.id`), so the same one isn't drawn
     /// twice on a trip; nil for other games.
     var templateID: String?
+    /// Who played which part (a Silly Story's cast of four), for the "Starring" intro on screen and in Audio Mode.
+    var cast: [GameCastMember]?
 
     /// When the reader deleted this story. A story with a date here lives in Recently Deleted (see
     /// `AppState.recentlyDeleted`) until it is erased for good; nil for every story in the library.
@@ -461,7 +434,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
         coverImageName: String? = nil,
         coverImageData: Data? = nil,
         isComplete: Bool = false,
-        suggestedNextIdeas: [String]? = nil,
         lastResponseID: String? = nil,
         totalTokensUsed: Int? = nil,
         totalImageTokensUsed: Int? = nil,
@@ -475,7 +447,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
         romanticInterest: String? = nil,
         aiProviderKind: AIProviderKind? = nil,
         storyType: StoryType? = nil,
-        aiModelName: String? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
         schemaVersion: String = RoadGame.currentSchemaVersion,
@@ -496,7 +467,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
         self.coverImageName = coverImageName
         self.coverImageData = coverImageData
         self.isComplete = isComplete
-        self.suggestedNextIdeas = suggestedNextIdeas
         self.lastResponseID = lastResponseID
         self.totalTokensUsed = totalTokensUsed
         self.totalImageTokensUsed = totalImageTokensUsed
@@ -510,7 +480,6 @@ struct RoadGame: Identifiable, Codable, Equatable {
         self.romanticInterest = romanticInterest
         self.aiProviderKind = aiProviderKind
         self.storyType = storyType
-        self.aiModelName = aiModelName
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.schemaVersion = schemaVersion

@@ -91,8 +91,11 @@ struct SillyStoryFlavor: Codable, Equatable {
     var placesKey: String = ""
     var askedAt: Date?
 
+    /// Bumped whenever the questions or `SillyStoryFlavorCheck` change, so lists saved under the old rules are asked again.
+    static let checksVersion = 2
+
     static func placesKey(for trip: Trip) -> String {
-        trip.from.trimmedText.lowercased() + "|" + trip.to.trimmedText.lowercased()
+        "v\(checksVersion)|" + trip.from.trimmedText.lowercased() + "|" + trip.to.trimmedText.lowercased()
     }
 
     /// Where a list item came from, for Markup Mode.
