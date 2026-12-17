@@ -10,6 +10,10 @@ struct SillyStoryPlayView: View {
     let casting: [String: Player?]
     /// A short game asks only the core words; the rest use their examples.
     let short: Bool
+    /// Word Countdown Timer: each word gets `wordTimerSeconds`; when time runs out a valid typed word is kept, otherwise
+    /// the slot's example is used, and play moves on. Audio Mode will need the same limit (the microphone can't stay open).
+    var timed: Bool = true
+    static let wordTimerSeconds = 20
     /// The template choices already shown on the ready screen (Markup Mode preview), so the story matches it.
     var picks: [String: String] = [:]
     var onFinished: (RoadGame, SillyStoryRenderer.Rendering) -> Void
@@ -21,6 +25,7 @@ struct SillyStoryPlayView: View {
     @State private var draft = ""
     @State private var isSaving = false
     @FocusState private var fieldFocused: Bool
+    @State private var secondsLeft = SillyStoryPlayView.wordTimerSeconds
 
     private var slots: [SillyStoryTemplate.WordSlot] { template.slots(short: short) }
     private var askedOf: [String: Player] { template.wordAssignments(players, short: short) }
@@ -35,13 +40,23 @@ struct SillyStoryPlayView: View {
                 ScrollView {
                     VStack(spacing: 18) {
                         progress
-                        if let player {
-                            PlayerAvatar(player: player, size: 72)
-                                .padding(.top, 8)
-                            Text("\(player.displayName), you're up!")
-                                .font(.wpSans(15, weight: .bold))
-                                .foregroundStyle(WPColor.tealDeep)
+                        // The player's picture on the left, the countdown on the right.
+                        HStack(alignment: .center) {
+                            if let player {
+                                VStack(spacing: 6) {
+                                    PlayerAvatar(player: player, size: 72)
+                                    Text("\(player.displayName), you're up!")
+                                        .font(.wpSans(15, weight: .bold))
+                                        .foregroundStyle(WPColor.tealDeep)
+                                }
+                            }
+                            if timed {
+                                Spacer()
+                                CountdownRing(secondsLeft: secondsLeft, total: Self.wordTimerSeconds)
+                            }
                         }
+                        .padding(.top, 8)
+                        .padding(.horizontal, timed ? 12 : 0)
                         Text(slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age)))
                             .font(.wpSerif(26, weight: .bold))
                             .foregroundStyle(WPColor.ink)
@@ -100,6 +115,17 @@ struct SillyStoryPlayView: View {
         // A "Done" bar above the keyboard closes it.
         .keyboardDoneBar(isShown: fieldFocused)
         .onAppear { fieldFocused = true }
+        // One countdown per word: restarts whenever the word changes (forward or back).
+        .task(id: index) {
+            guard timed, slot != nil else { return }
+            secondsLeft = Self.wordTimerSeconds
+            while secondsLeft > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled || isSaving { return }
+                secondsLeft -= 1
+            }
+            timeUp()
+        }
         // Usually ready already (asked when the trip was picked); the story uses whatever has arrived by the last word.
         .task {
             if let trip { _ = await flavorStore.flavor(for: trip) }
@@ -119,6 +145,13 @@ struct SillyStoryPlayView: View {
     private func next() {
         guard let slot, !cleaned.isEmpty, !isBlocked, !isSaving else { return }
         words[slot.key] = cleaned
+        advance()
+    }
+
+    /// The countdown ran out: keep what the player typed if it can be used, otherwise the host picks the example.
+    private func timeUp() {
+        guard let slot, !isSaving else { return }
+        words[slot.key] = (!cleaned.isEmpty && !isBlocked) ? cleaned : slot.example
         advance()
     }
 
@@ -160,6 +193,34 @@ struct SillyStoryPlayView: View {
         appState.addGame(game)
         index = slots.count
         onFinished(game, rendering)
+    }
+}
+
+/// The word countdown: a ring that empties over the seconds left, with the number in the middle; red for the last 5.
+private struct CountdownRing: View {
+    let secondsLeft: Int
+    let total: Int
+
+    private var urgent: Bool { secondsLeft <= 5 }
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(WPColor.line, lineWidth: 8)
+            Circle()
+                .trim(from: 0, to: CGFloat(secondsLeft) / CGFloat(max(1, total)))
+                .stroke(urgent ? WPColor.error : WPColor.amberDeep, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 1), value: secondsLeft)
+            Text("\(secondsLeft)")
+                .font(.wpSans(26, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(urgent ? WPColor.error : WPColor.ink)
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.default, value: secondsLeft)
+        }
+        .frame(width: 76, height: 76)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(secondsLeft) seconds left")
     }
 }
 

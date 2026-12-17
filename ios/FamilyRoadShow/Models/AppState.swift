@@ -44,8 +44,6 @@ final class AppState: ObservableObject {
         RoadGamePersistence.loadSolo() ?? (AppConfig.dataMode == .mock ? MockData.soloStories : [])
     }
 
-    /// Simple free-text -> proposal used for the "Continue the Story" mock.
-    @Published var pendingProposal: String = ""
     /// Set when the reader finishes a story in reading mode; the library then asks for a review if one is due
     /// (`ReviewPrompt`). Not saved: it only lasts until the library is on screen again.
     @Published var reviewAskPending = false

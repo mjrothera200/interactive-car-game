@@ -10,6 +10,8 @@ struct GameSetupView: View {
     private enum Step { case trip, players, category, play, reveal }
 
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var nav: NavCoordinator
+    @State private var confirmQuit = false
     @State private var step: Step = .trip
     @State private var selectedTripID: Trip.ID?
     @State private var selectedPlayerIDs: Set<Player.ID> = []
@@ -21,6 +23,7 @@ struct GameSetupView: View {
     @State private var spinRequest: SpinRequest?
     @State private var didStartSurprise = false
     @State private var playShort = false
+    @State private var wordTimer = true
     @State private var finished: (game: RoadGame, rendering: SillyStoryRenderer.Rendering)?
 
     /// What one spin shows: the stories on the wheel and the one it lands on.
@@ -53,13 +56,13 @@ struct GameSetupView: View {
             case .players:
                 PlayerPickerStep(selectedPlayerIDs: $selectedPlayerIDs) { step = .category }
             case .category:
-                SillyStoryCategoryStep(players: pickedPlayers, selectedCategory: $selectedCategory, quickGame: $playShort) {
+                SillyStoryCategoryStep(players: pickedPlayers, selectedCategory: $selectedCategory, quickGame: $playShort, wordTimer: $wordTimer) {
                     drawTemplate()
                 }
             case .play:
                 if let drawnTemplate {
                     SillyStoryPlayView(template: drawnTemplate, trip: selectedTrip, players: pickedPlayers,
-                                       casting: drawnCasting, short: playShort) { game, rendering in
+                                       casting: drawnCasting, short: playShort, timed: wordTimer) { game, rendering in
                         finished = (game, rendering)
                         step = .reveal
                     }
@@ -88,28 +91,55 @@ struct GameSetupView: View {
         .onAppear(perform: startSurprise)
         .navigationTitle(gameType.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(step != .trip)
+        // The top-left button leaves the whole game (back to My Games); stepping back through setup is the "‹ Trip"
+        // style link at the top of each setup step.
+        .navigationBarBackButtonHidden(true)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                if step == .reveal {
+                    Button("Done") { nav.returnToLibrary() }
+                } else {
+                    Button("Cancel") {
+                        // Words already typed would be lost, so play asks first; setup just leaves.
+                        if step == .play { confirmQuit = true } else { nav.returnToLibrary() }
+                    }
+                }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
             if let back = previousStep {
-                ToolbarItem(placement: .topBarLeading) {
+                HStack {
                     Button {
                         step = back.step
                     } label: {
                         Label(back.title, systemImage: "chevron.left")
                             .labelStyle(.titleAndIcon)
+                            .font(.wpSans(14, weight: .semibold))
+                            .foregroundStyle(WPColor.tealDeep)
                     }
+                    Spacer()
                 }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                .background(WPColor.cream)
             }
+        }
+        .confirmationDialog("Quit this game?", isPresented: $confirmQuit, titleVisibility: .visible) {
+            Button("Quit Game", role: .destructive) { nav.returnToLibrary() }
+            Button("Keep Playing", role: .cancel) {}
+        } message: {
+            Text("The words so far won't be saved.")
         }
     }
 
-    /// Where the back button goes from the current step (the trip step uses the normal back button to the catalog).
+    /// Where the in-setup back link goes from the current step. None on the trip step (Cancel leaves), during play
+    /// (Previous word steps back through the words) or at the end.
     private var previousStep: (step: Step, title: String)? {
         switch step {
         case .trip: return nil
         case .players: return (.trip, "Trip")
         case .category: return (.players, "Players")
-        case .play: return (.category, "Category")
+        case .play: return nil
         case .reveal: return nil
         }
     }

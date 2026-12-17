@@ -7,6 +7,8 @@ struct SillyStoryCategoryStep: View {
     @Binding var selectedCategory: SillyStoryCategory?
     /// A quick game asks only each story's core words.
     @Binding var quickGame: Bool
+    /// Each word has a countdown (`SillyStoryPlayView.wordTimerSeconds`); when it runs out the example word is used.
+    @Binding var wordTimer: Bool
     var onContinue: () -> Void
 
     private let library = SillyStoryTemplateLibrary.shared
@@ -45,6 +47,20 @@ struct SillyStoryCategoryStep: View {
                     .padding(12)
                     .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
                     .padding(.top, 6)
+
+                    Toggle(isOn: $wordTimer) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Word Countdown Timer")
+                                .font(.wpSans(15, weight: .bold))
+                                .foregroundStyle(WPColor.ink)
+                            Text("\(SillyStoryPlayView.wordTimerSeconds) seconds for each word, or the host picks one.")
+                                .font(.wpSans(12.5))
+                                .foregroundStyle(WPColor.inkSoft)
+                        }
+                    }
+                    .tint(WPColor.tealDeep)
+                    .padding(12)
+                    .background(WPColor.paper, in: RoundedRectangle(cornerRadius: WPMetrics.cardRadius, style: .continuous))
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
