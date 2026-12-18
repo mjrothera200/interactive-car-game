@@ -1,8 +1,8 @@
 import Foundation
 import MLXLMCommon
 
-/// Fills each trip's flavor lists (`SillyStoryFlavor`) by asking the on-device model the short list questions in
-/// `SillyStoryFlavorKind`, once per trip, and keeps the answers on this phone
+/// Fills each trip's flavor lists (`SillyStoryFlavor`) by asking the on-device model the short list questions that fit
+/// the kind of trip and the template (`SillyStoryFlavorQuestions`), each question once per trip, and keeps the answers on this phone
 /// (Application Support/FamilyRoadShow/Flavor/<trip id>.json) so the next game on the same trip starts at once.
 ///
 /// RULE 1: the model never writes story text. It only answers "List five foods Boston is known for"; every phrase is
@@ -46,27 +46,38 @@ final class SillyStoryFlavorStore: ObservableObject {
         return flavor.placesKey == SillyStoryFlavor.placesKey(for: trip) ? flavor : nil
     }
 
-    /// Starts asking in the background when this trip has no saved flavor yet (setup calls it as soon as the trip is
-    /// picked, so the answers are usually ready by the time the story is drawn).
-    func prefetch(_ trip: Trip) {
-        guard cached(for: trip) == nil, tasks[trip.id] == nil else { return }
-        Task { _ = await flavor(for: trip) }
+    /// Starts asking in the background whatever this trip (and template, once one is drawn) still needs. Setup calls
+    /// it as soon as the trip is picked, for the shared questions, and again when the spin draws a template with its
+    /// own questions; the answers are needed only when the story is filled in, after the last word.
+    func prefetch(_ trip: Trip, template: SillyStoryTemplate? = nil) {
+        if let saved = cached(for: trip), saved.unasked(for: trip, template: template).isEmpty { return }
+        Task { _ = await flavor(for: trip, template: template) }
     }
 
-    /// The flavor for `trip`: the saved one, or a fresh one asked now. `refresh` asks again even when one is saved
-    /// (Markup Mode's "Ask the model again").
-    func flavor(for trip: Trip, refresh: Bool = false) async -> SillyStoryFlavor {
-        if !refresh, let saved = cached(for: trip) { return saved }
-        if let running = tasks[trip.id] { return await running.value }
+    /// The flavor for `trip`: the saved one when it has every answer this trip and template need, otherwise the saved
+    /// one plus the missing questions asked now. `refresh` asks everything again.
+    func flavor(for trip: Trip, template: SillyStoryTemplate? = nil, refresh: Bool = false) async -> SillyStoryFlavor {
+        // One run at a time per trip (the model runs one call at a time anyway); a later call waits, then asks only
+        // what is still missing.
+        while let running = tasks[trip.id] { _ = await running.value }
+        let saved = refresh ? nil : cached(for: trip)
+        if let saved, saved.unasked(for: trip, template: template).isEmpty { return saved }
         asking.insert(trip.id)
-        let task = Task { await Self.ask(trip) }
+        let task = Task { [weak self] in
+            let flavor = await Self.ask(trip, template: template, adding: saved)
+            // Finished here, before any waiter resumes, so a waiter never sees this run as still going.
+            self?.finish(flavor, for: trip.id)
+            return flavor
+        }
         tasks[trip.id] = task
-        let flavor = await task.value
-        tasks[trip.id] = nil
-        asking.remove(trip.id)
-        flavors[trip.id] = flavor
-        save(flavor, for: trip.id)
-        return flavor
+        return await task.value
+    }
+
+    private func finish(_ flavor: SillyStoryFlavor, for id: Trip.ID) {
+        tasks[id] = nil
+        asking.remove(id)
+        flavors[id] = flavor
+        save(flavor, for: id)
     }
 
     /// Drops a deleted trip's saved flavor.
@@ -94,41 +105,52 @@ final class SillyStoryFlavorStore: ObservableObject {
     /// The most phrases kept per list (the question asks for five).
     nonisolated static let keepPerList = 5
 
-    /// Asks every question for `trip`, one after another (the model runs one call at a time).
-    static func ask(_ trip: Trip) async -> SillyStoryFlavor {
-        var flavor = SillyStoryFlavor()
+    /// Asks the questions `trip` and `template` need that `existing` hasn't answered, one after another (the model
+    /// runs one call at a time), and adds the answers to it.
+    static func ask(_ trip: Trip, template: SillyStoryTemplate?, adding existing: SillyStoryFlavor?) async -> SillyStoryFlavor {
+        var flavor = existing ?? SillyStoryFlavor()
         flavor.placesKey = SillyStoryFlavor.placesKey(for: trip)
         flavor.askedAt = Date()
         let from = LocalLLMGuard.cleanedInput(trip.from, maxLength: Trip.maxPlaceLength)
         let to = LocalLLMGuard.cleanedInput(trip.to, maxLength: Trip.maxPlaceLength)
-        flavor.modelLog.append("trip: \(trip.name) · from \"\(from)\" to \"\(to)\"")
+        let questions = flavor.unasked(for: trip, template: template)
+        let whose = template.map { " for \"\($0.title)\"" } ?? ""
+        flavor.modelLog.append("trip: \(trip.name) (\(trip.kind.label)) · from \"\(from)\" to \"\(to)\" · \(questions.count) question(s)\(whose)")
 
         #if targetEnvironment(simulator)
         flavor.modelLog.append("skipped: the on-device model doesn't run in the Simulator, so every list uses the trip's answers and the fallbacks.")
+        markAsked(questions, in: &flavor)
         return flavor
         #else
         guard DeviceCapability.meetsFreeTierHardwareRequirement else {
             flavor.modelLog.append("skipped: this device has less than \(DeviceCapability.minimumMemoryDisplayString) of memory, so every list uses the trip's answers and the fallbacks.")
+            markAsked(questions, in: &flavor)
             return flavor
         }
-        if LocalLLMGuard.screenInput(from) != nil || LocalLLMGuard.screenInput(to) != nil || to.isEmpty {
+        if LocalLLMGuard.screenInput(from) != nil || LocalLLMGuard.screenInput(to) != nil {
             flavor.modelLog.append("skipped: the trip's places can't be sent to the model, so every list uses the fallbacks.")
+            markAsked(questions, in: &flavor)
             return flavor
         }
         let started = Date()
-        for kind in SillyStoryFlavorKind.allCases {
-            let (items, log) = await askList(kind, from: from, to: to)
-            if !items.isEmpty { flavor.lists[kind] = items }
+        for (kind, question) in questions {
+            let (items, log) = await askList(kind, question: question, place: to)
+            flavor.answers[question] = items
             flavor.modelLog.append(contentsOf: log)
         }
-        flavor.modelLog.append(String(format: "all lists asked in %.1f s", Date().timeIntervalSince(started)))
+        flavor.modelLog.append(String(format: "asked in %.1f s", Date().timeIntervalSince(started)))
         return flavor
         #endif
     }
 
+    /// Records questions that couldn't be asked as answered with nothing, so they aren't tried again on every game
+    /// (their lists use the fallbacks; a changed trip or `checksVersion` asks again).
+    private static func markAsked(_ questions: [(kind: SillyStoryFlavorKind, question: String)], in flavor: inout SillyStoryFlavor) {
+        for (_, question) in questions where flavor.answers[question] == nil { flavor.answers[question] = [] }
+    }
+
     /// One list: up to two tries, keeping every phrase that passes the check, until `listSize` are kept.
-    private static func askList(_ kind: SillyStoryFlavorKind, from: String, to: String) async -> (items: [String], log: [String]) {
-        let question = kind.question(from: from, to: to)
+    private static func askList(_ kind: SillyStoryFlavorKind, question: String, place: String) async -> (items: [String], log: [String]) {
         var kept: [String] = []
         var log = ["[\(kind.rawValue)] question: \(question)"]
         for (index, temperature) in temperatures.enumerated() {
@@ -148,7 +170,7 @@ final class SillyStoryFlavorStore: ObservableObject {
             let seconds = Date().timeIntervalSince(started)
             log.append(String(format: "  try %d (temperature %.1f, %.1f s) reply: %@", index + 1, temperature, seconds,
                               raw.replacingOccurrences(of: "\n", with: " | ")))
-            let verdicts = SillyStoryFlavorCheck.check(reply: raw, kind: kind, place: to, alreadyKept: kept)
+            let verdicts = SillyStoryFlavorCheck.check(reply: raw, kind: kind, place: place, alreadyKept: kept)
             let newlyKept = verdicts.compactMap { $0.kept }
             kept.append(contentsOf: newlyKept.prefix(keepPerList - kept.count))
             log.append("    kept: " + (newlyKept.isEmpty ? "(none)" : newlyKept.joined(separator: "; ")))

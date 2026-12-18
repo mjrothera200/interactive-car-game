@@ -10,5 +10,5 @@ import Foundation
 /// include in client-side requests — so this is a plain constant rather
 /// than an obfuscated one.
 enum OpenAIProjectID {
-    static let value = "proj_zQWV8ocVWDOFOKex4IRvp4r6"
+    static let value = "proj_XOn7fhKSaTewxg1XefNyuQFD"
 }

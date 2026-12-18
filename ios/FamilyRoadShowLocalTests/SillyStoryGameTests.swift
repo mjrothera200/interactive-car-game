@@ -24,7 +24,7 @@ final class SillyStoryGameTests: XCTestCase {
     func testTheHeistReadsWellWithArticlesTypedIn() throws {
         let heist = try XCTUnwrap(SillyStoryTemplateLibrary(bundle: .main).template(id: "great-snack-heist"))
         let players = [Player(name: "Ava", age: 6)]
-        let words = ["gasStationSpot": "the slushie machine", "clothing": "a tuxedo", "animal": "owl"]
+        let words = ["stopSpot": "the slushie machine", "clothing": "a tuxedo", "animal": "owl"]
         let text = SillyStoryRenderer(template: heist, trip: nil, players: players, casting: heist.casting(players),
                                       words: words, askedOf: [:], picks: [:], flavor: SillyStoryFlavor(), short: false)
             .render().cleanText
@@ -32,6 +32,29 @@ final class SillyStoryGameTests: XCTestCase {
         XCTAssertFalse(text.contains("the the"))
         XCTAssertTrue(text.contains("wearing a tuxedo"))
         XCTAssertTrue(text.contains("It wasn't an owl at all"))
+    }
+
+    func testTheHeistReadsRightOnEveryKindOfTrip() throws {
+        let heist = try XCTUnwrap(SillyStoryTemplateLibrary(bundle: .main).template(id: "great-snack-heist"))
+        let players = [Player(name: "Ava", age: 6)]
+        for kind in TripKind.allCases {
+            let trip = Trip(kind: kind, mode: kind.modes.first ?? "", name: "Test", from: "Home", to: "Bear Mountain")
+            let text = SillyStoryRenderer(template: heist, trip: trip, players: players, casting: heist.casting(players),
+                                          words: [:], askedOf: [:], picks: [:], flavor: SillyStoryFlavor(), short: false)
+                .render().cleanText
+            XCTAssertTrue(text.contains(kind.everyone(mode: trip.mode) + " shouted"), "\(kind): \(text)")
+            XCTAssertTrue(text.contains(kind.stop(mode: trip.mode)), "\(kind)")
+            for slot in heist.wordSlots {
+                for ask in [slot.asks.young, slot.asks.middle, slot.asks.older].compactMap({ $0 }) {
+                    XCTAssertFalse(SillyStoryRenderer.fillSetup(ask, trip: trip).contains("{"), "\(kind) \(slot.key)")
+                }
+            }
+        }
+        let hike = Trip(kind: .hike, name: "Hike", from: "", to: "Bear Mountain")
+        XCTAssertEqual(SillyStoryRenderer.fillSetup("Something you find {setup.spot}.", trip: hike), "Something you find on the trail.")
+        XCTAssertFalse(SillyStoryRenderer(template: heist, trip: hike, players: players, casting: heist.casting(players),
+                                          words: [:], askedOf: [:], picks: [:], flavor: SillyStoryFlavor(), short: false)
+            .render().cleanText.contains("whole car"))
     }
 
     func testAFinishedRoundIsSavedAsACompleteGame() throws {

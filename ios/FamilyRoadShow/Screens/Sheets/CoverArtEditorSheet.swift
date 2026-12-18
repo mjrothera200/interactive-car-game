@@ -226,7 +226,7 @@ struct CoverArtEditorSheet: View {
                     .font(.wpSans(10, weight: .bold))
                     .textCase(.uppercase)
                     .foregroundStyle(WPColor.inkFaint)
-                CoverArtView(palette: story.coverPalette, coverImageName: story.coverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 12)
+                CoverArtView(palette: story.coverPalette, coverImageName: story.displayCoverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 12)
                     .frame(width: 104, height: 134)
                     .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
                 Text(story.title)
@@ -248,7 +248,7 @@ struct CoverArtEditorSheet: View {
                 ZStack {
                     CoverArtView(
                         palette: story.coverPalette,
-                        coverImageName: proposedCoverImageData == nil ? story.coverImageName : nil,
+                        coverImageName: proposedCoverImageData == nil ? story.displayCoverImageName : nil,
                         coverImageData: proposedCoverImageData ?? story.coverImageData,
                         title: proposedTitle,
                         cornerRadius: 12

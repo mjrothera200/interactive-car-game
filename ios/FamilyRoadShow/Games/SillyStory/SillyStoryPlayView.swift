@@ -57,7 +57,7 @@ struct SillyStoryPlayView: View {
                         }
                         .padding(.top, 8)
                         .padding(.horizontal, timed ? 12 : 0)
-                        Text(slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age)))
+                        Text(SillyStoryRenderer.fillSetup(slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age)), trip: trip))
                             .font(.wpSerif(26, weight: .bold))
                             .foregroundStyle(WPColor.ink)
                             .multilineTextAlignment(.center)
@@ -128,7 +128,7 @@ struct SillyStoryPlayView: View {
         }
         // Usually ready already (asked when the trip was picked); the story uses whatever has arrived by the last word.
         .task {
-            if let trip { _ = await flavorStore.flavor(for: trip) }
+            if let trip { _ = await flavorStore.flavor(for: trip, template: template) }
         }
     }
 

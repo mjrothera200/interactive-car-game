@@ -22,7 +22,7 @@ enum NowPlayingArtwork {
     static func artwork(for story: RoadGame) -> MPMediaItemArtwork? {
         let key = [
             story.id.uuidString,
-            story.coverImageName ?? "",
+            story.displayCoverImageName ?? "",
             String(story.coverImageData?.count ?? 0),
             story.coverPalette.rawValue,
         ].joined(separator: "|")
@@ -67,7 +67,7 @@ enum NowPlayingArtwork {
             CoverArtLog.log("cover_decode_failed_for_display", story: story.id, type: story.storyType, essential: true,
                             "UIImage could not read the saved cover for \(surface); falling back to the stock cover; \(CoverArtLog.describePicture(data))")
         }
-        if let name = story.coverImageName, let image = UIImage(named: name) {
+        if let name = story.displayCoverImageName, let image = UIImage(named: name) {
             return image
         }
         let renderer = ImageRenderer(

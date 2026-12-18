@@ -22,7 +22,7 @@ struct SillyStoryAudioPlay {
 
     /// The ask on screen and in the host's mouth, worded for the player's age.
     func ask(for slot: SillyStoryTemplate.WordSlot) -> String {
-        slot.asks.text(for: SillyStoryTemplate.band(forAge: askedOf[slot.key]?.age))
+        SillyStoryRenderer.fillSetup(slot.asks.text(for: SillyStoryTemplate.band(forAge: askedOf[slot.key]?.age)), trip: trip)
     }
 
     /// "Ava, give me an animal, like a llama or a shark!"

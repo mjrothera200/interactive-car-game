@@ -2,16 +2,12 @@
 // Regenerate this whole file (both arrays together) whenever the key
 // rotates; an obfuscated array from one run is only valid with the salt
 // array from that SAME run.
+
 import Foundation
 
-/// Holds the OpenAI API key as two obfuscated byte arrays rather than a
-/// plaintext string literal, so the key doesn't show up verbatim to a
-/// casual `strings` scan of the compiled binary or a skim of a diff/PR.
-/// A separate provider from `ClaudeAPIKeyProvider` (which holds the other
-/// service's key) — keeping each provider's key in its own generated file
-/// means regenerating or rotating one never risks touching the other. Both
-/// are kept side by side for now; which one actually powers story
-/// generation is still an open decision.
+/// Holds the story-generation API key as two obfuscated byte arrays rather
+/// than a plaintext string literal, so the key doesn't show up verbatim to
+/// a casual `strings` scan of the compiled binary or a skim of a diff/PR.
 ///
 /// This is OBFUSCATION, not real security: the key still becomes a
 /// plaintext `String` in memory the moment `decode()` is called, and
@@ -25,39 +21,25 @@ enum OpenAIAPIKeyProvider {
     /// Key bytes XORed with `salt`. Only valid paired with the `salt`
     /// array below, from the same run of the generator script.
     private static let obfuscated: [UInt8] = [
-        199, 241, 250, 26, 19, 200, 239, 55, 64, 105, 145, 144,
-        29, 212, 191, 94, 206, 236, 254, 210, 172, 226, 251, 33,
-        254, 113, 200, 239, 155, 151, 148, 169, 109, 67, 165, 63,
-        21, 108, 27, 32, 238, 249, 47, 69, 109, 42, 141, 4,
-        206, 145, 172, 206, 232, 128, 148, 234, 209, 170, 17, 207,
-        51, 224, 72, 181, 27, 74, 55, 79, 194, 212, 22, 216,
-        53, 130, 82, 3, 146, 49, 132, 255, 11, 249, 189, 198,
-        215, 61, 224, 76, 130, 237, 171, 229, 108, 76, 248, 223,
-        107, 178, 204, 228, 78, 121, 252, 126, 182, 245, 50, 85,
-        214, 15, 106, 55, 84, 136, 116, 40, 235, 238, 70, 43,
-        36, 136, 65, 219, 128, 205, 238, 40, 118, 145, 247, 73,
-        170, 84, 217, 165, 82, 90, 38, 161, 81, 15, 206, 160,
-        234, 23, 10, 163, 148, 159, 138, 3, 52, 12, 223, 15,
-        134, 53, 31, 120, 158, 1, 208, 159, 31, 124, 20,
+        167, 85, 135, 186, 30, 127, 248, 215, 32, 99, 128, 204,
+        105, 104, 48, 105, 199, 92, 241, 193, 198, 146, 44, 119,
+        37, 66, 228, 51, 156, 181, 196, 171, 14, 112, 104, 253,
+        139, 1, 82, 251, 105, 175, 39, 20, 223, 252, 27, 67,
+        74, 63, 219, 99, 234, 246, 238, 222, 91, 121, 140, 38,
+        230, 4, 214, 55, 240, 253, 122, 246, 118, 158, 122, 199,
+        94, 146, 22, 201, 28, 223, 57, 202,
     ]
 
     /// One-time-pad salt, the same length as the key. Regenerated on every
     /// run of the script — never reused across keys or across runs.
     private static let salt: [UInt8] = [
-        180, 154, 215, 105, 101, 171, 142, 84, 35, 29, 188, 162,
-        69, 146, 244, 20, 145, 130, 140, 183, 219, 184, 168, 68,
-        191, 73, 146, 138, 204, 226, 240, 156, 53, 13, 147, 10,
-        36, 91, 113, 127, 158, 180, 72, 61, 55, 96, 199, 99,
-        184, 203, 243, 253, 189, 203, 236, 154, 164, 195, 72, 130,
-        103, 176, 125, 251, 114, 2, 103, 56, 144, 176, 115, 185,
-        0, 239, 48, 112, 200, 69, 201, 156, 58, 155, 255, 156,
-        230, 105, 211, 14, 238, 143, 192, 163, 38, 57, 146, 239,
-        17, 139, 155, 189, 58, 50, 177, 58, 215, 188, 80, 55,
-        188, 57, 89, 127, 38, 196, 14, 16, 147, 154, 3, 105,
-        87, 165, 14, 142, 243, 190, 180, 71, 62, 200, 179, 17,
-        198, 24, 191, 196, 40, 32, 94, 249, 53, 110, 175, 240,
-        133, 37, 92, 201, 241, 207, 184, 108, 70, 62, 179, 72,
-        199, 6, 78, 72, 170, 118, 159, 253, 40, 19, 85,
+        136, 0, 244, 223, 108, 12, 215, 186, 65, 23, 244, 164,
+        12, 31, 66, 6, 179, 52, 148, 179, 167, 189, 104, 24,
+        70, 55, 137, 86, 242, 193, 183, 132, 106, 21, 30, 210,
+        226, 111, 38, 158, 27, 206, 68, 96, 182, 138, 126, 110,
+        57, 75, 180, 17, 147, 217, 129, 170, 51, 28, 254, 9,
+        137, 102, 176, 66, 131, 158, 27, 130, 19, 193, 27, 183,
+        55, 205, 125, 172, 101, 241, 73, 179,
     ]
 
     /// Reverses the XOR to recover the plaintext key. Deliberately
@@ -67,7 +49,7 @@ enum OpenAIAPIKeyProvider {
     static func decode() -> String {
         precondition(
             obfuscated.count == salt.count,
-            "OpenAIAPIKeyProvider: obfuscated/salt length mismatch — these two arrays must come from the same generator run"
+            "APIKeyProvider: obfuscated/salt length mismatch — these two arrays must come from the same generator run"
         )
         let bytes = zip(obfuscated, salt).map { $0 ^ $1 }
         return String(decoding: bytes, as: UTF8.self)

@@ -6,7 +6,6 @@ struct ShareExportSheet: View {
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
-    @State private var scope: Scope = .wholeStory
     @State private var showShareCover = false
 
     @State private var pdfURL: URL?
@@ -14,12 +13,6 @@ struct ShareExportSheet: View {
     @State private var exportError: String?
     /// Markup Mode: the game's saved markup and log as a .txt file, for checking a template.
     @State private var markupURL: URL?
-
-    private enum Scope: String, CaseIterable, Identifiable, Hashable {
-        case wholeStory = "Whole Story"
-        case thisChapter = "This Chapter"
-        var id: String { rawValue }
-    }
 
     private var story: RoadGame? { appState.story(with: storyID) }
 
@@ -46,12 +39,7 @@ struct ShareExportSheet: View {
 
                 ScrollView {
                     VStack(spacing: 20) {
-                        Picker("Scope", selection: $scope) {
-                            ForEach(Scope.allCases) { s in Text(s.rawValue).tag(s) }
-                        }
-                        .pickerStyle(.segmented)
-
-                        CoverArtView(palette: story.coverPalette, coverImageName: story.coverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 12)
+                        CoverArtView(palette: story.coverPalette, coverImageName: story.displayCoverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 12)
                             .frame(width: 120, height: 155)
                             .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
 
@@ -168,7 +156,9 @@ struct ShareExportSheet: View {
     /// `.task` as soon as this sheet appears, so by the time the reader
     /// reaches for "Export PDF" it's normally already sitting there ready.
     private func preparePDF() async {
-        guard let story else { return }
+        guard var story else { return }
+        // The PDF is drawn off the main thread, so the default cover is looked up here first.
+        story.coverImageName = story.displayCoverImageName
         isPreparingPDF = true
         exportError = nil
 

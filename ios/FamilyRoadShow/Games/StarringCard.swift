@@ -55,7 +55,7 @@ struct GameIntroSheet: View {
                             .foregroundStyle(WPColor.ink)
                             .multilineTextAlignment(.center)
                         if let trip = game.tripID.flatMap({ trips.trip(id: $0) }) {
-                            Label(trip.name, systemImage: "car.fill")
+                            Label(trip.name, systemImage: trip.kind.systemImage)
                                 .font(.wpSans(13.5, weight: .semibold))
                                 .foregroundStyle(WPColor.inkSoft)
                         }

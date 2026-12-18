@@ -17,7 +17,7 @@ struct MyTripsView: View {
             Button {
                 showNewTrip = true
             } label: {
-                Label("Add a trip or everyday drive", systemImage: "plus.circle.fill")
+                Label("Add a trip: road trip, commute, workout or hike", systemImage: "plus.circle.fill")
                     .font(.wpSans(15, weight: .semibold))
                     .foregroundStyle(WPColor.amberDeep)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +38,7 @@ struct MyTripsView: View {
 
             ForEach(store.trips) { trip in
                 HStack(spacing: 12) {
-                    Image(systemName: "car.fill")
+                    Image(systemName: trip.kind.systemImage)
                         .font(.system(size: 18))
                         .foregroundStyle(WPColor.tealDeep)
                         .frame(width: 28)

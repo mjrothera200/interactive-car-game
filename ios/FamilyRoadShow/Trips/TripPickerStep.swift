@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Setup step 1: pick a saved trip or add a new one. "Add a trip" stays at the top; saved trips follow, the most
-/// recently played listed (and selected) first. A trip can be a road trip or an everyday drive (school run, commute).
+/// recently played listed (and selected) first. A trip can be a road trip, a commute, a workout or a hike (`TripKind`).
 struct TripPickerStep: View {
     @Binding var selectedTripID: Trip.ID?
     var onContinue: () -> Void
@@ -23,8 +23,8 @@ struct TripPickerStep: View {
                         .font(.wpSerif(26, weight: .bold))
                         .foregroundStyle(WPColor.ink)
                     Text(store.trips.isEmpty
-                         ? "A trip can be a big road trip or an everyday drive, like the school run or your commute. Add it once and every game can use it."
-                         : "Pick the drive you're on, or add a new one. Everyday drives like the school run count too.")
+                         ? "A trip can be a road trip, your daily commute, a workout or a hike. Add it once and every game can use it."
+                         : "Pick the one you're on now, or add a new one: road trip, commute, workout or hike.")
                         .font(.wpSans(13.5))
                         .foregroundStyle(WPColor.inkSoft)
                         .padding(.bottom, 4)
@@ -32,7 +32,7 @@ struct TripPickerStep: View {
                     Button {
                         showNewTrip = true
                     } label: {
-                        Label("Add a trip or everyday drive", systemImage: "plus.circle.fill")
+                        Label("Add a trip: road trip, commute, workout or hike", systemImage: "plus.circle.fill")
                             .font(.wpSans(15, weight: .semibold))
                             .foregroundStyle(WPColor.amberDeep)
                             .frame(maxWidth: .infinity, alignment: .leading)

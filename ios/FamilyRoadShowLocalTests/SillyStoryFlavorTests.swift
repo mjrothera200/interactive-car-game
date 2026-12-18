@@ -2,6 +2,7 @@ import XCTest
 @testable import FamilyRoadShow
 
 /// The checks on the on-device model's trip flavor answers (`SillyStoryFlavorCheck`): plain string work, no model.
+@MainActor
 final class SillyStoryFlavorTests: XCTestCase {
     private func kept(_ reply: String, _ kind: SillyStoryFlavorKind, place: String = "Boston") -> [String] {
         SillyStoryFlavorCheck.check(reply: reply, kind: kind, place: place, alreadyKept: []).compactMap(\.kept)
@@ -49,19 +50,83 @@ final class SillyStoryFlavorTests: XCTestCase {
     }
 
     func testATripAnswerThatDoesntReadWellGoesAfterTheModels() {
-        var flavor = SillyStoryFlavor()
-        flavor.lists[.activities] = ["sailing on a boat tour"]
         let trip = Trip(name: "Florida", from: "Maryland", to: "Florida", activities: ["Beach", "fishing off the pier"])
+        var flavor = SillyStoryFlavor()
+        flavor.answers[question(.activities, trip)] = ["sailing on a boat tour"]
         XCTAssertEqual(flavor.items(.activities, trip: trip).prefix(3), ["fishing off the pier", "sailing on a boat tour", "Beach"])
     }
 
     func testModelListsComeAfterTheTripsOwnAnswersAndBeforeFallbacks() {
-        var flavor = SillyStoryFlavor()
-        flavor.lists[.activities] = ["riding the Swan Boats"]
         let trip = Trip(name: "Boston", from: "Albany", to: "Boston", activities: ["visiting Grandma"])
+        var flavor = SillyStoryFlavor()
+        flavor.answers[question(.activities, trip)] = ["riding the Swan Boats"]
         let items = flavor.sourcedItems(.activities, trip: trip)
         XCTAssertEqual(items.prefix(2).map(\.text), ["visiting Grandma", "riding the Swan Boats"])
         XCTAssertEqual(items.prefix(3).map(\.source), [.trip, .model, .fallback])
-        XCTAssertEqual(SillyStoryFlavor.placesKey(for: trip), "v\(SillyStoryFlavor.checksVersion)|albany|boston")
+        XCTAssertEqual(SillyStoryFlavor.placesKey(for: trip), "v\(SillyStoryFlavor.checksVersion)|roadTrip|albany|boston")
+    }
+
+    // MARK: - Questions by kind of trip
+
+    private func question(_ kind: SillyStoryFlavorKind, _ trip: Trip, template: SillyStoryTemplate? = nil) -> String {
+        SillyStoryFlavorQuestions.questions(for: trip, template: template).first { $0.kind == kind }?.question ?? ""
+    }
+
+    func testTheSharedQuestionFileHasEveryListForEveryOtherKindOfTrip() {
+        let shared = SillyStoryFlavorQuestions.shared
+        XCTAssertEqual(SillyStoryTemplateLibrary.flavorQuestionProblems(shared, label: "shared"), [])
+        for tripKind in TripKind.allCases where tripKind != .roadTrip {
+            for kind in SillyStoryFlavorKind.allCases {
+                XCTAssertNotNil(shared[tripKind.rawValue]?[kind.rawValue], "\(tripKind.rawValue).\(kind.rawValue)")
+            }
+        }
+    }
+
+    func testEachKindOfTripAsksItsOwnQuestions() {
+        let road = Trip(name: "Boston", from: "Albany", to: "Boston")
+        let commute = Trip(kind: .commute, name: "School run", from: "Home", to: "Lincoln Elementary")
+        XCTAssertTrue(question(.roadsideSights, road).contains("car window"))
+        XCTAssertTrue(question(.roadsideSights, commute).contains("from Home to Lincoln Elementary"))
+        XCTAssertNotEqual(question(.foods, road), question(.foods, commute))
+        // Fallbacks follow the kind of trip too.
+        XCTAssertEqual(SillyStoryFlavor().items(.foods, trip: commute).first, "a peanut butter sandwich")
+        XCTAssertEqual(SillyStoryFlavor().items(.foods, trip: road).first, SillyStoryFlavorKind.foods.fallbacks.first)
+    }
+
+    func testAQuestionNeedingAnEmptyPlaceIsntAsked() {
+        let workout = Trip(kind: .workout, name: "Morning run", from: "", to: "")
+        let asked = SillyStoryFlavorQuestions.questions(for: workout, template: nil)
+        XCTAssertFalse(asked.contains { $0.question.contains("{") })
+        XCTAssertFalse(asked.contains { $0.kind == .roadsideSights }, "the workout sights question needs {to}")
+        XCTAssertGreaterThanOrEqual(SillyStoryFlavor().items(.roadsideSights, trip: workout).count, SillyStoryFlavorKind.listSize)
+    }
+
+    func testATemplatesOwnQuestionWinsAndGetsItsOwnAnswers() throws {
+        var template = try XCTUnwrap(SillyStoryTemplateLibrary.shared.templates.first)
+        template.flavorQuestions = ["hike": ["animals": SillyStoryFlavorQuestion(
+            question: "List five animals a detective might track at {to}.",
+            fallbacks: ["a sneaky fox", "a guilty-looking raccoon", "a nosy owl"])]]
+        XCTAssertEqual(SillyStoryTemplateLibrary.flavorQuestionProblems(template.flavorQuestions ?? [:], label: "t"), [])
+        let hike = Trip(kind: .hike, name: "Falls trail", from: "", to: "Taughannock Falls")
+        let own = question(.animals, hike, template: template)
+        XCTAssertEqual(own, "List five animals a detective might track at Taughannock Falls.")
+        XCTAssertNotEqual(own, question(.animals, hike), "without the template, the shared hike question")
+        var flavor = SillyStoryFlavor()
+        flavor.answers[question(.animals, hike)] = ["a chipmunk"]
+        XCTAssertEqual(flavor.unasked(for: hike, template: template).map(\.kind).filter { $0 == .animals }, [.animals])
+        XCTAssertEqual(flavor.items(.animals, trip: hike, template: template).first, "a sneaky fox")
+        flavor.answers[own] = ["a muddy moose"]
+        XCTAssertEqual(flavor.items(.animals, trip: hike, template: template).first, "a muddy moose")
+        XCTAssertEqual(flavor.items(.animals, trip: hike).first, "a chipmunk")
+    }
+
+    func testBadTemplateQuestionsAreCaught() {
+        let bad: SillyStoryFlavorQuestionSet = [
+            "spaceTrip": [:],
+            "hike": ["snacks": SillyStoryFlavorQuestion(question: "x", fallbacks: ["a", "b", "c"]),
+                     "foods": SillyStoryFlavorQuestion(question: "Foods at {place}", fallbacks: ["trail mix"])]
+        ]
+        let problems = SillyStoryTemplateLibrary.flavorQuestionProblems(bad, label: "t")
+        XCTAssertEqual(problems.count, 4, problems.joined(separator: "\n"))
     }
 }

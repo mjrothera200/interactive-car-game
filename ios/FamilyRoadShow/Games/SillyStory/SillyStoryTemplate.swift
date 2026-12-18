@@ -16,7 +16,10 @@ import Foundation
 ///   {word.<key>}        a player's word
 ///   {flavor.<kind>N}    item N (1 to 3) of a trip flavor list, such as {flavor.foods1}
 ///   {pick.<key>}        one of the template's `choices`
-///   {setup.<key>}       the trip itself: tripName, from, to, car
+///   {setup.<key>}       the trip itself: tripName, from, to, car (or ride), and words that fit the kind of trip:
+///                       went ("drove", "rode the bus", "hiked"), spot ("in the back seat", "on the trail"),
+///                       everyone ("the whole car", "everyone on the trail"), stop ("the next rest stop", "the next
+///                       trail marker"). {setup.…} also works in a word's asks.
 /// `{a:…}` in front of any of these adds "a" or "an" to match the word (`{a:word.animal}` gives "an owl").
 struct SillyStoryTemplate: Codable, Identifiable, Equatable {
     /// Bumped only when the file format changes in a way older code can't read.
@@ -41,6 +44,10 @@ struct SillyStoryTemplate: Codable, Identifiable, Equatable {
     var choices: [String: [String]]
     /// The story, one string per paragraph, with placeholders.
     var story: [String]
+    /// Optional: this template's own trip flavor questions, by kind of trip, then by list, for a list it wants asked
+    /// differently ("List five things a detective might find in {to}"). Anything not given uses the shared questions
+    /// (`Resources/SillyStoryFlavorQuestions.json`, then the built-in road trip ones). See `SillyStoryFlavorQuestions`.
+    var flavorQuestions: SillyStoryFlavorQuestionSet?
 
     struct CastMember: Codable, Equatable {
         var key: String
@@ -127,7 +134,9 @@ struct SillyStoryPlaceholder: Equatable, Hashable {
     var withArticle: Bool
 
     /// The keys `{setup.…}` may use.
-    static let setupKeys: Set<String> = ["tripName", "from", "to", "car"]
+    /// The trip-type words (ride, went, spot, everyone, stop) change with the kind of trip (`TripKind`), so one story
+    /// reads right on a road trip, a commute, a workout or a hike.
+    static let setupKeys: Set<String> = ["tripName", "from", "to", "car", "ride", "went", "spot", "everyone", "stop"]
 
     /// For `{flavor.foods2}`: the list and the item number (1-based); nil when the key isn't a valid flavor key.
     static func flavorKey(_ key: String) -> (kind: SillyStoryFlavorKind, index: Int)? {

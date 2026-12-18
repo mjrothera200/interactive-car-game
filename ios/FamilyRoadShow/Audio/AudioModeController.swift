@@ -47,6 +47,8 @@ final class AudioModeController: ObservableObject {
 
     // Silly Story host (see the "Silly Story host" section).
     private var play: SillyStoryAudioPlay?
+    /// The bundled cover for the game being hosted (its category or game cover), shown faintly behind the host screen.
+    var hostCoverName: String? { play?.template.coverName }
     private var playWords: [String: String] = [:]
     private var playIndex = 0
     private var playRetries = 0
@@ -306,7 +308,8 @@ final class AudioModeController: ObservableObject {
                 chapterTitle: "Collecting silly words",
                 chapterNumber: 1,
                 totalChapters: 1,
-                albumLine: hostWordNumber > 0 ? "Word \(hostWordNumber) of \(hostWordCount)" : "Silly Story"
+                albumLine: hostWordNumber > 0 ? "Word \(hostWordNumber) of \(hostWordCount)" : "Silly Story",
+                artwork: NowPlayingArtwork.placeholder(coverName: play.template.coverName)
             )
             return
         }
@@ -456,6 +459,9 @@ final class AudioModeController: ObservableObject {
     private func startHosting() {
         guard let play else { return }
         withAnimation { screen = .hosting }
+        // Usually ready already (asked when the trip was picked and the story drawn); the story uses whatever has
+        // arrived by the last word.
+        if let trip = play.trip { SillyStoryFlavorStore.shared.prefetch(trip, template: play.template) }
         voice.setNarrationGenre(nil)
         voice.prerenderNarration(play.linesToPrepare)
         refreshNowPlayingInfo()

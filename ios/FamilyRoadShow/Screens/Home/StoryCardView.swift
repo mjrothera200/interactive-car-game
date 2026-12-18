@@ -5,7 +5,7 @@ struct StoryCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CoverArtView(palette: story.coverPalette, coverImageName: story.coverImageName, coverImageData: story.coverImageData, title: story.title)
+            CoverArtView(palette: story.coverPalette, coverImageName: story.displayCoverImageName, coverImageData: story.coverImageData, title: story.title)
                 .aspectRatio(0.78, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) { statusBadge.padding(8) }
 

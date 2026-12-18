@@ -1,55 +1,83 @@
 import UIKit
 
-/// Renders a story to a paginated PDF for "Export PDF"/"Print" in
-/// `ShareExportSheet`.
+/// Renders a game to a PDF for "Export PDF" and "Print" in `ShareExportSheet`. Always free (the paid keepsakes are
+/// separate pictures).
 ///
-/// Page 1 is a cover — the story's art (if any) and its title, unnumbered.
-/// Every page after that is real story text, numbered starting at 1. The
-/// text flows continuously: fragment boundaries are a reading-navigation
-/// convenience and have no bearing on where a PDF page breaks — a chapter's
-/// fragments are simply concatenated and laid out as one continuous body,
-/// wrapping onto as many pages as it needs. The one place a page break is
-/// forced rather than following naturally from the text is a new chapter,
-/// which always starts on a fresh page (with a heading, and a raised first
-/// letter echoing the Reading Pane's chapter-opening treatment) even if
-/// there was room left on the previous chapter's last page.
+/// A game fits on one page: the cover art and title at the top, the story right under them. A longer text simply
+/// continues onto more pages (numbered then). Paragraphs are separated by a little space, not blank lines. A game with
+/// more than one chapter gets a small heading for each; a one-chapter game (every Silly Story) shows none.
 enum StoryPDFExporter {
     private static let pageWidth: CGFloat = 612   // US Letter @ 72pt/in
     private static let pageHeight: CGFloat = 792
-    private static let marginTop: CGFloat = 72
-    private static let marginBottom: CGFloat = 64
+    private static let marginTop: CGFloat = 48
+    private static let marginBottom: CGFloat = 54
     private static let marginLeft: CGFloat = 64
     private static let marginRight: CGFloat = 64
     private static let contentWidth: CGFloat = pageWidth - marginLeft - marginRight
     private static let contentBottom: CGFloat = pageHeight - marginBottom
 
-    /// Belt-and-suspenders against a runaway loop if some future change
-    /// ever produces a text container too small to fit even one line —
-    /// TextKit would otherwise keep handing back empty ranges forever.
-    private static let maxPagesPerChapter = 500
+    /// Belt-and-suspenders against a runaway loop if a text container is ever too small to fit even one line.
+    private static let maxPages = 500
 
     static func makePDF(for story: RoadGame) -> Data? {
         let bounds = CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight)
         let renderer = UIGraphicsPDFRenderer(bounds: bounds)
+        let storage = NSTextStorage(attributedString: bodyText(for: story))
+        let layoutManager = NSLayoutManager()
+        storage.addLayoutManager(layoutManager)
+        let totalGlyphs = layoutManager.numberOfGlyphs
+
+        // Lay the pages out first, so the page numbers are only drawn when there is more than one page.
+        var containers: [(container: NSTextContainer, top: CGFloat)] = []
+        var consumed = 0
+        let firstTop = headerHeight(for: story)
+        repeat {
+            let top = containers.isEmpty ? firstTop : marginTop
+            let container = NSTextContainer(size: CGSize(width: contentWidth, height: max(0, contentBottom - top)))
+            container.lineFragmentPadding = 0
+            layoutManager.addTextContainer(container)
+            let range = layoutManager.glyphRange(for: container)
+            containers.append((container, top))
+            consumed = NSMaxRange(range)
+            if range.length == 0 { break }
+        } while consumed < totalGlyphs && containers.count < maxPages
 
         return renderer.pdfData { context in
-            context.beginPage()
-            drawCoverPage(story: story)
-
-            var pageNumber = 0
-            for (chapterIndex, chapter) in story.chapters.enumerated() {
-                pageNumber = drawChapter(chapter, chapterIndex: chapterIndex, startingAt: pageNumber, in: context)
+            for (index, page) in containers.enumerated() {
+                context.beginPage()
+                if index == 0 { drawHeader(story: story) }
+                let range = layoutManager.glyphRange(for: page.container)
+                let origin = CGPoint(x: marginLeft, y: page.top)
+                layoutManager.drawBackground(forGlyphRange: range, at: origin)
+                layoutManager.drawGlyphs(forGlyphRange: range, at: origin)
+                if containers.count > 1 { drawFooter(pageNumber: index + 1) }
             }
         }
     }
 
-    // MARK: - Cover page
+    // MARK: - Header (art and title)
 
-    private static func drawCoverPage(story: RoadGame) {
-        let artWidth: CGFloat = min(260, contentWidth)
-        let artHeight = artWidth * (216.0 / 168.0) // same aspect ratio as CoverArtView's frame
-        let artRect = CGRect(x: (pageWidth - artWidth) / 2, y: 130, width: artWidth, height: artHeight)
+    private static let artWidth: CGFloat = 130
+    private static var artHeight: CGFloat { artWidth * (216.0 / 168.0) } // CoverArtView's aspect ratio
+    private static var artRect: CGRect { CGRect(x: (pageWidth - artWidth) / 2, y: marginTop, width: artWidth, height: artHeight) }
 
+    private static var titleAttributes: [NSAttributedString.Key: Any] {
+        [.font: serifFont(size: 22, weight: .semibold),
+         .foregroundColor: WPPDFColor.ink,
+         .paragraphStyle: paragraphStyle(alignment: .center, lineSpacing: 3)]
+    }
+
+    private static func titleRect(for story: RoadGame) -> CGRect {
+        let bounding = (story.title as NSString).boundingRect(
+            with: CGSize(width: contentWidth, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin], attributes: titleAttributes, context: nil)
+        return CGRect(x: marginLeft, y: artRect.maxY + 16, width: contentWidth, height: ceil(bounding.height))
+    }
+
+    /// Where the story starts on page 1.
+    private static func headerHeight(for story: RoadGame) -> CGFloat { titleRect(for: story).maxY + 20 }
+
+    private static func drawHeader(story: RoadGame) {
         if let data = story.coverImageData, let image = UIImage(data: data) {
             drawImageAspectFill(image, in: artRect, cornerRadius: 10)
         } else if let name = story.coverImageName, let image = UIImage(named: name) {
@@ -57,128 +85,48 @@ enum StoryPDFExporter {
         } else {
             drawGradientPlaceholder(palette: story.coverPalette, in: artRect, cornerRadius: 10)
         }
-
-        let titleFont = serifFont(size: 27, weight: .semibold)
-        let titleAttrs: [NSAttributedString.Key: Any] = [
-            .font: titleFont,
-            .foregroundColor: WPPDFColor.ink,
-            .paragraphStyle: paragraphStyle(alignment: .center, lineSpacing: 4)
-        ]
-        let titleRect = CGRect(x: marginLeft, y: artRect.maxY + 40, width: contentWidth, height: 140)
-        (story.title as NSString).draw(with: titleRect, options: [.usesLineFragmentOrigin], attributes: titleAttrs, context: nil)
+        (story.title as NSString).draw(with: titleRect(for: story), options: [.usesLineFragmentOrigin],
+                                       attributes: titleAttributes, context: nil)
     }
 
-    // MARK: - Chapter body
+    // MARK: - Body
 
-    /// Draws one chapter starting on a brand-new page, continuing onto as
-    /// many further pages as its (continuous, fragment-boundary-free) text
-    /// needs. Returns the running page number after the last page drawn for
-    /// this chapter, so the next chapter's numbering picks up correctly.
-    @discardableResult
-    private static func drawChapter(_ chapter: Chapter, chapterIndex: Int, startingAt startPageNumber: Int, in context: UIGraphicsPDFRendererContext) -> Int {
-        let bodyText = chapter.fragments.map(\.text).joined(separator: "\n\n")
-        let storage = NSTextStorage(attributedString: chapterAttributedString(bodyText))
-        let layoutManager = NSLayoutManager()
-        storage.addLayoutManager(layoutManager)
-        let totalGlyphs = layoutManager.numberOfGlyphs
-
-        var pageNumber = startPageNumber
-        var isFirstPageOfChapter = true
-        var consumedGlyphs = 0
-        var pagesDrawnForChapter = 0
-
-        repeat {
-            context.beginPage()
-            pageNumber += 1
-            pagesDrawnForChapter += 1
-
-            let contentTop: CGFloat
-            if isFirstPageOfChapter {
-                contentTop = drawChapterHeading(chapterIndex: chapterIndex, title: chapter.title)
-            } else {
-                contentTop = marginTop
-            }
-
-            let containerSize = CGSize(width: contentWidth, height: max(0, contentBottom - contentTop))
-            let container = NSTextContainer(size: containerSize)
-            container.lineFragmentPadding = 0
-            layoutManager.addTextContainer(container)
-
-            let glyphRange = layoutManager.glyphRange(for: container)
-            layoutManager.drawBackground(forGlyphRange: glyphRange, at: CGPoint(x: marginLeft, y: contentTop))
-            layoutManager.drawGlyphs(forGlyphRange: glyphRange, at: CGPoint(x: marginLeft, y: contentTop))
-
-            drawFooter(pageNumber: pageNumber)
-
-            consumedGlyphs = NSMaxRange(glyphRange)
-            isFirstPageOfChapter = false
-
-            if glyphRange.length == 0 { break } // nothing more fit — avoid spinning forever
-        } while consumedGlyphs < totalGlyphs && pagesDrawnForChapter < maxPagesPerChapter
-
-        return pageNumber
-    }
-
-    /// Draws the "Chapter N" eyebrow and title at the top of a chapter's
-    /// first page, matching `StoryReadingView.chapterOpening`'s treatment,
-    /// and returns the y-coordinate where the body text should start.
-    private static func drawChapterHeading(chapterIndex: Int, title: String) -> CGFloat {
-        let eyebrowFont = sansFont(size: 12, weight: .bold)
-        let eyebrowAttrs: [NSAttributedString.Key: Any] = [
-            .font: eyebrowFont,
-            .foregroundColor: WPPDFColor.amberDeep,
-            .kern: 1.4
-        ]
-        let eyebrowText = "CHAPTER \(chapterIndex + 1)"
-        let eyebrowRect = CGRect(x: marginLeft, y: marginTop, width: contentWidth, height: 16)
-        (eyebrowText as NSString).draw(in: eyebrowRect, withAttributes: eyebrowAttrs)
-
-        let titleFont = serifFont(size: 22, weight: .semibold)
-        let titleAttrs: [NSAttributedString.Key: Any] = [
-            .font: titleFont,
-            .foregroundColor: WPPDFColor.ink,
-            .paragraphStyle: paragraphStyle(alignment: .left, lineSpacing: 3)
-        ]
-        let titleTop = eyebrowRect.maxY + 8
-        let titleBoundingRect = (title as NSString).boundingRect(
-            with: CGSize(width: contentWidth, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin],
-            attributes: titleAttrs,
-            context: nil
-        )
-        let titleRect = CGRect(x: marginLeft, y: titleTop, width: contentWidth, height: ceil(titleBoundingRect.height))
-        (title as NSString).draw(with: titleRect, options: [.usesLineFragmentOrigin], attributes: titleAttrs, context: nil)
-
-        return titleRect.maxY + 28
-    }
-
-    /// Builds one chapter's continuous body text as a single attributed
-    /// string, with its very first character enlarged and tinted — a
-    /// "raised initial" echoing (not pixel-matching — CoreText/TextKit
-    /// can't wrap body text around a multi-line drop cap the way the
-    /// Reading Pane's `HStack`-based approach fakes it) the oversized
-    /// amber first letter `StoryReadingView.fragmentBody` shows at the
-    /// start of a chapter.
-    private static func chapterAttributedString(_ text: String) -> NSAttributedString {
+    /// The whole game as one attributed string: each paragraph once (blank lines dropped), a raised first letter, and
+    /// chapter headings only when there is more than one chapter.
+    private static func bodyText(for story: RoadGame) -> NSAttributedString {
         let bodyFont = serifFont(size: 12.5)
-        let style = paragraphStyle(alignment: .left, lineSpacing: 6, paragraphSpacing: 12)
-
-        let attributed = NSMutableAttributedString(string: text, attributes: [
+        let bodyAttrs: [NSAttributedString.Key: Any] = [
             .font: bodyFont,
             .foregroundColor: WPPDFColor.ink,
-            .paragraphStyle: style
-        ])
-
-        if let first = text.first {
-            let capLength = (String(first) as NSString).length
-            let capFont = serifFont(size: bodyFont.pointSize * 2.7, weight: .bold)
-            attributed.addAttributes([
-                .font: capFont,
-                .foregroundColor: WPPDFColor.amberDeep
-            ], range: NSRange(location: 0, length: capLength))
+            .paragraphStyle: paragraphStyle(alignment: .left, lineSpacing: 3, paragraphSpacing: 7)
+        ]
+        let headingAttrs: [NSAttributedString.Key: Any] = [
+            .font: serifFont(size: 16, weight: .semibold),
+            .foregroundColor: WPPDFColor.amberDeep,
+            .paragraphStyle: paragraphStyle(alignment: .left, paragraphSpacing: 6, paragraphSpacingBefore: 10)
+        ]
+        let showHeadings = story.chapters.count > 1
+        let result = NSMutableAttributedString()
+        for chapter in story.chapters {
+            let paragraphs = chapter.fragments.map(\.text).joined(separator: "\n")
+                .components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+            guard !paragraphs.isEmpty else { continue }
+            if result.length > 0 { result.append(NSAttributedString(string: "\n")) }
+            if showHeadings, !chapter.title.trimmingCharacters(in: .whitespaces).isEmpty {
+                result.append(NSAttributedString(string: chapter.title + "\n", attributes: headingAttrs))
+            }
+            result.append(NSAttributedString(string: paragraphs.joined(separator: "\n"), attributes: bodyAttrs))
         }
-
-        return attributed
+        // The raised first letter, echoing the reading view's opening.
+        if let first = result.string.first, !showHeadings {
+            let capLength = (String(first) as NSString).length
+            result.addAttributes([.font: serifFont(size: bodyFont.pointSize * 2.4, weight: .bold),
+                                  .foregroundColor: WPPDFColor.amberDeep],
+                                 range: NSRange(location: 0, length: capLength))
+        }
+        return result
     }
 
     private static func drawFooter(pageNumber: Int) {
@@ -188,7 +136,7 @@ enum StoryPDFExporter {
             .foregroundColor: WPPDFColor.inkFaint,
             .paragraphStyle: paragraphStyle(alignment: .center)
         ]
-        let rect = CGRect(x: marginLeft, y: pageHeight - marginBottom + 24, width: contentWidth, height: 18)
+        let rect = CGRect(x: marginLeft, y: pageHeight - marginBottom + 20, width: contentWidth, height: 18)
         ("\(pageNumber)" as NSString).draw(with: rect, options: [.usesLineFragmentOrigin], attributes: attrs, context: nil)
     }
 
@@ -236,11 +184,13 @@ enum StoryPDFExporter {
         }
     }
 
-    private static func paragraphStyle(alignment: NSTextAlignment, lineSpacing: CGFloat = 0, paragraphSpacing: CGFloat = 0) -> NSParagraphStyle {
+    private static func paragraphStyle(alignment: NSTextAlignment, lineSpacing: CGFloat = 0, paragraphSpacing: CGFloat = 0,
+                                       paragraphSpacingBefore: CGFloat = 0) -> NSParagraphStyle {
         let style = NSMutableParagraphStyle()
         style.alignment = alignment
         style.lineSpacing = lineSpacing
         style.paragraphSpacing = paragraphSpacing
+        style.paragraphSpacingBefore = paragraphSpacingBefore
         return style
     }
 

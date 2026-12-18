@@ -118,7 +118,17 @@ final class SillyStoryTemplateLibrary {
         for slot in t.wordSlots {
             if slot.asks.young == nil { issues.append("word slot \(slot.key) has no ask for ages 4 to 6") }
             if slot.example.isEmpty { issues.append("word slot \(slot.key) has no example") }
+            // An ask may use only the trip's words ({setup.spot} and friends), filled in when it is asked.
+            for ask in [slot.asks.young, slot.asks.middle, slot.asks.older].compactMap({ $0 }) {
+                let scan = SillyStoryPlaceholder.scan(ask)
+                let bad = scan.invalid + scan.placeholders
+                    .filter { $0.kind != .setup || !SillyStoryPlaceholder.setupKeys.contains($0.key) }
+                    .map { "{\($0.kind.rawValue).\($0.key)}" }
+                for placeholder in bad { issues.append("word slot \(slot.key) ask uses \(placeholder); asks may only use {setup.…}") }
+            }
         }
+        // Its own flavor questions: a real kind of trip and list, a question, enough fallbacks, only {from}/{to}.
+        issues += flavorQuestionProblems(t.flavorQuestions ?? [:], label: "flavorQuestions")
         for (key, options) in t.choices where options.count < 2 || options.contains(where: \.isEmpty) {
             issues.append("choice \(key) needs at least 2 options, none empty")
         }
@@ -145,6 +155,25 @@ final class SillyStoryTemplateLibrary {
         for key in castKeys where !used.contains("cast.\(key)") { issues.append("cast \(key) never appears in the story") }
         for key in wordKeys where !used.contains("word.\(key)") { issues.append("word \(key) never appears in the story") }
         for key in t.choices.keys.sorted() where !used.contains("pick.\(key)") { issues.append("choice \(key) never appears in the story") }
+        return issues
+    }
+
+    /// Problems with a set of flavor questions (a template's `flavorQuestions`, or the shared file).
+    static func flavorQuestionProblems(_ set: SillyStoryFlavorQuestionSet, label: String) -> [String] {
+        var issues: [String] = []
+        for (tripKey, lists) in set.sorted(by: { $0.key < $1.key }) {
+            guard TripKind(rawValue: tripKey) != nil else { issues.append("\(label) has an unknown kind of trip \(tripKey)"); continue }
+            for (listKey, entry) in lists.sorted(by: { $0.key < $1.key }) {
+                let at = "\(label).\(tripKey).\(listKey)"
+                guard SillyStoryFlavorKind(rawValue: listKey) != nil else { issues.append("\(at) isn't a flavor list"); continue }
+                if entry.question.trimmedText.isEmpty { issues.append("\(at) has no question") }
+                let leftover = entry.question.replacingOccurrences(of: "{from}", with: "").replacingOccurrences(of: "{to}", with: "")
+                if leftover.contains("{") { issues.append("\(at) question may only use {from} and {to}") }
+                if entry.fallbacks.filter({ !$0.trimmedText.isEmpty }).count < SillyStoryFlavorKind.listSize {
+                    issues.append("\(at) needs at least \(SillyStoryFlavorKind.listSize) fallbacks")
+                }
+            }
+        }
         return issues
     }
 }

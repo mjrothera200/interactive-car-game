@@ -11,6 +11,11 @@ struct PlayerEditorView: View {
     var isFirstLaunch: Bool = false
     /// Called with the saved player after Save.
     var onSaved: (Player) -> Void = { _ in }
+    /// Inside the first-launch welcome (`WelcomeFlowView`): Save and "Skip for now" move to the next step instead of
+    /// closing the sheet. Nil everywhere else.
+    var onSkip: (() -> Void)? = nil
+
+    private var staysOpen: Bool { onSkip != nil }
 
     @ObservedObject private var store = PlayerStore.shared
     @Environment(\.dismiss) private var dismiss
@@ -56,6 +61,11 @@ struct PlayerEditorView: View {
                         Text("Welcome to Family Road Show! Add your name and a picture so the host can call you by name. You can change this anytime in Settings > Players.")
                             .font(.wpSans(14))
                             .foregroundStyle(WPColor.inkSoft)
+                        if staysOpen {
+                            Text("Step 1 of 3: you. Next, everyone else who plays, then your first trip.")
+                                .font(.wpSans(12.5, weight: .semibold))
+                                .foregroundStyle(WPColor.tealDeep)
+                        }
                     }
                     .listRowBackground(Color.clear)
                 }
@@ -119,7 +129,7 @@ struct PlayerEditorView: View {
                     Button(isFirstLaunch ? "Skip for now" : "Cancel") {
                         // A selfie taken for a player who was never saved is thrown away.
                         if existing == nil { store.deleteSelfie(for: playerID) }
-                        dismiss()
+                        if let onSkip { onSkip() } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -129,7 +139,7 @@ struct PlayerEditorView: View {
                         // The owner's name is My Profile's name.
                         if player.isMe { _ = UserProfile.shared.saveFirstName(player.name) }
                         onSaved(player)
-                        dismiss()
+                        if !staysOpen { dismiss() }
                     }
                     .disabled(trimmedName.isEmpty || !InputSafety.isAllowed(name))
                 }

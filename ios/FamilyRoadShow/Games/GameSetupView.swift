@@ -198,6 +198,8 @@ struct GameSetupView: View {
         if let current { skip.insert(current) }
         drawnTemplate = SillyStoryTemplateLibrary.shared.draw(in: selectedCategory, players: pickedPlayers, playedOnTrip: skip)
         if let drawnTemplate {
+            // Ask any flavor questions of the template's own now, while the words are collected.
+            if let selectedTrip { SillyStoryFlavorStore.shared.prefetch(selectedTrip, template: drawnTemplate) }
             let casting = drawnTemplate.casting(pickedPlayers)
             drawnCasting = casting
             spinCount += 1

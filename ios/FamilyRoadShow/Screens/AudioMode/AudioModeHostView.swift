@@ -12,6 +12,20 @@ struct AudioModeHostView: View {
         ZStack {
             RadialGradient(colors: [WPColor.carSurface, WPColor.carBg], center: .top, startRadius: 10, endRadius: 520)
                 .ignoresSafeArea()
+            // The game's cover, faint behind everything (an overlay on a clear view, so a filled image never widens the layout).
+            if let cover = controller.hostCoverName {
+                Color.clear
+                    .overlay {
+                        Image(cover)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    }
+                    .clipped()
+                    .opacity(0.3)
+                    .ignoresSafeArea()
+                LinearGradient(colors: [WPColor.carBg.opacity(0.35), WPColor.carBg.opacity(0.9)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+            }
             VStack(spacing: 18) {
                 HStack {
                     Button { confirmQuit = true } label: {

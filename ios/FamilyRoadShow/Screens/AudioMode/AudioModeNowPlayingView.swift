@@ -82,7 +82,7 @@ struct AudioModeNowPlayingView: View {
 
                     Spacer(minLength: 20)
 
-                    CoverArtView(palette: story.coverPalette, coverImageName: story.coverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 16)
+                    CoverArtView(palette: story.coverPalette, coverImageName: story.displayCoverImageName, coverImageData: story.coverImageData, title: story.title, cornerRadius: 16)
                         .frame(width: 220, height: 284)
                         .shadow(color: .black.opacity(0.5), radius: 30, y: 18)
 

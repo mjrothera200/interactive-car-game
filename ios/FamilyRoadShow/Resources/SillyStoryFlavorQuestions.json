@@ -1,0 +1,81 @@
+{
+  "about": "The trip flavor questions the on-device model is asked, grouped by kind of trip. {from} and {to} are the trip's start and destination. A kind or list missing here uses the road trip questions in SillyStoryFlavorKind (code). A template can override any of these for its own story with a \"flavorQuestions\" block in the same shape. Each list's answers must keep the same shape for every kind (landmarks: names with 'the'; activities: -ing phrases; foods; animals, souvenirs and roadsideSights: one thing with 'a' or 'an').",
+  "commute": {
+    "landmarks": {
+      "question": "List five kinds of places a family passes on an everyday drive through town, such as the fire station or the public library. Each one is two to six words with \"the\" in front.",
+      "fallbacks": ["the fire station", "the public library", "the corner bakery", "the town hall", "the big playground"]
+    },
+    "activities": {
+      "question": "List five things kids or grown-ups do at school or at work, such as taking a spelling test or eating lunch with friends. Each one is a short phrase of three to seven words that starts with a verb ending in -ing.",
+      "fallbacks": ["taking a spelling test", "eating lunch with friends", "playing tag at recess", "giving a big presentation", "feeding the class hamster"]
+    },
+    "foods": {
+      "question": "List five foods a kid might find in a lunchbox or eat for breakfast, such as a peanut butter sandwich or a bowl of cereal. Each one is a food, one to four words, with no brand names.",
+      "fallbacks": ["a peanut butter sandwich", "apple slices", "a bowl of cereal", "string cheese", "a giant blueberry muffin"]
+    },
+    "animals": {
+      "question": "List five real animals or birds a family might spot around town, such as a pigeon or a squirrel. Each one is an animal with \"a\" or \"an\" in front, two to four words.",
+      "fallbacks": ["a pigeon", "a squirrel with big cheeks", "a very serious goose", "a stray cat", "a crow with a shiny button"]
+    },
+    "souvenirs": {
+      "question": "List five things a kid might carry in a backpack, such as a pencil case or a water bottle. Each one is a single object with \"a\" or \"an\" in front, two to five words.",
+      "fallbacks": ["a pencil case", "a squished banana", "a library book", "a lunchbox shaped like a robot", "a permission slip"]
+    },
+    "roadsideSights": {
+      "question": "List five things a family might see out the window on the way from {from} to {to}, such as a school bus, a crossing guard or a coffee shop. Each one is a single thing with \"a\" or \"an\" in front, two to six words.",
+      "fallbacks": ["a yellow school bus", "a crossing guard", "a garbage truck", "a dog walker with five dogs", "a coffee shop with a long line"]
+    }
+  },
+  "workout": {
+    "landmarks": {
+      "question": "List five kinds of places a runner or walker might pass in a town park, such as the duck pond or the old bandstand. Each one is two to six words with \"the\" in front.",
+      "fallbacks": ["the duck pond", "the old bandstand", "the big hill", "the water fountain", "the dog park"]
+    },
+    "activities": {
+      "question": "List five things people do right after a workout, such as stretching on the grass or drinking a smoothie. Each one is a short phrase of three to seven words that starts with a verb ending in -ing.",
+      "fallbacks": ["stretching on the grass", "drinking a giant smoothie", "taking a long nap", "eating a big breakfast", "doing a victory dance"]
+    },
+    "foods": {
+      "question": "List five healthy snacks or treats people eat after exercise, such as a banana or a fruit smoothie. Each one is a food, one to four words, with no brand names.",
+      "fallbacks": ["a banana", "a fruit smoothie", "a granola bar", "a bowl of oatmeal", "orange slices"]
+    },
+    "animals": {
+      "question": "List five real animals or birds someone might see outdoors on a run or a walk, such as a squirrel or a duck. Each one is an animal with \"a\" or \"an\" in front, two to four words.",
+      "fallbacks": ["a squirrel with big cheeks", "a duck", "a very serious goose", "a rabbit", "a robin"]
+    },
+    "souvenirs": {
+      "question": "List five things someone might carry on a workout, such as a water bottle or a sweatband. Each one is a single object with \"a\" or \"an\" in front, two to five words.",
+      "fallbacks": ["a water bottle", "a sweatband", "a stopwatch", "a towel", "a pair of headphones"]
+    },
+    "roadsideSights": {
+      "question": "List five things someone might pass on a run, walk or bike ride around {to}, such as a park bench, a fountain or a dog park. Each one is a single thing with \"a\" or \"an\" in front, two to six words.",
+      "fallbacks": ["a park bench", "a fountain", "a dog park", "a bike rack", "a tree full of birds"]
+    }
+  },
+  "hike": {
+    "landmarks": {
+      "question": "List five kid-friendly spots a hiker might find at {to} or on a hike like it, such as a waterfall or a lookout point. Each one is two to six words with \"the\" in front.",
+      "fallbacks": ["the big waterfall", "the lookout point", "the old fire tower", "the swinging bridge", "the summit"]
+    },
+    "activities": {
+      "question": "List five things families do on a hike, such as skipping stones or having a picnic. Each one is a short phrase of three to seven words that starts with a verb ending in -ing.",
+      "fallbacks": ["skipping stones", "having a picnic", "spotting animal tracks", "climbing a big rock", "counting trail markers"]
+    },
+    "foods": {
+      "question": "List five snacks people bring on a hike, such as trail mix or a peanut butter sandwich. Each one is a food, one to four words, with no brand names.",
+      "fallbacks": ["trail mix", "a peanut butter sandwich", "beef jerky", "an apple", "a squished granola bar"]
+    },
+    "animals": {
+      "question": "List five real animals or birds a hiker might see at or near {to}, such as a chipmunk or a hawk. Each one is an animal with \"a\" or \"an\" in front, two to four words.",
+      "fallbacks": ["a chipmunk", "a hawk", "a deer", "a woodpecker", "a very slow turtle"]
+    },
+    "souvenirs": {
+      "question": "List five things a kid might collect on a hike, such as a pinecone or a smooth rock. Each one is a single object with \"a\" or \"an\" in front, two to five words.",
+      "fallbacks": ["a pinecone", "a smooth rock", "a giant leaf", "a feather", "a stick shaped like a wand"]
+    },
+    "roadsideSights": {
+      "question": "List five things a hiker might pass on a trail at {to}, such as a fallen log, a trail marker or a mossy boulder. Each one is a single thing with \"a\" or \"an\" in front, two to six words.",
+      "fallbacks": ["a fallen log", "a trail marker", "a mossy boulder", "a babbling creek", "a hollow tree"]
+    }
+  }
+}

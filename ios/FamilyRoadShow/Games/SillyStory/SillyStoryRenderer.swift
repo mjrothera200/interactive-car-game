@@ -140,7 +140,7 @@ struct SillyStoryRenderer {
             return Segment(kind: .word, text: slot.example, tag: p.key, source: "example")
         case .flavor:
             guard let flavorKey = SillyStoryPlaceholder.flavorKey(p.key) else { return nil }
-            let items = flavor.sourcedItems(flavorKey.kind, trip: trip)
+            let items = flavor.sourcedItems(flavorKey.kind, trip: trip, template: template)
             let index = flavorKey.index - 1
             guard items.indices.contains(index) else { return nil }
             return Segment(kind: .flavor, text: items[index].text, tag: p.key, source: items[index].source.rawValue)
@@ -148,18 +148,35 @@ struct SillyStoryRenderer {
             guard let text = picks[p.key] else { return nil }
             return Segment(kind: .pick, text: text, tag: p.key)
         case .setup:
-            return Segment(kind: .setup, text: setupValue(p.key), tag: p.key)
+            return Segment(kind: .setup, text: Self.setupValue(p.key, trip: trip), tag: p.key)
         }
     }
 
-    private func setupValue(_ key: String) -> String {
+    static func setupValue(_ key: String, trip: Trip?) -> String {
         switch key {
         case "tripName": return trip?.name.trimmedText.nonEmpty ?? "this trip"
         case "from": return trip?.from.trimmedText.nonEmpty ?? "home"
         case "to": return trip?.to.trimmedText.nonEmpty ?? "the big destination"
-        case "car": return trip?.carNickname.trimmedText.nonEmpty ?? "the car"
+        case "car", "ride": return trip?.rideName ?? "the car"
+        case "went", "spot", "everyone", "stop": return (trip ?? Self.noTrip).storyWord(key) ?? key
         default: return key
         }
+    }
+
+    /// Stands in for a game with no trip: the words read as a road trip.
+    private static let noTrip = Trip(name: "", from: "", to: "")
+
+    /// `text` with its `{setup.…}` placeholders filled in for `trip`, for text that isn't the story, such as a word's
+    /// ask ("Something you'd find {setup.spot}" -> "Something you'd find on the trail").
+    static func fillSetup(_ text: String, trip: Trip?) -> String {
+        guard text.contains("{") else { return text }
+        var result = text
+        for p in SillyStoryPlaceholder.scan(text).placeholders where p.kind == .setup {
+            let value = setupValue(p.key, trip: trip)
+            let token = "{" + (p.withArticle ? "a:" : "") + "setup." + p.key + "}"
+            result = result.replacingOccurrences(of: token, with: p.withArticle ? article(for: value) + " " + value : value)
+        }
+        return result
     }
 
     private static let articles = ["the ", "a ", "an "]
@@ -213,7 +230,7 @@ struct SillyStoryRenderer {
         lines.append("")
         lines.append("=== INPUTS ===")
         if let trip {
-            lines.append("trip: \"\(trip.name)\" from \"\(trip.from)\" to \"\(trip.to)\"; car \"\(trip.carNickname)\"; do there: \(trip.activities.joined(separator: "; ")); see on the way: \(trip.sights.joined(separator: "; "))")
+            lines.append("trip (\(trip.kind.label)\(trip.mode.isEmpty ? "" : ", " + trip.mode)): \"\(trip.name)\" from \"\(trip.from)\" to \"\(trip.to)\"; car \"\(trip.carNickname)\"; do there: \(trip.activities.joined(separator: "; ")); see on the way: \(trip.sights.joined(separator: "; "))")
         } else {
             lines.append("trip: none")
         }
@@ -226,7 +243,7 @@ struct SillyStoryRenderer {
         lines.append("words:")
         for slot in template.wordSlots {
             let player = askedOf[slot.key]
-            let ask = slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age))
+            let ask = Self.fillSetup(slot.asks.text(for: SillyStoryTemplate.band(forAge: player?.age)), trip: trip)
             let given = words[slot.key]?.trimmedText.nonEmpty
             let asked = short && !slot.core ? "not asked (short game)" : "asked of \(player?.displayName ?? "nobody yet"): \"\(ask)\""
             lines.append("  \(slot.key) (\(slot.type)\(slot.core ? ", core" : "")) \(asked) → \(given.map { "\"\($0)\"" } ?? "example \"\(slot.example)\"")")
@@ -235,7 +252,7 @@ struct SillyStoryRenderer {
         for key in template.choices.keys.sorted() { lines.append("  \(key) = \"\(rendering.picks[key] ?? "")\"") }
         lines.append("trip flavor lists (items 1 to \(SillyStoryFlavorKind.listSize) are usable):")
         for kind in SillyStoryFlavorKind.allCases {
-            let items = flavor.sourcedItems(kind, trip: trip).prefix(SillyStoryFlavorKind.listSize + 2)
+            let items = flavor.sourcedItems(kind, trip: trip, template: template).prefix(SillyStoryFlavorKind.listSize + 2)
             lines.append("  \(kind.rawValue): " + items.enumerated().map { "\($0.offset + 1). \($0.element.text) [\($0.element.source.rawValue)]" }.joined(separator: "; "))
         }
         lines.append("")
