@@ -278,7 +278,7 @@ struct RecentlyDeletedView: View {
                 appState.eraseDeletedStory(story.id)
             }
         } message: { story in
-            Text("This permanently deletes “\(story.title)” and everything written in it\(sync.syncOn ? ", from this iPhone and from iCloud" : ""). This can't be undone.")
+            Text("This permanently deletes “\(story.title)” \(sync.syncOn ? ", from this iPhone and from iCloud" : ""). This can't be undone.")
         }
     }
 

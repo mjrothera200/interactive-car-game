@@ -48,7 +48,7 @@ struct TripEditorView: View {
     /// How the extras will read in a story, after tidying ("Beach" -> "going to the beach").
     private var storyPreview: String {
         var lines: [String] = []
-        if !draft.activities.isEmpty { lines.append("In a story: " + draft.activities.joined(separator: " · ")) }
+        if !draft.activities.isEmpty { lines.append("In a game: " + draft.activities.joined(separator: " · ")) }
         if !draft.sights.isEmpty { lines.append("Along the way: " + draft.sights.joined(separator: " · ")) }
         return lines.joined(separator: "\n")
     }
@@ -128,6 +128,10 @@ struct TripEditorView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // The keyboard closes with a drag, a tap outside a text box, or the Done bar above it.
+            .scrollDismissesKeyboard(.interactively)
+            .dismissesKeyboardOnTapOutside()
+            .keyboardDoneBar()
             .background(WPColor.cream.ignoresSafeArea())
             .navigationTitle(existing == nil ? "New Trip" : "Edit Trip")
             .navigationBarTitleDisplayMode(.inline)

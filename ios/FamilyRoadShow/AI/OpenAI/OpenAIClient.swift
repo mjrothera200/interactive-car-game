@@ -848,6 +848,23 @@ final class OpenAIClient {
         return try decodedImageData(response)
     }
 
+    /// One picture uploaded with an `images/edits` request.
+    struct ImageUpload {
+        var data: Data
+        var mimeType: String
+        var fileName: String
+    }
+
+    /// `images/edits` with several reference pictures (each player's photo), sent as repeated `image[]` fields.
+    func editImage(prompt: String, model: String, size: String, quality: String? = nil, referenceImages: [ImageUpload]) async throws -> GeneratedCoverArtData {
+        var fields = ["model": model, "prompt": prompt, "size": size, "safety_identifier": safetyIdentifier]
+        if let quality { fields["quality"] = quality }
+        let response: ImageResponse = try await postMultipart(path: "images/edits", fields: fields, files: referenceImages.map {
+            (field: "image[]", fileName: $0.fileName, data: $0.data, mimeType: $0.mimeType)
+        })
+        return try decodedImageData(response)
+    }
+
     private func decodedImageData(_ response: ImageResponse) throws -> GeneratedCoverArtData {
         guard let base64 = response.data.first?.b64_json, let data = Data(base64Encoded: base64) else {
             CoverArtLog.log("openai_image_no_data", essential: true, "entries in reply=\(response.data.count); b64 text present=\(response.data.first?.b64_json != nil); b64 length=\(response.data.first?.b64_json?.count ?? 0)")
@@ -991,6 +1008,14 @@ final class OpenAIClient {
         fileData: Data,
         mimeType: String
     ) async throws -> Response {
+        try await postMultipart(path: path, fields: fields, files: [(field: fileField, fileName: fileName, data: fileData, mimeType: mimeType)])
+    }
+
+    private func postMultipart<Response: Decodable>(
+        path: String,
+        fields: [String: String],
+        files: [(field: String, fileName: String, data: Data, mimeType: String)]
+    ) async throws -> Response {
         var request = authorizedRequest(path: path)
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
@@ -1001,11 +1026,14 @@ final class OpenAIClient {
             body.append("Content-Disposition: form-data; name=\"\(key)\"\r\n\r\n".data(using: .utf8)!)
             body.append("\(value)\r\n".data(using: .utf8)!)
         }
-        body.append("--\(boundary)\r\n".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"\(fileField)\"; filename=\"\(fileName)\"\r\n".data(using: .utf8)!)
-        body.append("Content-Type: \(mimeType)\r\n\r\n".data(using: .utf8)!)
-        body.append(fileData)
-        body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
+        for file in files {
+            body.append("--\(boundary)\r\n".data(using: .utf8)!)
+            body.append("Content-Disposition: form-data; name=\"\(file.field)\"; filename=\"\(file.fileName)\"\r\n".data(using: .utf8)!)
+            body.append("Content-Type: \(file.mimeType)\r\n\r\n".data(using: .utf8)!)
+            body.append(file.data)
+            body.append("\r\n".data(using: .utf8)!)
+        }
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
         request.httpBody = body
 
         return try await send(request)

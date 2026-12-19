@@ -2,12 +2,26 @@ import SwiftUI
 
 struct StoryCardView: View {
     var story: RoadGame
+    @ObservedObject private var coverMaker = CustomCoverArtMaker.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             CoverArtView(palette: story.coverPalette, coverImageName: story.displayCoverImageName, coverImageData: story.coverImageData, title: story.title)
                 .aspectRatio(0.78, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) { statusBadge.padding(8) }
+                .overlay(alignment: .topLeading) {
+                    if coverMaker.drawing.contains(story.id) {
+                        HStack(spacing: 4) {
+                            ProgressView().controlSize(.mini)
+                            Text("Drawing cover")
+                        }
+                        .font(.wpSans(10, weight: .bold))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 4)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(8)
+                    }
+                }
 
             // Wraps to two lines instead of truncating to one — every
             // title in the app is capped at Story.maxTitleLength
@@ -21,9 +35,7 @@ struct StoryCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 4) {
-                Text(story.genreDisplayName)
-                Text("·")
-                Text("\(story.chapterCount) ch")
+                Text(story.gameType.displayName)
             }
             .font(.wpSans(11, weight: .semibold))
             .foregroundStyle(WPColor.inkFaint)

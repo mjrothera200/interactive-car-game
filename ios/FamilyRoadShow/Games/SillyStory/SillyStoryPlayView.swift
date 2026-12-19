@@ -24,6 +24,9 @@ struct SillyStoryPlayView: View {
     @State private var words: [String: String] = [:]
     @State private var draft = ""
     @State private var isSaving = false
+    /// The finished game while its custom cover is drawn ("Stand by, customizing your cover art").
+    @State private var coverWait: (game: RoadGame, rendering: SillyStoryRenderer.Rendering)?
+    @State private var coverWaitSkipped = false
     @FocusState private var fieldFocused: Bool
     @State private var secondsLeft = SillyStoryPlayView.wordTimerSeconds
 
@@ -62,7 +65,7 @@ struct SillyStoryPlayView: View {
                             .foregroundStyle(WPColor.ink)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                        TextField("e.g. \(slot.example)", text: $draft)
+                        TextField("e.g. " + slot.allExamples.prefix(3).joined(separator: ", "), text: $draft)
                             .font(.wpSans(20, weight: .semibold))
                             .multilineTextAlignment(.center)
                             .textInputAutocapitalization(.never)
@@ -126,6 +129,7 @@ struct SillyStoryPlayView: View {
             }
             timeUp()
         }
+        .overlay { if isSaving { namingOverlay } }
         // Usually ready already (asked when the trip was picked); the story uses whatever has arrived by the last word.
         .task {
             if let trip { _ = await flavorStore.flavor(for: trip, template: template) }
@@ -179,7 +183,7 @@ struct SillyStoryPlayView: View {
         }
     }
 
-    /// Fills the story in, saves the game and hands it on.
+    /// Fills the story in, gives it its own title (`GameTitleService`), saves the game and hands it on.
     private func finish() {
         isSaving = true
         fieldFocused = false
@@ -187,12 +191,51 @@ struct SillyStoryPlayView: View {
         let renderer = SillyStoryRenderer(template: template, trip: trip, players: players, casting: casting, words: words,
                                           askedOf: askedOf, picks: picks, flavor: flavor, short: short)
         let rendering = renderer.render()
-        let export = renderer.exportText(rendering, note: "Played in text mode.")
-        let game = SillyStoryGame.makeGame(template: template, trip: trip, players: players, casting: casting,
-                                           rendering: rendering, markupExport: export)
-        appState.addGame(game)
-        index = slots.count
-        onFinished(game, rendering)
+        Task {
+            let titled = await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: template, words: words))
+            let export = renderer.exportText(rendering, note: "Played in text mode.",
+                                             sections: [("GAME TITLE", ["title: \(titled.title) [\(titled.source)]"] + titled.log)])
+            let game = SillyStoryGame.makeGame(template: template, trip: trip, players: players, casting: casting,
+                                               rendering: rendering, markupExport: export, title: titled.title)
+            appState.addGame(game)
+            index = slots.count
+            if CustomCoverArtMaker.isEntitled {
+                // The story is short: wait for its cover so it's there while the story is read.
+                coverWait = (game, rendering)
+                await CustomCoverArtMaker.shared.draw(gameID: game.id, gameName: "silly story", output: SillyStoryGame.storyText(rendering),
+                                                      cast: SillyStoryGame.coverCast(template: template, casting: casting), appState: appState)
+                guard !coverWaitSkipped else { return }
+            }
+            onFinished(appState.story(with: game.id) ?? game, rendering)
+        }
+    }
+
+    /// "Show the story now": stop waiting; the cover still lands when it's ready.
+    private func skipCoverWait() {
+        guard let wait = coverWait, !coverWaitSkipped else { return }
+        coverWaitSkipped = true
+        onFinished(appState.story(with: wait.game.id) ?? wait.game, wait.rendering)
+    }
+
+    /// Shown while the finished story gets its title, then (with Custom Cover Art) its cover.
+    private var namingOverlay: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+            Text(coverWait == nil ? "Coming up with a title…" : "Stand by, customizing your cover art…")
+                .font(.wpSans(15, weight: .semibold))
+                .foregroundStyle(WPColor.inkSoft)
+                .multilineTextAlignment(.center)
+            if coverWait != nil {
+                Text("This takes about a minute.")
+                    .font(.wpSans(12.5))
+                    .foregroundStyle(WPColor.inkFaint)
+                Button("Show the story now", action: skipCoverWait)
+                    .font(.wpSans(14, weight: .semibold))
+                    .padding(.top, 4)
+            }
+        }
+        .padding(24)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -233,12 +276,21 @@ struct SillyStoryRevealView: View {
     let rendering: SillyStoryRenderer.Rendering
 
     @EnvironmentObject private var nav: NavCoordinator
+    @EnvironmentObject private var appState: AppState
     @State private var exportURL: URL?
+
+    /// The saved game as it is now, so a custom cover that lands after the reveal opens shows up.
+    private var current: RoadGame { appState.story(with: game.id) ?? game }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    CoverArtView(palette: current.coverPalette, coverImageName: current.displayCoverImageName,
+                                 coverImageData: current.coverImageData, title: current.title, cornerRadius: 12)
+                        .frame(width: 150, height: 194)
+                        .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
+                        .frame(maxWidth: .infinity)
                     Text("Here's your story!")
                         .font(.wpSans(14, weight: .semibold))
                         .foregroundStyle(WPColor.inkSoft)

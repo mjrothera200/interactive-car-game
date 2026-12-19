@@ -11,17 +11,22 @@ struct Player: Identifiable, Codable, Equatable, Hashable {
     var age: Int?
     /// True for the phone's owner (the person in My Profile). There is always exactly one; it can't be deleted.
     var isMe: Bool = false
+    /// "Allow photo in generated cover art": this player's picture may be sent to OpenAI to draw them, cartoon style,
+    /// in a game's custom cover art or keepsake (paid). On by default; each player can turn it off.
+    var allowPhotoInCovers: Bool = true
     var createdAt: Date = Date()
 
     static let maxNameLength = 30
     /// Ages offered in the picker; anyone older is a grown-up.
     static let kidAges = Array(3...17)
 
-    init(id: UUID = UUID(), name: String, age: Int? = nil, isMe: Bool = false, createdAt: Date = Date()) {
+    init(id: UUID = UUID(), name: String, age: Int? = nil, isMe: Bool = false, allowPhotoInCovers: Bool = true,
+         createdAt: Date = Date()) {
         self.id = id
         self.name = name
         self.age = age
         self.isMe = isMe
+        self.allowPhotoInCovers = allowPhotoInCovers
         self.createdAt = createdAt
     }
 

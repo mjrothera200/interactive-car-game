@@ -1074,7 +1074,8 @@ enum PrivacyPolicyContent {
             "You speak your idea: your voice audio is turned into text by Apple. Depending on your iPhone and language, this can happen on the device or on Apple's servers.",
             "iCloud Sync is on: your stories, covers, change history, the OpenAI code for each part, and how much of each plan you have used go to your own iCloud account (see \"iCloud Sync\").",
             "You buy or manage a plan: your purchase goes to Apple. We never see your card or payment details.",
-            "You share or export a story: the PDF or Wander file you choose goes to the person or app you choose. A Wander file also contains the same obfuscated device code."
+            "You share or export a game: the PDF or picture you choose goes to the person or app you choose.",
+            "You have Custom Cover Art and a game ends: the game's text, and the pictures of the players in it whose \"Allow photo in generated cover art\" is on, go to OpenAI to draw that game's cover. Players with it off are drawn as made-up characters."
         ]),
         Section(title: "OpenAI", paragraphs: [
             "Requests to OpenAI are sent from your iPhone using OpenAI's API. As of the date above, OpenAI states that data sent to its API is not used to train its models unless a customer opts in, and that it may keep API data for up to 30 days to monitor for abuse. OpenAI's own policies govern what it does with the data; see openai.com/policies. Because Short Stories, Long Stories, cover art, and titles depend on OpenAI, please do not put information in them that you would not want OpenAI to receive, such as real names of private individuals, addresses, or health details.",

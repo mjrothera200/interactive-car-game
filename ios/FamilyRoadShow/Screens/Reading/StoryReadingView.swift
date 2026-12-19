@@ -398,7 +398,7 @@ private struct ContentUnavailableFallback: View {
             Image(systemName: "book.closed")
                 .font(.system(size: 28))
                 .foregroundStyle(WPColor.inkFaint)
-            Text("This story couldn't be found.")
+            Text("This game couldn't be found.")
                 .font(.wpSans(14))
                 .foregroundStyle(WPColor.inkSoft)
         }

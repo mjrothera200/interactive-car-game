@@ -198,6 +198,16 @@ final class AppState: ObservableObject {
         soloStories.first(where: { $0.id == id })
     }
 
+    /// Adds a section to a game's Markup Mode export (custom cover art adds its log here when it finishes).
+    func appendToMarkup(_ id: RoadGame.ID, title: String, lines: [String]) {
+        let block = "\n=== \(title) ===\n" + lines.joined(separator: "\n") + "\n"
+        updateStory(id) { story in
+            guard var extras = story.extras, let index = extras.firstIndex(where: { $0.kind == StoryExtra.kindMarkup }) else { return }
+            extras[index].text = (extras[index].text ?? "") + block
+            story.extras = extras
+        }
+    }
+
     /// Every mutation channel (continue, change a fragment, end, rename, new
     /// cover) routes through here, which also stamps the "last updated"
     /// metadata — timestamp, app version, iOS version, and who made the

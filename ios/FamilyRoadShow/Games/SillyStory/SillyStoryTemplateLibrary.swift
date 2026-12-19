@@ -118,6 +118,7 @@ final class SillyStoryTemplateLibrary {
         for slot in t.wordSlots {
             if slot.asks.young == nil { issues.append("word slot \(slot.key) has no ask for ages 4 to 6") }
             if slot.example.isEmpty { issues.append("word slot \(slot.key) has no example") }
+            if slot.examples?.contains(where: { $0.trimmedText.isEmpty }) == true { issues.append("word slot \(slot.key) has an empty example") }
             // An ask may use only the trip's words ({setup.spot} and friends), filled in when it is asked.
             for ask in [slot.asks.young, slot.asks.middle, slot.asks.older].compactMap({ $0 }) {
                 let scan = SillyStoryPlaceholder.scan(ask)

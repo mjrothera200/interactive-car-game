@@ -62,7 +62,7 @@ struct ShareExportSheet: View {
                             .opacity(story.coverImageData == nil ? 0.55 : 1.0)
 
                             if story.coverImageData == nil {
-                                Text("Available once the story has generated cover art.")
+                                Text("Available once the game has its own generated cover art.")
                                     .font(.wpSans(11.5))
                                     .foregroundStyle(WPColor.inkSoft)
                                     .multilineTextAlignment(.center)
@@ -185,7 +185,7 @@ struct ShareExportSheet: View {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " -_"))
         let cleaned = String(String.UnicodeScalarView(title.unicodeScalars.filter { allowed.contains($0) }))
             .trimmingCharacters(in: .whitespaces)
-        return (cleaned.isEmpty ? "Story" : cleaned) + ".pdf"
+        return (cleaned.isEmpty ? "Game" : cleaned) + ".pdf"
     }
 
     /// The precise per-bucket text cost for `story` when it tracked a
@@ -313,7 +313,7 @@ struct ShareExportSheet: View {
         guard UIPrintInteractionController.canPrint(url) else { return }
         let printInfo = UIPrintInfo(dictionary: nil)
         printInfo.outputType = .general
-        printInfo.jobName = story?.title ?? "Story"
+        printInfo.jobName = story?.title ?? "Game"
 
         let controller = UIPrintInteractionController.shared
         controller.printInfo = printInfo

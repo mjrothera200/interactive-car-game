@@ -210,7 +210,7 @@ struct SillyStoryRenderer {
     // MARK: - The export
 
     /// The Markup Mode export: the marked-up story, then every input, so a template can be checked from one file.
-    func exportText(_ rendering: Rendering, note: String? = nil) -> String {
+    func exportText(_ rendering: Rendering, note: String? = nil, sections: [(title: String, lines: [String])] = []) -> String {
         var lines: [String] = []
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -259,6 +259,11 @@ struct SillyStoryRenderer {
         lines.append("=== ON-DEVICE MODEL CALLS ===")
         lines.append(flavor.modelLog.isEmpty ? "(none: the model hasn't been asked about this trip yet)" : flavor.modelLog.joined(separator: "\n"))
         lines.append("")
+        for section in sections {
+            lines.append("=== \(section.title) ===")
+            lines.append(contentsOf: section.lines)
+            lines.append("")
+        }
         lines.append("=== TEMPLATE TEXT ===")
         lines.append(template.story.joined(separator: "\n\n"))
         return lines.joined(separator: "\n")

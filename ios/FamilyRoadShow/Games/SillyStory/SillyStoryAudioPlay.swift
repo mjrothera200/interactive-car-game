@@ -25,12 +25,48 @@ struct SillyStoryAudioPlay {
         SillyStoryRenderer.fillSetup(slot.asks.text(for: SillyStoryTemplate.band(forAge: askedOf[slot.key]?.age)), trip: trip)
     }
 
-    /// "Ava, give me an animal, like a llama or a shark!"
+    /// The ask as the host says it, after the turn call: "An animal that would be bad at hide-and-seek. For example:
+    /// llama, owl, or penguin." The examples are skipped when the ask already gives some ("like a llama or a shark").
     func askLine(for slot: SillyStoryTemplate.WordSlot) -> String {
         let ask = ask(for: slot)
-        guard let name = askedOf[slot.key]?.displayName else { return ask }
-        return "\(name), " + ask.prefix(1).lowercased() + ask.dropFirst()
+        let examples = Array(slot.allExamples.prefix(3))
+        guard !ask.lowercased().contains(" like "), !examples.isEmpty else { return ask }
+        let list = examples.count > 1 ? examples.dropLast().joined(separator: ", ") + ", or " + (examples.last ?? "") : examples[0]
+        return "\(ask) For example: \(list)."
     }
+
+    /// "OK Ava, it's your turn." before each ask, said on its own with a pause after it. Nil when nobody is asked.
+    func turnLine(for slot: SillyStoryTemplate.WordSlot, call: String) -> String? {
+        guard let name = askedOf[slot.key]?.displayName else { return nil }
+        return call.replacingOccurrences(of: "{name}", with: name)
+    }
+
+    /// The host's ways of handing the turn to a player, game-show style; `{name}` is the player.
+    static let turnCalls = [
+        "{name}, you're up!",
+        "OK {name}, it's your turn.",
+        "{name}, step right up!",
+        "Next up, {name}!",
+        "{name}, come on down!",
+        "All right {name}, this one's for you.",
+        "Let's hear from {name}!",
+        "{name}, the spotlight's on you!",
+        "Here we go, {name}!",
+        "{name}, you're in the hot seat!"
+    ]
+
+    /// One turn call per word, at random, never the same one twice in a row.
+    static func pickTurnCalls(count: Int) -> [String] {
+        var picks: [String] = []
+        for _ in 0..<max(0, count) {
+            let choices = turnCalls.filter { $0 != picks.last }
+            picks.append(choices.randomElement() ?? turnCalls[0])
+        }
+        return picks
+    }
+
+    /// The pause after the turn call, before the ask.
+    static let pauseAfterTurnCall: Duration = .milliseconds(700)
 
     /// The opening: welcome, the title, the Starring cast and how it works.
     var openingLines: [String] {
@@ -46,8 +82,11 @@ struct SillyStoryAudioPlay {
     }
 
     /// Everything the host says that is known before play starts, to render ahead so the asks come without a wait.
-    var linesToPrepare: [String] {
-        openingLines + slots.map { askLine(for: $0) } + HostLine.fixed
+    func linesToPrepare(turnCalls: [String]) -> [String] {
+        let turns = slots.enumerated().compactMap { index, slot in
+            turnCalls.indices.contains(index) ? turnLine(for: slot, call: turnCalls[index]) : nil
+        }
+        return openingLines + turns + slots.map { askLine(for: $0) } + HostLine.fixed
     }
 
     /// The host's fixed lines.
@@ -59,7 +98,9 @@ struct SillyStoryAudioPlay {
         static let didntHear = "I didn't hear a word. One more time!"
         static let allDone = "That's all the words! Thank you, everyone."
         static let hereItIs = "And now, here's your story."
-        static let fixed = [tryAgainClean, pickingClean, timeUp, noProblem, didntHear, allDone, hereItIs]
+        static let coverStandBy = "Stand by! We're customizing your cover art. It takes about a minute."
+        static let coverReady = "Your cover art is ready!"
+        static let fixed = [tryAgainClean, pickingClean, timeUp, noProblem, didntHear, allDone, hereItIs, coverStandBy, coverReady]
     }
 
     /// What a player said while the host listened for a word.
@@ -104,5 +145,25 @@ struct SillyStoryAudioPlay {
             text = first.lowercased() + text.dropFirst()
         }
         return SillyStoryGame.cleanedWord(text)
+    }
+}
+
+// MARK: - Surprise Me, hands-free
+
+extension SillyStoryAudioPlay {
+    /// Silly Story's part of Surprise Me (`GameSurprise`): a random shelf with a story for these players (1 to 4; every
+    /// template casts stand-ins in the parts left over) and a story not yet played on this trip when there is one. Word
+    /// Countdown Timer on (the microphone can't stay open for ever); a full game, not a quick one. Nil when no story
+    /// fits these players.
+    @MainActor
+    static func surprise(trip: Trip, players: [Player], savedGames: [RoadGame]) -> SillyStoryAudioPlay? {
+        let library = SillyStoryTemplateLibrary.shared
+        let shelves = SillyStoryCategory.allCases.filter { !library.eligible(in: $0, players: players).isEmpty }
+        guard let shelf = shelves.randomElement() else { return nil }
+        let played = Set(savedGames.filter { $0.tripID == trip.id }.compactMap(\.templateID))
+        guard let template = library.draw(in: shelf, players: players, playedOnTrip: played) else { return nil }
+        SillyStoryFlavorStore.shared.prefetch(trip, template: template)
+        return SillyStoryAudioPlay(template: template, trip: trip, players: players,
+                                   casting: template.casting(players), short: false, timed: true)
     }
 }

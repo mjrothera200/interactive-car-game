@@ -86,4 +86,23 @@ final class SillyStoryGameTests: XCTestCase {
         XCTAssertEqual(game.heroName, "Ava", "the youngest player is the detective")
         XCTAssertTrue(game.markupExport?.contains("<w t=\"animal\" src=\"player\">walrus</w>") == true)
     }
+
+    // MARK: - Each game's own title
+
+    func testTheModelsTitleIsTidiedAndChecked() throws {
+        let template = try XCTUnwrap(SillyStoryTemplateLibrary.shared.templates.first { $0.id == "great-snack-heist" })
+        func check(_ reply: String) -> String? { try? GameTitleService.checked(reply, avoid: template.title).get() }
+        XCTAssertEqual(check("Title: \"The Llama Who Stole the Pickles.\""), "The Llama Who Stole the Pickles")
+        XCTAssertEqual(check("**the pickle caper**\nHope you like it!"), "The pickle caper")
+        XCTAssertNil(check("Heist"), "one word is too short")
+        XCTAssertNil(check(template.title), "the template's own title doesn't count")
+        XCTAssertNil(check("Sure! Here is a funny title for your story about a llama"))
+    }
+
+    func testTheFallbackTitleUsesAPlayersNoun() throws {
+        let template = try XCTUnwrap(SillyStoryTemplateLibrary.shared.templates.first { $0.id == "great-snack-heist" })
+        let title = GameTitleService.sillyStoryFallback(template: template, words: ["animal": "llama"])
+        XCTAssertEqual(title, "\(template.title) and the Llama")
+        XCTAssertEqual(GameTitleService.sillyStoryFallback(template: template, words: [:]), template.title)
+    }
 }

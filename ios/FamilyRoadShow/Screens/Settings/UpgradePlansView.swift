@@ -137,7 +137,7 @@ struct UpgradePlansView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "crown.fill").foregroundStyle(WPColor.amberDeep)
-                Text("Wander Further")
+                Text("Family Road Show Plans")
                     .font(.wpSerif(24, weight: .semibold))
                     .foregroundStyle(WPColor.ink)
             }

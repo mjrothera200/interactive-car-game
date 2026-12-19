@@ -54,6 +54,13 @@ final class NavCoordinator: ObservableObject {
         audioModeSession = session
     }
 
+    /// Hands any hosted game (Surprise Me) to Audio Mode.
+    func presentAudioMode(launching launch: GameAudioLaunch) {
+        switch launch {
+        case .sillyStory(let play): presentAudioMode(playing: play)
+        }
+    }
+
     func dismissAudioMode() {
         returnToLibrarySignal = UUID()
         audioModeSession = nil

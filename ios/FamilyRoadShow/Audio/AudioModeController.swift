@@ -51,6 +51,8 @@ final class AudioModeController: ObservableObject {
     var hostCoverName: String? { play?.template.coverName }
     private var playWords: [String: String] = [:]
     private var playIndex = 0
+    /// The turn call picked for each word ("OK Ava, it's your turn."), chosen when hosting starts.
+    private var playTurnCalls: [String] = []
     private var playRetries = 0
     /// Bumped at every listen, so a listen that was cut short (Pick for me, leaving) can't act when it ends.
     private var listenGeneration = 0
@@ -303,12 +305,13 @@ final class AudioModeController: ObservableObject {
                             "Audio Mode is republishing Now Playing; the story's cover is now \(CoverArtLog.describePicture(story.coverImageData))")
         }
         if let play, screen == .hosting || story == nil {
+            // The cover stays put; the words around it follow the game: whose turn it is, then the progress.
             voice.updateNowPlayingInfo(
-                storyTitle: play.template.title,
-                chapterTitle: "Collecting silly words",
+                storyTitle: "\(play.template.title) · \(GameType.sillyStory.displayName)",
+                chapterTitle: hostTurnLine,
                 chapterNumber: 1,
                 totalChapters: 1,
-                albumLine: hostWordNumber > 0 ? "Word \(hostWordNumber) of \(hostWordCount)" : "Silly Story",
+                albumLine: hostProgressLine,
                 artwork: NowPlayingArtwork.placeholder(coverName: play.template.coverName)
             )
             return
@@ -325,6 +328,22 @@ final class AudioModeController: ObservableObject {
             albumLine: statusLine(for: story),
             artwork: NowPlayingArtwork.artwork(for: story)
         )
+    }
+
+    /// The big Now Playing line while hosting: "Welcome to the show!", "Ava's turn", "Ava's turn · listening".
+    private var hostTurnLine: String {
+        guard hostWordNumber > 0 else { return "Welcome to the show!" }
+        if hostAsk == SillyStoryAudioPlay.HostLine.coverStandBy { return "Customizing your cover art…" }
+        let name = hostPlayer?.displayName ?? "Everyone"
+        return voice.isListening ? "\(name)'s turn · listening" : "\(name)'s turn"
+    }
+
+    /// The third line while hosting: "Word 3 of 10 · last word: llama".
+    private var hostProgressLine: String {
+        guard hostWordNumber > 0 else { return "Starring the family" }
+        let progress = "Word \(hostWordNumber) of \(hostWordCount)"
+        guard let last = hostLastWord, !last.isEmpty else { return progress }
+        return "\(progress) · last word: \(last)"
     }
 
     /// The short status on the car's third Now Playing line (the album field), most urgent first: the phone must be unlocked
@@ -349,7 +368,7 @@ final class AudioModeController: ObservableObject {
         }
         if voice.isListening { return "Listening for your answer" }
         if voice.isPaused { return "Paused" }
-        return "Chapter \(effectiveChapterIndex + 1) of \(story.chapters.count)"
+        return story.chapters.count > 1 ? "Chapter \(effectiveChapterIndex + 1) of \(story.chapters.count)" : story.gameType.displayName
     }
 
     /// Runs the 10-second status refresh only while narration is being prepared.
@@ -463,7 +482,8 @@ final class AudioModeController: ObservableObject {
         // arrived by the last word.
         if let trip = play.trip { SillyStoryFlavorStore.shared.prefetch(trip, template: play.template) }
         voice.setNarrationGenre(nil)
-        voice.prerenderNarration(play.linesToPrepare)
+        playTurnCalls = SillyStoryAudioPlay.pickTurnCalls(count: play.slots.count)
+        voice.prerenderNarration(play.linesToPrepare(turnCalls: playTurnCalls))
         refreshNowPlayingInfo()
         // The theme opens the show, then sits softly under the host.
         voice.startShowTheme { [self] in
@@ -482,7 +502,21 @@ final class AudioModeController: ObservableObject {
         hostWordNumber = playIndex + 1
         refreshNowPlayingInfo()
         voice.setShowThemeListening(false)
-        voice.speak(play.askLine(for: slot)) { [self] in listenForWord() }
+        let ask = play.askLine(for: slot)
+        let call = playTurnCalls.indices.contains(playIndex) ? playTurnCalls[playIndex] : SillyStoryAudioPlay.turnCalls[0]
+        guard let turn = play.turnLine(for: slot, call: call) else {
+            voice.speak(ask) { [self] in listenForWord() }
+            return
+        }
+        // The turn call on its own, a beat, then the ask, so the name doesn't run into the question.
+        let index = playIndex
+        voice.speak(turn) { [self] in
+            Task { @MainActor in
+                try? await Task.sleep(for: SillyStoryAudioPlay.pauseAfterTurnCall)
+                guard self.isActive, self.play != nil, self.playIndex == index, self.screen == .hosting else { return }
+                self.voice.speak(ask) { [self] in listenForWord() }
+            }
+        }
     }
 
     /// Listens for one word, for at most the word's time (the Word Countdown Timer, or a longer cap when it is off).
@@ -580,22 +614,46 @@ final class AudioModeController: ObservableObject {
                                           casting: play.casting, words: playWords, askedOf: play.askedOf, picks: [:],
                                           flavor: flavor, short: play.short)
         let rendering = renderer.render()
-        let game = SillyStoryGame.makeGame(template: play.template, trip: play.trip, players: play.players,
-                                           casting: play.casting, rendering: rendering,
-                                           markupExport: renderer.exportText(rendering, note: "Played in Audio Mode."))
-        appState.addGame(game)
-        self.play = nil
-        storyID = game.id
-        currentChapterIndex = 0
-        withAnimation { screen = .nowPlaying }
-        refreshNowPlayingInfo()
-        // Start rendering the story now, so it is ready (or nearly) when the host finishes talking.
-        voice.prerenderNarration(chapterNarrationSegments(0))
+        let words = playWords
+        let session = token
         voice.setShowThemeListening(false)
-        voice.speak([SillyStoryAudioPlay.HostLine.allDone, SillyStoryAudioPlay.HostLine.hereItIs]) { [self] in
-            // The theme fades out as the story starts; it comes back under "The End.".
-            voice.stopShowTheme(fade: AppConfig.showThemeOutroFadeSeconds)
-            narrateWholeStoryFromBeginning()
+        hostAsk = SillyStoryAudioPlay.HostLine.allDone
+        // The model names the story while the host thanks everyone; then the game is saved under its own title.
+        let titling = Task { await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: play.template, words: words)) }
+        voice.speak(SillyStoryAudioPlay.HostLine.allDone) { [self] in
+            Task { @MainActor in
+                let titled = await titling.value
+                guard self.isActive, self.token == session else { return }
+                let titleSection = (title: "GAME TITLE", lines: ["title: \(titled.title) [\(titled.source)]"] + titled.log)
+                let game = SillyStoryGame.makeGame(template: play.template, trip: play.trip, players: play.players,
+                                                   casting: play.casting, rendering: rendering,
+                                                   markupExport: renderer.exportText(rendering, note: "Played in Audio Mode.", sections: [titleSection]), title: titled.title)
+                self.appState.addGame(game)
+                self.storyID = game.id
+                self.currentChapterIndex = 0
+                // Start rendering the story now, so it is ready (or nearly) when the host finishes talking.
+                self.voice.prerenderNarration(self.chapterNarrationSegments(0))
+                var lead: [String] = []
+                if CustomCoverArtMaker.isEntitled {
+                    // The story is short: wait for its cover, so it's on screen (and in the car) while it's read.
+                    self.hostAsk = SillyStoryAudioPlay.HostLine.coverStandBy
+                    self.refreshNowPlayingInfo()
+                    self.voice.speak(SillyStoryAudioPlay.HostLine.coverStandBy) {}
+                    let drew = await CustomCoverArtMaker.shared.draw(
+                        gameID: game.id, gameName: "silly story", output: SillyStoryGame.storyText(rendering),
+                        cast: SillyStoryGame.coverCast(template: play.template, casting: play.casting), appState: self.appState)
+                    guard self.isActive, self.token == session else { return }
+                    if drew { lead.append(SillyStoryAudioPlay.HostLine.coverReady) }
+                }
+                self.play = nil
+                withAnimation { self.screen = .nowPlaying }
+                self.refreshNowPlayingInfo()
+                self.voice.speak(lead + [SillyStoryAudioPlay.HostLine.hereItIs]) { [self] in
+                    // The theme fades out as the story starts; it comes back under "The End.".
+                    voice.stopShowTheme(fade: AppConfig.showThemeOutroFadeSeconds)
+                    narrateWholeStoryFromBeginning()
+                }
+            }
         }
     }
 

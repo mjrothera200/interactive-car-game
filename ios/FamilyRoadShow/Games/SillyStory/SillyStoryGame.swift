@@ -14,21 +14,27 @@ enum SillyStoryGame {
         return String(singleSpaced.prefix(maxWordLength)).trimmedText
     }
 
-    /// The saved game for a finished round.
+    /// The finished story as plain text, paragraphs separated by a blank line.
+    static func storyText(_ rendering: SillyStoryRenderer.Rendering) -> String {
+        rendering.paragraphs.map { $0.map(\.text).joined() }.filter { !$0.trimmedText.isEmpty }.joined(separator: "\n\n")
+    }
+
+    /// The saved game for a finished round. `title` is this round's own title (`GameTitleService`); without one
+    /// the template's title is used.
     static func makeGame(template: SillyStoryTemplate, trip: Trip?, players: [Player], casting: [String: Player?],
-                         rendering: SillyStoryRenderer.Rendering, markupExport: String) -> RoadGame {
-        let text = rendering.paragraphs.map { $0.map(\.text).joined() }.filter { !$0.trimmedText.isEmpty }
-            .joined(separator: "\n\n")
+                         rendering: SillyStoryRenderer.Rendering, markupExport: String, title: String? = nil) -> RoadGame {
+        let title = title ?? template.title
+        let text = storyText(rendering)
         let author = AuthorIdentity.current
         let leadKey = template.cast.first?.key ?? ""
         let lead = (casting[leadKey] ?? nil)?.displayName ?? template.cast.first?.fallback ?? ""
         var game = RoadGame(
-            title: template.title,
+            title: title,
             theme: theme(for: template.category),
             tone: .humorous,
             heroName: lead,
             setting: trip?.to.trimmedText ?? "",
-            chapters: [Chapter(title: template.title, fragments: [Fragment(text: text, authorID: author)])],
+            chapters: [Chapter(title: title, fragments: [Fragment(text: text, authorID: author)])],
             coverPalette: CoverPalette.allCases.randomElement() ?? .duskBlue,
             isComplete: true
         )
@@ -43,6 +49,14 @@ enum SillyStoryGame {
         game.extras = [markup]
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         return game
+    }
+
+    /// The cast for a custom cover (`CustomCoverArtMaker`): each part with its player, or its stand-in.
+    static func coverCast(template: SillyStoryTemplate, casting: [String: Player?]) -> [CoverCastMember] {
+        template.cast.map { member in
+            let player = casting[member.key] ?? nil
+            return CoverCastMember(name: player?.displayName ?? member.fallback, part: member.part, player: player)
+        }
     }
 
     /// The cast in template order: each part with the player who took it, or its stand-in.

@@ -66,7 +66,16 @@ struct SillyStoryTemplate: Codable, Identifiable, Equatable {
         /// Asked even in a short (6-word) game. A slot that isn't core is skipped in a short game and its `example` is used.
         var core: Bool
         var example: String
+        /// Optional: more examples, read out by the Audio Mode host and shown in the text field's hint
+        /// ("e.g. llama, owl, penguin"). `example` stays the one the host picks for a player.
+        var examples: [String]?
         var asks: Asks
+
+        /// `example` first, then the extra ones, no repeats.
+        var allExamples: [String] {
+            var seen: Set<String> = []
+            return ([example] + (examples ?? [])).filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+        }
     }
 
     /// The host's ask, by age band. Missing bands borrow from the nearest one.

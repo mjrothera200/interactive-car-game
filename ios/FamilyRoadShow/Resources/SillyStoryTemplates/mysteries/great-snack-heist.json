@@ -37,6 +37,10 @@
       "type": "noun",
       "core": true,
       "example": "llama",
+      "examples": [
+        "owl",
+        "penguin"
+      ],
       "asks": {
         "young": "Give me an animal, like a llama or a shark!",
         "older": "An animal that would be bad at hide-and-seek."
@@ -47,6 +51,10 @@
       "type": "adjective",
       "core": true,
       "example": "sneaky",
+      "examples": [
+        "slimy",
+        "grumpy"
+      ],
       "asks": {
         "young": "How does a bad guy look? Like grumpy, or stinky?",
         "middle": "A describing word for a sneaky criminal.",
@@ -58,6 +66,10 @@
       "type": "verb-ing",
       "core": false,
       "example": "breakdancing",
+      "examples": [
+        "moonwalking",
+        "twirling"
+      ],
       "asks": {
         "young": "Something you do at a dance party!",
         "older": "Something you'd do at a dance party, ending in -ing."
@@ -68,6 +80,10 @@
       "type": "plural noun",
       "core": true,
       "example": "Cheerios",
+      "examples": [
+        "crumbs",
+        "pinecones"
+      ],
       "asks": {
         "young": "Something you find {setup.spot}.",
         "older": "Something you'd find {setup.spot}, more than one."
@@ -78,6 +94,10 @@
       "type": "place",
       "core": false,
       "example": "slushie machine",
+      "examples": [
+        "vending machine",
+        "bathroom line"
+      ],
       "asks": {
         "young": "A spot at {setup.stop}.",
         "older": "A spot at {setup.stop}, the weirder the better."
@@ -88,6 +108,10 @@
       "type": "verb",
       "core": false,
       "example": "tiptoe",
+      "examples": [
+        "wiggle",
+        "hop"
+      ],
       "asks": {
         "young": "A way to move, like hop or wiggle!",
         "older": "A verb, a way to move."
@@ -98,6 +122,10 @@
       "type": "adverb",
       "core": false,
       "example": "dramatically",
+      "examples": [
+        "slowly",
+        "loudly"
+      ],
       "asks": {
         "young": "How would you do it? Like fast, or slowly?",
         "older": "An adverb, a word that ends in -ly."
@@ -108,6 +136,10 @@
       "type": "noun",
       "core": true,
       "example": "tuxedo",
+      "examples": [
+        "tutu",
+        "rain boots"
+      ],
       "asks": {
         "young": "Something to wear!",
         "older": "Something to wear that you'd never wear {setup.spot}."
@@ -118,6 +150,10 @@
       "type": "noun",
       "core": true,
       "example": "pickles",
+      "examples": [
+        "tacos",
+        "spaghetti"
+      ],
       "asks": {
         "young": "What's your favorite food? Like pickles or tacos!",
         "older": "A food you could eat every day, like pickles or tacos."
@@ -128,6 +164,10 @@
       "type": "silly word",
       "core": true,
       "example": "blorp",
+      "examples": [
+        "snorkelbop",
+        "zibber"
+      ],
       "asks": {
         "young": "The silliest word you know!",
         "older": "A made-up word. The sillier the better."

@@ -229,6 +229,11 @@ enum AppConfig {
     /// clean text. ON while templates are being written; turn off before release.
     static var sillyStoryMarkupMode = true
 
+    /// Custom Cover Art (paid: a game's own cover drawn by OpenAI with the players in it, plus keepsakes). Until the
+    /// in-app purchase exists, this stands in for owning it: ON during development, so every finished game gets a
+    /// custom cover. `CustomCoverArtMaker.isEntitled` is the one place that reads it; the purchase replaces it there.
+    static var customCoverArtAssumeEntitled = true
+
     /// One short line per OpenAI request (endpoint, HTTP status, time,
     /// response size) in place of the raw request/response bodies, which
     /// hold the full story text and, for cover art, the whole base64 image.

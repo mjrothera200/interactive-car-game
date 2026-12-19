@@ -24,6 +24,7 @@ struct PlayerEditorView: View {
     @State private var name = ""
     /// 0 means grown-up; otherwise the kid's age.
     @State private var ageChoice = 0
+    @State private var allowPhotoInCovers = true
     @State private var showCamera = false
     @State private var showNoCamera = false
     @State private var showCameraBlocked = false
@@ -50,6 +51,7 @@ struct PlayerEditorView: View {
         var player = existing ?? Player(id: playerID, name: "")
         player.name = trimmedName
         player.age = ageChoice == 0 ? nil : ageChoice
+        player.allowPhotoInCovers = allowPhotoInCovers
         return player
     }
 
@@ -114,6 +116,12 @@ struct PlayerEditorView: View {
                     Text(isMe ? "Optional. Pick a photo and the face is cut out for you, or take a selfie. The picture stays on this phone." : "Optional. Pick a family photo and the face is cut out for you, or take a photo. The picture stays on this phone.")
                 }
 
+                Section {
+                    Toggle("Allow photo in generated cover art", isOn: $allowPhotoInCovers)
+                } footer: {
+                    Text("Used only if you get Custom Cover Art or a keepsake for a game. \(isMe ? "Your" : "This player's") picture is sent to OpenAI to draw \(isMe ? "you" : "them") as a cartoon in that picture, and isn't kept there. Turn it off and \(isMe ? "you're" : "they're") drawn as a made-up cartoon character instead.")
+                }
+
                 if existing != nil && !isMe {
                     Section {
                         Button("Delete Player", role: .destructive) { confirmDelete = true }
@@ -121,6 +129,10 @@ struct PlayerEditorView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // The keyboard closes with a drag, a tap outside a text box, or the Done bar above it.
+            .scrollDismissesKeyboard(.interactively)
+            .dismissesKeyboardOnTapOutside()
+            .keyboardDoneBar()
             .background(WPColor.cream.ignoresSafeArea())
             .navigationTitle(isFirstLaunch ? "Join the Show" : (existing == nil ? "New Player" : "Edit Player"))
             .navigationBarTitleDisplayMode(.inline)
@@ -149,6 +161,7 @@ struct PlayerEditorView: View {
                 playerID = existing.id
                 name = existing.name
                 ageChoice = existing.age ?? 0
+                allowPhotoInCovers = existing.allowPhotoInCovers
             }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraCaptureView(

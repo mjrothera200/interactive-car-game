@@ -167,16 +167,15 @@ struct GameSetupView: View {
     /// while the library is small.
     private var canDrawAgain: Bool { selectedCategory != nil }
 
-    /// Surprise Me: fills in the trip, players and shelf and spins. With no saved trip yet, setup starts as usual on the
-    /// trip step (adding one); with no shelf that has a story for these players, it stops on the category step.
+    /// Surprise Me: fills in the trip, players (up to four, `GameSurprise.surprisePlayers`) and shelf and spins. With no
+    /// saved trip yet it makes the silly default trip (`GameSurprise.latestOrDefaultTrip`); with no shelf that has a story for these players, it stops on the category step.
     private func startSurprise() {
         guard surprise, !didStartSurprise else { return }
         didStartSurprise = true
-        guard let trip = trips.trips.first else { return }
+        let trip = GameSurprise.latestOrDefaultTrip()
         selectedTripID = trip.id
         SillyStoryFlavorStore.shared.prefetch(trip)
-        let ordered = players.players.filter(\.isMe) + players.players.filter { !$0.isMe }
-        let firstFour = Array(ordered.prefix(SillyStoryTemplate.castSize))
+        let firstFour = GameSurprise.surprisePlayers()
         selectedPlayerIDs = Set(firstFour.map(\.id))
         step = .category
         let shelves = SillyStoryCategory.allCases.filter {
