@@ -143,7 +143,7 @@ final class OpenAIClient {
     /// then surfaces as a `.network`-category `ClientError` — "Check your
     /// Network..."). `URLRequest`'s own built-in default here is 60
     /// seconds — fine for a text completion, but genuinely too tight for
-    /// image generation: `gpt-image-2.5-sunburst` at `quality: "high"`
+    /// image generation: `gpt-image-2.6-sunburst` at `quality: "high"`
     /// (`OpenAICoverArtGenerationService`), and especially the
     /// Responses-API chained cover-art path (a reasoning model
     /// orchestrating the image tool on top of that), can legitimately run

@@ -19,10 +19,10 @@ import UIKit
 /// image model/size/quality are unchanged. The synopsis and scene go back to `AppState`, which saves them on the
 /// story (`Story.storySynopsis`, `Story.coverScenePrompt`).
 ///
-/// `gpt-image-2.5-sunburst` (`model` below) backs both picture calls.
+/// `gpt-image-2.6-sunburst` (`model` below) backs both picture calls.
 struct OpenAICoverArtGenerationService: CoverArtGenerationService {
     let client: OpenAIClient
-    var model = "gpt-image-2.5-sunburst"
+    var model = "gpt-image-2.6-sunburst"
     /// Portrait, matching every cover frame in the app (see
     /// other/cover_art_prompts.md's spec for the same ~3:4 shape).
     var size = "1024x1536"

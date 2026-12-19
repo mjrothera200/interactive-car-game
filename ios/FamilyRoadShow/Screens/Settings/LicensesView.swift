@@ -97,7 +97,7 @@ struct LicensesView: View {
                     title: "Powered by OpenAI",
                     lines: [
                         "Powered by OpenAI. gpt-6.2-sol API by OpenAI. Short Stories, Long Stories, chapter titles and ending ideas are written by gpt-6.2-sol.",
-                        "Cover art pictures are made by gpt-image-2.5-sunburst, API by OpenAI. The description of the picture is written by gpt-6.2-sol.",
+                        "Cover art pictures are made by gpt-image-2.6-sunburst, API by OpenAI. The description of the picture is written by gpt-6.2-sol.",
                         "What you type or say for a Short Story or Long Story is checked with OpenAI's omni-moderation-latest model before it is used.",
                         "OpenAI is a trademark of OpenAI. Use of OpenAI services is subject to the OpenAI Terms of Use and Usage Policies.",
                     ],

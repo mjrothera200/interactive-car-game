@@ -170,6 +170,10 @@ final class SillyStoryTemplateLibrary {
                 if entry.question.trimmedText.isEmpty { issues.append("\(at) has no question") }
                 let leftover = entry.question.replacingOccurrences(of: "{from}", with: "").replacingOccurrences(of: "{to}", with: "")
                 if leftover.contains("{") { issues.append("\(at) question may only use {from} and {to}") }
+                if let lead = entry.lead,
+                   lead.replacingOccurrences(of: "{from}", with: "").replacingOccurrences(of: "{to}", with: "").contains("{") {
+                    issues.append("\(at) lead may only use {from} and {to}")
+                }
                 if entry.fallbacks.filter({ !$0.trimmedText.isEmpty }).count < SillyStoryFlavorKind.listSize {
                     issues.append("\(at) needs at least \(SillyStoryFlavorKind.listSize) fallbacks")
                 }

@@ -23,7 +23,7 @@ final class CustomCoverArtMaker: ObservableObject {
     /// Games whose cover is being drawn right now (My Games shows a small "Drawing cover" badge).
     @Published private(set) var drawing: Set<RoadGame.ID> = []
 
-    var model = "gpt-image-2.5-sunburst"
+    var model = "gpt-image-2.6-sunburst"
     var size = "1024x1536"
     var quality = "high"
     /// The most game text sent with the picture request.
@@ -65,9 +65,12 @@ final class CustomCoverArtMaker: ObservableObject {
         defer { drawing.remove(gameID) }
         let seconds = { Int(Date().timeIntervalSince(started).rounded()) }
         do {
-            let picture = try await draw(prompt: prompt, photoPlayers: withPhotos)
+            let (picture, usage) = try await draw(prompt: prompt, photoPlayers: withPhotos)
             appState.commitCoverArtEdits(gameID, title: nil, coverImageData: picture)
-            record(gameID, setup + ["result: done in \(seconds()) s, \(CoverArtLog.size(picture.count)) saved as the game's cover"], appState)
+            OpenAIDiagnostics.logUsageCSV(storyName: gameName, usage: usage, isImageGeneration: true,
+                                          callSite: "customCover \(model) \(size) \(quality) \(withPhotos.count) photo(s) \(seconds()) s")
+            record(gameID, setup + ["result: done in \(seconds()) s, \(CoverArtLog.size(picture.count)) saved as the game's cover",
+                                    self.usageLine(usage, photos: withPhotos.count, seconds: seconds())], appState)
             return true
         } catch {
             record(gameID, setup + ["result: FAILED after \(seconds()) s; the game keeps its default cover. \(String(describing: error))"], appState)
@@ -88,7 +91,20 @@ final class CustomCoverArtMaker: ObservableObject {
         }
     }
 
-    private func draw(prompt: String, photoPlayers withPhotos: [Player]) async throws -> Data {
+    /// The call's tokens and estimated cost for the Markup export (`AppConfig.logAIUsageCSV` also prints a
+    /// `USAGE_CSV:` row to the Xcode console). The cost uses `TokenCostEstimator`'s image rates: check them against
+    /// OpenAI's price page for this model before using the figure for pricing.
+    func usageLine(_ usage: OpenAIClient.TokenUsageDetail?, photos: Int, seconds: Int) -> String {
+        guard let usage else { return "usage: not reported by OpenAI" }
+        let textIn = usage.input_tokens_details?.text_tokens ?? 0
+        let imageIn = usage.input_tokens_details?.image_tokens ?? 0
+        let cost = TokenCostEstimator.estimatedImageGenerationCostUSD(usage: usage, imageToolUsage: nil)
+        return String(format: "usage: %@ %@ %@, %d photo(s), %d s; input %d tokens (text %d, image %d), output %d, total %d; estimated cost $%.4f",
+                      model, size, quality, photos, seconds, usage.input_tokens ?? 0, textIn, imageIn,
+                      usage.output_tokens ?? 0, usage.total_tokens, cost)
+    }
+
+    private func draw(prompt: String, photoPlayers withPhotos: [Player]) async throws -> (Data, OpenAIClient.TokenUsageDetail?) {
         let client = OpenAIClient(apiKey: OpenAIAPIKeyProvider.decode())
         let uploads: [OpenAIClient.ImageUpload] = withPhotos.compactMap { player in
             guard let data = PlayerStore.shared.selfieData(for: player.id) else { return nil }
@@ -104,18 +120,31 @@ final class CustomCoverArtMaker: ObservableObject {
               !picture.isEmpty else {
             throw NSError(domain: "CustomCoverArt", code: 1, userInfo: [NSLocalizedDescriptionKey: "No picture came back."])
         }
-        return picture
+        return (picture, image.usage)
     }
 
     /// The house style (same as the default covers, `other/cover-art/cover-prompts.json`), the cast with who is drawn
     /// from which photo, then the game itself to illustrate.
+    /// Looks for players who didn't allow their photo, so the model invents someone new instead of reusing a photo's
+    /// face (it did that when only told "made-up"). Each one is unlike the others.
+    static let madeUpLooks = [
+        "with curly red hair and big round glasses",
+        "with a tall black afro and a bright smile",
+        "with long silver braids and rosy cheeks",
+        "with a spiky blond flat-top and freckles",
+    ]
+
     static func prompt(gameName: String, output: String, cast: [CoverCastMember], photoPlayers: [Player]) -> String {
+        var madeUpCount = 0
         let castLines = cast.enumerated().map { index, member -> String in
             let who: String
             if let player = member.player, let photo = photoPlayers.firstIndex(where: { $0.id == player.id }) {
                 who = "drawn from reference photo \(photo + 1) (\(player.age.map { "a kid, age \($0)" } ?? "a grown-up"))"
             } else if let player = member.player {
-                who = "a made-up cartoon \(player.age.map { "kid, age \($0)" } ?? "grown-up")"
+                let look = madeUpLooks[madeUpCount % madeUpLooks.count]
+                madeUpCount += 1
+                who = "NO photo. A made-up cartoon \(player.age.map { "kid, age \($0)" } ?? "grown-up") \(look), "
+                    + "who must look clearly different from everyone in the reference photos"
             } else {
                 who = "a made-up cartoon character, exactly as the name describes"
             }
@@ -124,7 +153,7 @@ final class CustomCoverArtMaker: ObservableObject {
         let photoParagraph = photoPlayers.isEmpty ? "" : """
 
 
-        Reference photos are attached, one per player, in the order numbered above. Use each face only as the basis for how that character looks, and keep the likeness recognizable: face shape, hair color and style, skin tone, eye color, glasses. Draw them in exactly the same cartoon style as everything else, never pasted in, photo-edited or collaged. Ignore each photo's background, clothing and props.
+        Reference photos are attached, numbered in the order they are sent; each character above says which photo is theirs. Every photo is used for exactly one character: never draw the same person twice, and never give a character marked NO photo a face from any photo. Use each face only as the basis for how that character looks, and keep the likeness recognizable: face shape, hair color and style, skin tone, eye color, glasses. Draw them in exactly the same cartoon style as everything else, never pasted in, photo-edited or collaged. Ignore each photo's background, clothing and props.
         """
         return """
         A bright, cheerful illustration in the style of a 1970s television game show: bold simple shapes, thick clean outlines, flat colors with a little halftone texture, warm stage lighting and sparkly spotlight beams. Use the Prime Time palette: tangerine orange, deep studio teal, spotlight gold, cream and warm dark brown, with small touches of cherry red. Playful, friendly and safe for young children. Never photo-realistic. Portrait composition with the main subject in the middle and calm space near the top for a title that will be added later.

@@ -151,6 +151,7 @@
 		C5619CE34202A4C626789164 /* NavCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7B2AD64DBDA63E3B944D24 /* NavCoordinator.swift */; };
 		C630095A8FDF3E3C47E34DA6 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A52FB1ADB5109C5ABBD238 /* Components.swift */; };
 		C79F1B2C9CEA24BE7918CF0D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B09985272C05514C3F2AFF4 /* Assets.xcassets */; };
+		C8428218127B0E57A4803653 /* SillyStoryTemplateRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4938B3B10EB57A3F71DF2C /* SillyStoryTemplateRulesTests.swift */; };
 		C85F99BFC40E645AB9D51833 /* SuggestionsResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2477C3DCB0F93A7EF5DA137F /* SuggestionsResult.swift */; };
 		C95C2306A17940C08EFD3138 /* SillyStorySpinStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C994FAB0A41B572DFB3282B /* SillyStorySpinStep.swift */; };
 		C9730F96222D9F96768DA045 /* HarmonicSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE191B70AEE9826421C6FE2 /* HarmonicSource.swift */; };
@@ -339,6 +340,7 @@
 		BA9801D52A27307ECDD8FE1C /* AppEnvironmentInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironmentInfo.swift; sourceTree = "<group>"; };
 		BB6DD18AF4987C1726DC1B32 /* AlignmentBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlignmentBuilder.swift; sourceTree = "<group>"; };
 		BC42210B549DEAC472E1CFC8 /* ICloudSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncView.swift; sourceTree = "<group>"; };
+		BE4938B3B10EB57A3F71DF2C /* SillyStoryTemplateRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SillyStoryTemplateRulesTests.swift; sourceTree = "<group>"; };
 		BFEB28A1875CA3173DDF6A73 /* SillyStoryAudioPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SillyStoryAudioPlay.swift; sourceTree = "<group>"; };
 		C1A52FB1ADB5109C5ABBD238 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		C209FEBE604A3D5BC02D6452 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
@@ -560,6 +562,7 @@
 				41ECC93FE69708475484BFE8 /* PronunciationScanTests.swift */,
 				979934D1AAA0EEA9C83E7A2D /* SillyStoryFlavorTests.swift */,
 				1D5EFBBE13FAAF9F3C71CB0C /* SillyStoryGameTests.swift */,
+				BE4938B3B10EB57A3F71DF2C /* SillyStoryTemplateRulesTests.swift */,
 				772626453A30D992A33D3B8F /* SillyStoryTemplateTests.swift */,
 				093FA2CF31DA20AE7C5C6896 /* SyncMergeTests.swift */,
 				15D586910952BE6FBEA028B0 /* UserProfileTests.swift */,
@@ -1037,6 +1040,7 @@
 				51247FC8AE855E75D837A0EF /* PronunciationScanTests.swift in Sources */,
 				32B7B87308DC9B38CDAE6E0F /* SillyStoryFlavorTests.swift in Sources */,
 				2C30142735924F00C6D93AD5 /* SillyStoryGameTests.swift in Sources */,
+				C8428218127B0E57A4803653 /* SillyStoryTemplateRulesTests.swift in Sources */,
 				0C4BA65D1E749DA692FA2238 /* SillyStoryTemplateTests.swift in Sources */,
 				6398ABD796DFBFC5BEC0BDFF /* SyncMergeTests.swift in Sources */,
 				524224A7109F07D3E61921C5 /* UserProfileTests.swift in Sources */,
@@ -1278,7 +1282,7 @@
 				DEVELOPMENT_TEAM = 3PQAAFBKRL;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Family Road Show";
+				INFOPLIST_KEY_CFBundleDisplayName = "Road Show";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1328,7 +1332,7 @@
 				DEVELOPMENT_TEAM = 3PQAAFBKRL;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Family Road Show";
+				INFOPLIST_KEY_CFBundleDisplayName = "Road Show";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (

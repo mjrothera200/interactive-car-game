@@ -104,4 +104,18 @@ final class SillyStoryTemplateTests: XCTestCase {
         XCTAssertTrue(scan.placeholders[0].withArticle)
         XCTAssertEqual(scan.invalid, ["{oops}"])
     }
+
+    func testStandInsUseTheirShortNameAfterTheFirstMentionAndStartSentencesWithACapital() throws {
+        let heist = try XCTUnwrap(SillyStoryTemplateLibrary(bundle: .main).template(id: "great-snack-heist"))
+        let matt = Player(name: "Matt")
+        let text = SillyStoryRenderer(template: heist, trip: nil, players: [matt], casting: heist.casting([matt]), words: [:],
+                                      askedOf: [:], picks: [:], flavor: SillyStoryFlavor(), short: false).render().cleanText
+        XCTAssertEqual(text.components(separatedBy: "a raccoon in a tiny trench coat").count - 1, 1, text)
+        XCTAssertTrue(text.contains("the raccoon"), text)
+        XCTAssertTrue(SillyStoryRenderer.startsSentence(after: ""))
+        XCTAssertTrue(SillyStoryRenderer.startsSentence(after: "It ran. "))
+        XCTAssertTrue(SillyStoryRenderer.startsSentence(after: "everyone shouted, \""))
+        XCTAssertFalse(SillyStoryRenderer.startsSentence(after: "said "))
+        XCTAssertFalse(SillyStoryRenderer.startsSentence(after: "\"I saw it,\" said "))
+    }
 }

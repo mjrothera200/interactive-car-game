@@ -18,7 +18,7 @@ final class SillyStoryFlavorTests: XCTestCase {
         5. Clam chowder
         """
         XCTAssertEqual(kept(reply, .foods), ["clam chowder", "Boston cream pie", "lobster rolls", "baked beans"])
-        XCTAssertEqual(kept("1.  Cuban sandwich\n2.  Key lime pie", .foods, place: "Florida"), ["Cuban sandwich", "key lime pie"])
+        XCTAssertEqual(kept("1.  Cuban sandwich\n2.  Key lime pie", .foods, place: "Florida"), ["Cuban sandwiches", "key lime pie"])
     }
 
     func testThingsGetAnArticleAndActivitiesStartLowerCase() {
@@ -128,5 +128,87 @@ final class SillyStoryFlavorTests: XCTestCase {
         ]
         let problems = SillyStoryTemplateLibrary.flavorQuestionProblems(bad, label: "t")
         XCTAssertEqual(problems.count, 4, problems.joined(separator: "\n"))
+    }
+
+    /// From a hike's Markup export (Dec 19): sentences as landmarks, "Trail mix" kept capitalized because the trip went
+    /// to "Orange Trail", and "an feather".
+    func testTheHikeReplyIsFixed() {
+        let landmarks = "1.  The creek flows gently.\n2.  The mountain offers a view.\n3.  The forest is quiet.\n4.  The old fire tower"
+        XCTAssertEqual(kept(landmarks, .landmarks, place: "Orange Trail"),
+                       ["the creek", "the mountain", "the forest", "the old fire tower"])
+        XCTAssertEqual(kept("1.  Trail mix\n2.  Granola bars", .foods, place: "Orange Trail"), ["trail mix", "granola bars"])
+        XCTAssertEqual(kept("1.  **A** shiny pebble\n2.  **An** feather\n3.  An acorn", .souvenirs, place: "Orange Trail"),
+                       ["a shiny pebble", "a feather", "an acorn"])
+    }
+
+    /// From a workout's Markup export (Dec 19).
+    func testTheWorkoutReplyIsFixed() {
+        XCTAssertEqual(kept("1.  The duck pond shimmered.\n2.  The picnic table was there.\n3.  The old bandstand", .landmarks),
+                       ["the duck pond", "the picnic table", "the old bandstand"])
+        XCTAssertEqual(kept("1.  Banana\n2.  Strawberry\n3.  Apple slices\n4.  A peanut butter sandwich", .foods),
+                       ["bananas", "strawberries", "apple slices", "peanut butter sandwiches"])
+        XCTAssertEqual(kept("1.  Gloves\n2.  Towel", .souvenirs), ["gloves", "a towel"])
+        XCTAssertEqual(kept("1.  **Relax** on the grass.\n2.  **Swim** a few laps", .activities),
+                       ["relaxing on the grass", "swimming a few laps"])
+        XCTAssertEqual(SillyStoryFlavorCheck.tidiedActivity("Listen to music"), "listening to music")
+        XCTAssertEqual(SillyStoryFlavorCheck.tidiedActivity("Fenway Park"), "visiting Fenway Park")
+        XCTAssertEqual(SillyStoryFlavorCheck.ingForm("ride"), "riding")
+        XCTAssertEqual(SillyStoryFlavorCheck.ingForm("run"), "running")
+        XCTAssertEqual(SillyStoryFlavorCheck.ingForm("eat"), "eating")
+        XCTAssertEqual(SillyStoryFlavorCheck.ingForm("listen"), "listening")
+    }
+
+    /// Prefill with a sentence: the model finishes "On a run through the park I pass the duck pond," and only its own
+    /// items are kept.
+    func testAFinishedSentenceIsSplitIntoItems() {
+        let continued = " the old bandstand, the big oak tree, and the playground. It is a lovely park!"
+        XCTAssertEqual(SillyStoryFlavorCheck.sentenceItems(continued), "the old bandstand\nthe big oak tree\nthe playground")
+        XCTAssertEqual(kept(SillyStoryFlavorCheck.sentenceItems(continued), .landmarks),
+                       ["the old bandstand", "the big oak tree", "the playground"])
+        XCTAssertEqual(kept(SillyStoryFlavorCheck.sentenceItems(" drinking a smoothie, and taking a nap."), .activities),
+                       ["drinking a smoothie", "taking a nap"])
+        // A numbered list anyway is used as it is.
+        XCTAssertEqual(SillyStoryFlavorCheck.sentenceItems("\n1. a duck\n2. a rabbit"), "1. a duck\n2. a rabbit")
+    }
+
+    func testEveryListHasASentenceToFinishForEveryKindOfTrip() {
+        for kind in TripKind.allCases {
+            let trip = Trip(kind: kind, mode: kind.modes.first ?? "", name: "Test", from: "Home", to: "Riverside Park")
+            for list in SillyStoryFlavorKind.allCases {
+                let lead = SillyStoryFlavorQuestions.lead(list, for: trip, template: nil)
+                XCTAssertNotNil(lead, "\(kind.rawValue) \(list.rawValue)")
+                XCTAssertFalse(lead?.contains("{") ?? true, lead ?? "")
+            }
+        }
+        // A workout with no place: a lead that needs {to} isn't used.
+        let noPlace = Trip(kind: .workout, mode: "Run", name: "Run", from: "", to: "")
+        XCTAssertNil(SillyStoryFlavorQuestions.lead(.roadsideSights, for: noPlace, template: nil))
+    }
+
+    /// From a Florida road trip's Markup export (Dec 19): add-ons after a comma, a plain verb kept, and a colon before
+    /// the list.
+    func testTheFloridaReplyIsFixed() {
+        XCTAssertEqual(kept("1.  A seagull, soaring high.\n2.  An armadillo, digging deep.", .animals, place: "Florida"),
+                       ["a seagull", "an armadillo"])
+        XCTAssertEqual(kept("1.  Swim in the ocean, laughing.\n2.  Explore the Everglades, searching.\n3.  Attend a concert, singing.",
+                            .activities, place: "Florida"),
+                       ["swimming in the ocean", "exploring the Everglades", "attending a concert"])
+        XCTAssertEqual(SillyStoryFlavorCheck.sentenceItems(":\n\n1.  Walt Disney World\n2.  Miami Beach"), "1.  Walt Disney World\n2.  Miami Beach")
+        XCTAssertEqual(kept(SillyStoryFlavorCheck.sentenceItems(", a large bridge, a water tower, a cow pasture."), .roadsideSights),
+                       ["a large bridge", "a water tower", "a cow pasture"])
+    }
+
+    /// From a commute's Markup export (Dec 19): items on new lines, "We'll be …" activities, sentences as animals,
+    /// a dangling "a small", and "an a coffee shop".
+    func testTheCommuteReplyIsFixed() {
+        let landmarks = SillyStoryFlavorCheck.sentenceItems("\nThe library, the post office, the grocery store,\nThe town square, the park.")
+        XCTAssertEqual(kept(landmarks, .landmarks, place: "The Calverton School"),
+                       ["the library", "the post office", "the grocery store", "the town square", "the park"])
+        let activities = SillyStoryFlavorCheck.sentenceItems("\nWe’ll be practicing writing words,\nWe’ll carefully organize the supplies,\nWe’ll patiently waiting for the bell.")
+        XCTAssertEqual(kept(activities, .activities, place: "The Calverton School"),
+                       ["practicing writing words", "organizing the supplies", "waiting for the bell"])
+        let animals = SillyStoryFlavorCheck.sentenceItems("\nA robin sings in the garden, a small, fluffy bird,\nAn owl sleeps peacefully in the garden.")
+        XCTAssertEqual(kept(animals, .animals, place: "The Calverton School"), ["a robin", "a fluffy bird", "an owl"])
+        XCTAssertEqual(kept(SillyStoryFlavorCheck.sentenceItems(" an a coffee shop, a tree."), .roadsideSights), ["a coffee shop", "a tree"])
     }
 }

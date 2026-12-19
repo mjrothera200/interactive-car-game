@@ -167,6 +167,15 @@ struct GameCastMember: Codable, Equatable, Hashable {
     var line: String { "\(name) as \(part)" }
 }
 
+extension Array where Element == GameCastMember {
+    /// Who gets billed under "Starring": the players only. Stand-ins playing the parts nobody took are just met in the
+    /// story (Matt's call). A cast with no players at all keeps everyone, so the card is never empty.
+    var starring: [GameCastMember] {
+        let players = filter(\.isPlayer)
+        return players.isEmpty ? self : players
+    }
+}
+
 struct RoadGame: Identifiable, Codable, Equatable {
     /// A `var` only so iCloud Sync can make the copy it keeps when two devices continued one story at once (see
     /// `StoryParts.compose()`); nothing else ever changes a story's id.

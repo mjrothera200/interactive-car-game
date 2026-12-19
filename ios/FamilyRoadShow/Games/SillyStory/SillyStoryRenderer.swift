@@ -95,11 +95,13 @@ struct SillyStoryRenderer {
     func render() -> Rendering {
         var chosen = picks
         for (key, options) in template.choices where chosen[key] == nil { chosen[key] = options.randomElement() }
-        let paragraphs = template.story.map { renderParagraph($0, picks: chosen) }
+        var metStandIns: Set<String> = []
+        let paragraphs = template.story.map { renderParagraph($0, picks: chosen, metStandIns: &metStandIns) }
         return Rendering(paragraphs: paragraphs, picks: chosen)
     }
 
-    private func renderParagraph(_ text: String, picks: [String: String]) -> [Segment] {
+    /// `metStandIns`: stand-ins already named in full, so later mentions use their short name ("the raccoon").
+    private func renderParagraph(_ text: String, picks: [String: String], metStandIns: inout Set<String>) -> [Segment] {
         var segments: [Segment] = []
         var rest = Substring(text)
         while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
@@ -117,7 +119,19 @@ struct SillyStoryRenderer {
                 let before = segments.last?.kind == .text ? (segments.last?.text ?? "") : ""
                 if p.withArticle || Self.endsWithArticle(before) { seg.text = Self.droppingArticle(seg.text) }
             }
+            if p.kind == .cast, seg.source == "stand-in" {
+                if metStandIns.contains(p.key),
+                   let short = template.cast.first(where: { $0.key == p.key })?.fallbackShort?.trimmedText, !short.isEmpty {
+                    seg.text = short
+                }
+                metStandIns.insert(p.key)
+            }
             if p.withArticle, !Self.startsWithArticle(seg.text) { seg.text = Self.article(for: seg.text) + " " + seg.text }
+            // A value that starts a sentence starts with a capital ("A raccoon in a tiny trench coat gasped.").
+            let before = segments.map(\.text).joined()
+            if Self.startsSentence(after: before), let first = seg.text.first, first.isLowercase {
+                seg.text = first.uppercased() + seg.text.dropFirst()
+            }
             segments.append(seg)
         }
         if !rest.isEmpty { segments.append(Segment(kind: .text, text: String(rest))) }
@@ -200,6 +214,25 @@ struct SillyStoryRenderer {
     }
 
     /// "a" or "an" for the word that follows.
+    /// True when text placed after `before` begins a sentence: the paragraph's start, or after ". ", "! ", "? ",
+    /// possibly with an opening quote.
+    static func startsSentence(after before: String) -> Bool {
+        var text = before
+        if let last = text.last, last == "\"" || last == "“" {
+            text.removeLast()
+            // An opening quote (after a space or at the start) begins a quotation: shouted, "Bananas!"
+            if text.isEmpty || text.last == " " { return true }
+        }
+        if text.trimmingCharacters(in: .whitespaces).isEmpty { return true }
+        guard text.last == " " else { return false }
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard let end = trimmed.last else { return true }
+        if ".!?".contains(end) { return true }
+        // After a closing quote that ends a sentence: "…the time!" Then…
+        if end == "\"" || end == "”" { return trimmed.dropLast().last.map { ".!?".contains($0) } ?? false }
+        return false
+    }
+
     static func article(for word: String) -> String {
         let lower = word.lowercased()
         if ["hour", "honest", "honor", "heir"].contains(where: { lower.hasPrefix($0) }) { return "an" }

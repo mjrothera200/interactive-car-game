@@ -57,11 +57,14 @@ struct SillyStoryTemplate: Codable, Identifiable, Equatable {
         var pick: String
         /// Who plays the part when there aren't enough players ("Captain Crumbs, the car's stuffed bear").
         var fallback: String
+        /// Optional: what the story calls the stand-in after it has been named once ("the raccoon"), so a long stand-in
+        /// isn't repeated in full. Players are always called by name.
+        var fallbackShort: String?
     }
 
     struct WordSlot: Codable, Equatable {
         var key: String
-        /// The word type, for grammar fixes later: noun, plural noun, adjective, verb, verb-ing, adverb, place, silly word.
+        /// The word type, for grammar fixes later: noun, plural noun, adjective, verb, verb-ing, adverb, place. Never a made-up word: speech recognition can't hear one.
         var type: String
         /// Asked even in a short (6-word) game. A slot that isn't core is skipped in a short game and its `example` is used.
         var core: Bool

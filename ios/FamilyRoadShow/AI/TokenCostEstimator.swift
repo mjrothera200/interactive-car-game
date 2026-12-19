@@ -154,11 +154,11 @@ enum TokenCostEstimator {
         String(format: "$%.4f", estimatedTextCostUSD(inputTokens: inputTokens, cachedTokens: cachedTokens, cacheWriteTokens: cacheWriteTokens, outputTokens: outputTokens))
     }
 
-    /// A separate blended rate for `gpt-image-2.5-sunburst` cover-art
+    /// A separate blended rate for `gpt-image-2.6-sunburst` cover-art
     /// tokens (`Story.totalImageTokensUsed`) — priced completely apart
     /// from `blendedPricePerMillionTokensUSD` above because image tokens
     /// cost roughly two orders of magnitude more than text tokens. As of
-    /// this writing, `gpt-image-2.5-sunburst`'s (and `-flare`'s — same
+    /// this writing, `gpt-image-2.6-sunburst`'s (and `-flare`'s — same
     /// published rates) per-1M-token pricing is three-way rather than a
     /// plain input/output split: $5.00 for text input, $8.00 for image
     /// input (a reference photo on an edit call, or — for
@@ -189,7 +189,7 @@ enum TokenCostEstimator {
     }
     // MARK: - Precise image pricing
 
-    /// `gpt-image-2.5-sunburst` per-1M-token rates (STANDARD): text input,
+    /// `gpt-image-2.6-sunburst` per-1M-token rates (STANDARD): text input,
     /// image input (a reference photo), and output (the generated image).
     /// Same figures `imageBlendedPricePerMillionTokensUSD` above averages.
     static let imageToolTextInputRatePerMillionUSD = 5.00

@@ -26,6 +26,18 @@ enum SillyStoryFlavorKind: String, CaseIterable, Codable, Hashable {
     /// How many items each list keeps; templates may use `{flavor.<kind>1}` up to this number.
     static let listSize = 3
 
+    /// The road trip sentence start the model finishes (see `SillyStoryFlavorQuestion.lead`).
+    var roadTripLead: String {
+        switch self {
+        case .landmarks: return "The most famous places families visit in {to} are"
+        case .activities: return "When families visit {to}, their favorite things to do are"
+        case .foods: return "The foods {to} is best known for are"
+        case .animals: return "Animals a visitor might see in or near {to} are"
+        case .souvenirs: return "Kids love to bring home souvenirs from {to}, like"
+        case .roadsideSights: return "On the way from {from} to {to}, out the window you might see"
+        }
+    }
+
     /// The road trip question, the built-in default for every kind of trip (`SillyStoryFlavorQuestions` picks the one
     /// that fits the trip and template).
     func question(from: String, to: String) -> String {
@@ -54,7 +66,7 @@ enum SillyStoryFlavorKind: String, CaseIterable, Codable, Hashable {
         case .activities:
             return ["riding the carousel", "feeding the ducks", "watching the fireworks", "climbing to the top of the tower", "eating ice cream on a bench"]
         case .foods:
-            return ["curly fries", "a giant pretzel", "blueberry pancakes", "corn on the cob", "a triple-scoop sundae"]
+            return ["curly fries", "giant pretzels", "blueberry pancakes", "corn on the cob", "ice cream sundaes"]
         case .animals:
             return ["a nosy seagull", "a squirrel with big cheeks", "a very serious goose", "a sleepy cow", "a raccoon"]
         case .souvenirs:
@@ -91,6 +103,10 @@ enum SillyStoryFlavorKind: String, CaseIterable, Codable, Hashable {
 struct SillyStoryFlavorQuestion: Codable, Equatable {
     var question: String
     var fallbacks: [String]
+    /// The start of a sentence the model finishes with its list (prefill), such as "On a run through the park I pass
+    /// the duck pond,". Finishing a sentence keeps a small model writing short items that fit a story, instead of
+    /// whole sentences. Any examples in it are ours and aren't kept. `{from}` and `{to}` are filled like the question.
+    var lead: String?
 
     /// The question as the model is asked it.
     func filled(from: String, to: String) -> String {
@@ -125,7 +141,18 @@ enum SillyStoryFlavorQuestions {
     }
 
     static func builtIn(_ kind: SillyStoryFlavorKind) -> SillyStoryFlavorQuestion {
-        SillyStoryFlavorQuestion(question: kind.question(from: "{from}", to: "{to}"), fallbacks: kind.fallbacks)
+        SillyStoryFlavorQuestion(question: kind.question(from: "{from}", to: "{to}"), fallbacks: kind.fallbacks,
+                                 lead: kind.roadTripLead)
+    }
+
+    /// The sentence start the model finishes for this list (see `SillyStoryFlavorQuestion.lead`), filled in. Nil when
+    /// there is none, or it needs a place the trip left empty; the list is then asked with a plain "1." start.
+    static func lead(_ kind: SillyStoryFlavorKind, for trip: Trip, template: SillyStoryTemplate?) -> String? {
+        guard let lead = entry(kind, tripKind: trip.kind, template: template).lead?.trimmedText, !lead.isEmpty else { return nil }
+        let from = LocalLLMGuard.cleanedInput(trip.from, maxLength: Trip.maxPlaceLength)
+        let to = LocalLLMGuard.cleanedInput(trip.to, maxLength: Trip.maxPlaceLength)
+        if (lead.contains("{from}") && from.isEmpty) || (lead.contains("{to}") && to.isEmpty) { return nil }
+        return lead.replacingOccurrences(of: "{from}", with: from).replacingOccurrences(of: "{to}", with: to)
     }
 
     static func entry(_ kind: SillyStoryFlavorKind, tripKind: TripKind, template: SillyStoryTemplate?,
@@ -163,7 +190,7 @@ struct SillyStoryFlavor: Codable, Equatable {
     var askedAt: Date?
 
     /// Bumped whenever the questions or `SillyStoryFlavorCheck` change, so lists saved under the old rules are asked again.
-    static let checksVersion = 3
+    static let checksVersion = 5
 
     static func placesKey(for trip: Trip) -> String {
         "v\(checksVersion)|\(trip.kind.rawValue)|" + trip.from.trimmedText.lowercased() + "|" + trip.to.trimmedText.lowercased()

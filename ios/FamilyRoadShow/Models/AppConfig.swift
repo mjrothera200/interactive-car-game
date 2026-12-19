@@ -108,7 +108,7 @@ enum AppConfig {
     /// purpose — this is structured data meant to be collected across a
     /// whole session, not one-off request/response debugging. Flip to
     /// `true` for a data-collection session; leave `false` day to day.
-    static var logAIUsageCSV = false
+    static var logAIUsageCSV = true
 
     /// When `true`, every chained Responses-API story-generation call logs
     /// what OpenAI's prompt-cache diagnostics said about it — a `cache_hit`
@@ -214,8 +214,8 @@ enum AppConfig {
     /// `showThemeListeningVolume` while the microphone listens for a word (0 = silent, so the mic doesn't hear it), and
     /// fades out over `showThemeOutroFadeSeconds` when the finished story starts. Volumes are 0 to 1.
     static var showThemeMusic = true
-    static var showThemeLoudVolume: Double = 0.9
-    static var showThemeBedVolume: Double = 0.12
+    static var showThemeLoudVolume: Double = 0.6
+    static var showThemeBedVolume: Double = 0.05
     static var showThemeListeningVolume: Double = 0.0
     static var showThemeOpenSeconds: Double = 6
     static var showThemeFadeSeconds: Double = 3

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Starring": the cast of a game, each name with its part, as on a 70s game show's opening card. Shown when the wheel
+/// "Starring": the players in a game (not the stand-ins), each name with its part, as on a 70s game show's opening card. Shown when the wheel
 /// lands, and on a saved game's intro before it is read or heard.
 struct StarringCard: View {
     let cast: [GameCastMember]
@@ -12,7 +12,7 @@ struct StarringCard: View {
                 .textCase(.uppercase)
                 .tracking(1.4)
                 .foregroundStyle(WPColor.amberDeep)
-            ForEach(cast, id: \.self) { member in
+            ForEach(cast.starring, id: \.self) { member in
                 (Text(member.name).font(.wpSans(14.5, weight: .bold)).foregroundStyle(member.isPlayer ? WPColor.ink : WPColor.inkSoft)
                  + Text(" as \(member.part)").font(.wpSans(13.5)).foregroundStyle(WPColor.inkSoft))
                     .fixedSize(horizontal: false, vertical: true)

@@ -333,7 +333,10 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Family Road Show
+        # The name under the icon (home screen, CarPlay, Settings). About 12 characters fit, so it's the short
+        # "Road Show"; the App Store listing keeps "Family Road Show". CFBundleName too, since some screens use it.
+        CFBundleDisplayName: Road Show
+        CFBundleName: Road Show
         # App Store category (Xcode: target > General > Identity > App Category). Set HERE as a real Info.plist key:
         # because the Info.plist is a physical file, the INFOPLIST_KEY_LSApplicationCategoryType build setting that
         # Xcode's menu writes is ignored, and XcodeGen would erase it on the next generate anyway.
@@ -434,7 +437,7 @@ targets:
         # Display Name and App Category as build settings too. The real source is the `info:` block above (this app uses
         # a physical Info.plist, which Xcode builds from), but the General tab fields (Display Name, App Category) read
         # these INFOPLIST_KEY_ settings, so they look empty in Xcode without them. Keep the values the same as above.
-        INFOPLIST_KEY_CFBundleDisplayName: Family Road Show
+        INFOPLIST_KEY_CFBundleDisplayName: Road Show
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
         SWIFT_VERSION: "5.0"
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"

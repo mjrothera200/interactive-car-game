@@ -70,7 +70,7 @@ struct SillyStoryAudioPlay {
 
     /// The opening: welcome, the title, the Starring cast and how it works.
     var openingLines: [String] {
-        let names = cast.map(\.line)
+        let names = cast.starring.map(\.line)
         let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : (names.first ?? "")
         var lines = [
             "Welcome to Family Road Show! Today's Silly Story is \(template.title).",

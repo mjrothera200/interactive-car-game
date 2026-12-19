@@ -684,7 +684,7 @@ final class AudioModeController: ObservableObject {
     /// Starring Ava as the detective who cracks the case, Dad as the snack thief, …"
     private func chapterAnnouncement(_ chapterIndex: Int, title: String) -> String {
         if let story, story.chapters.count == 1, let cast = story.cast, !cast.isEmpty {
-            let names = cast.map(\.line)
+            let names = cast.starring.map(\.line)
             let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : names[0]
             return "\(story.title). Starring \(list)."
         }
