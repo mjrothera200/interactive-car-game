@@ -227,8 +227,14 @@ struct StoryReadingView: View {
                 } label: {
                     Image(systemName: "photo").foregroundStyle(WPColor.ink)
                 }
+                // Labeled, not just an icon: Share is where the PDF, the cover and the keepsakes are.
                 Button { activeSheet = .share } label: {
-                    Image(systemName: "square.and.arrow.up").foregroundStyle(WPColor.ink)
+                    Label("Share", systemImage: "square.and.arrow.up")
+                        .font(.wpSans(13.5, weight: .semibold))
+                        .foregroundStyle(WPColor.ink)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .overlay(Capsule().stroke(WPColor.line, lineWidth: 1.5))
                 }
             }
         }

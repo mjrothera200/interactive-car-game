@@ -42,6 +42,7 @@
 		3C90A39C42F386403BC95880 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DAC02A6F567FA8E8D05B29 /* CarPlaySceneDelegate.swift */; };
 		4344032CC8F0826E4514C444 /* StoryCraftOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7897F6A5E6B57D0ABAADDB /* StoryCraftOptions.swift */; };
 		4409D108C6DF53527A5F7413 /* LicensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C209FEBE604A3D5BC02D6452 /* LicensesView.swift */; };
+		444F822D4A18941913C5C0E4 /* KeepsakeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C68ED78575ADD512340196BA /* KeepsakeLayout.swift */; };
 		45FD48D4C85C8911312E5598 /* KokoroCoreMLNarrationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117A6562E662B09996A4D7EF /* KokoroCoreMLNarrationEngine.swift */; };
 		4621669D637F3CD2CB31F86C /* KokoroAccentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5B9552BF9037FCABD89BFA /* KokoroAccentTests.swift */; };
 		482830E08A8585BEAF5C16C3 /* AudioModeExplainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F0A0F862156F789D731459 /* AudioModeExplainerView.swift */; };
@@ -72,6 +73,7 @@
 		6B4D53E11C6546B539F77AE3 /* UpgradeCarouselSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A26CF9EB07180C34162482 /* UpgradeCarouselSheet.swift */; };
 		6C3508FB0E2D4A42CAE74F2C /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 3B1C919BD59C259C0A431D9D /* MLXLLM */; };
 		6C64548FE0002C019BF0B53D /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7861816B30015DFC1A4674F /* RootTabView.swift */; };
+		6CDCF75D9F99EF3275764F51 /* KeepsakeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261A84F49BD959EA6D7E093C /* KeepsakeSheet.swift */; };
 		6DABD8E5FF0E02F11F51429A /* AudioModeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31835342899BDB66F8FF8211 /* AudioModeController.swift */; };
 		6DB593CA12B06614BAF85BBB /* LocalLLMGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A1EBB6A72092CD801CCE09 /* LocalLLMGuard.swift */; };
 		6DD8BCACB23C36DDA204533E /* CMU-Pronouncing-Dictionary-License.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2F74CF0C69E4683798966CC6 /* CMU-Pronouncing-Dictionary-License.txt */; };
@@ -85,6 +87,7 @@
 		7406B2C2082B33D3CF649901 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = 9BD4C3BF9D507146B2A0FE93 /* MLXAudioTTS */; };
 		77BB90FEC63D470DF6B582B9 /* Apache-2.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = B23A5BD8AED1E42AC565B554 /* Apache-2.0.txt */; };
 		782E6B30388AF77C0D5DC563 /* PlayerEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80E50C07D39C81C0B6730109 /* PlayerEditorView.swift */; };
+		78356F2AA4E344D33FA81D73 /* KeepsakeTextService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E12598ABB29D54829CE24E8 /* KeepsakeTextService.swift */; };
 		790461FD071F778CBE896203 /* AppStoreLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566D7924155127FEBD00767D /* AppStoreLink.swift */; };
 		7B934C5422A202AFD4D12FA3 /* ReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2EA152B006801EFA041C24E /* ReviewPrompt.swift */; };
 		7C0D79EAF1721F128183C0F1 /* KokoroPronunciationFixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C03AEF3211A33D157BEB936 /* KokoroPronunciationFixTests.swift */; };
@@ -228,12 +231,14 @@
 		1C6BBCA6A8BA1CE7773D2A34 /* SillyStoryTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SillyStoryTemplate.swift; sourceTree = "<group>"; };
 		1CBB23C638793B6E6FFCDC7B /* KokoroInitialismTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroInitialismTests.swift; sourceTree = "<group>"; };
 		1D5EFBBE13FAAF9F3C71CB0C /* SillyStoryGameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SillyStoryGameTests.swift; sourceTree = "<group>"; };
+		1E12598ABB29D54829CE24E8 /* KeepsakeTextService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepsakeTextService.swift; sourceTree = "<group>"; };
 		216240075A14CF42909DAC90 /* MultifunctionPackages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultifunctionPackages.swift; sourceTree = "<group>"; };
 		21E28E462FD4A41A558F0A37 /* NarrationPassageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NarrationPassageTests.swift; sourceTree = "<group>"; };
 		22DAC02A6F567FA8E8D05B29 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		23ADCA3AB47828A9396D29DC /* FamilyRoadShowLocalTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FamilyRoadShowLocalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2477C3DCB0F93A7EF5DA137F /* SuggestionsResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsResult.swift; sourceTree = "<group>"; };
 		2507EC7231A088956DBF70B1 /* NarrationPassage.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = NarrationPassage.txt; sourceTree = "<group>"; };
+		261A84F49BD959EA6D7E093C /* KeepsakeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepsakeSheet.swift; sourceTree = "<group>"; };
 		288234E466CCB835AB1BC369 /* MemoryMetricsLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMetricsLogger.swift; sourceTree = "<group>"; };
 		29EB8116D54D45A8D911720B /* SillyStoryFlavorQuestions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SillyStoryFlavorQuestions.json; sourceTree = "<group>"; };
 		2C7B2AD64DBDA63E3B944D24 /* NavCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavCoordinator.swift; sourceTree = "<group>"; };
@@ -347,6 +352,7 @@
 		C4883A53784DACEE31AC31B6 /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		C5A7534F31D8726671FA3266 /* UpgradeSlideCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradeSlideCard.swift; sourceTree = "<group>"; };
 		C5E24547A31219D1BFA10397 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
+		C68ED78575ADD512340196BA /* KeepsakeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepsakeLayout.swift; sourceTree = "<group>"; };
 		C774DF715B800C8E9B37C97B /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		C955311CB9A9924764E51DF8 /* KokoroPreparedInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroPreparedInput.swift; sourceTree = "<group>"; };
 		C9DB43F09A534D21B0C59EA9 /* StoryLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryLibraryView.swift; sourceTree = "<group>"; };
@@ -633,6 +639,7 @@
 				169D5BABDDEF79B8E11B9A09 /* GameTitleService.swift */,
 				0B78482F6E110121BCC7FE34 /* GameType.swift */,
 				91D2862AD1DC3190221F4BE7 /* StarringCard.swift */,
+				F764ED4106A57F3E47EC825C /* Keepsakes */,
 				D543AE1ED648663FE1CCB323 /* SillyStory */,
 			);
 			path = Games;
@@ -846,6 +853,16 @@
 				76015C1F85A05A5AF809B679 /* PronunciationScan.swift */,
 			);
 			path = Kokoro;
+			sourceTree = "<group>";
+		};
+		F764ED4106A57F3E47EC825C /* Keepsakes */ = {
+			isa = PBXGroup;
+			children = (
+				C68ED78575ADD512340196BA /* KeepsakeLayout.swift */,
+				261A84F49BD959EA6D7E093C /* KeepsakeSheet.swift */,
+				1E12598ABB29D54829CE24E8 /* KeepsakeTextService.swift */,
+			);
+			path = Keepsakes;
 			sourceTree = "<group>";
 		};
 		F9FE8CF4A292A087AF0D64BE /* Players */ = {
@@ -1096,6 +1113,9 @@
 				A7774DAED1A5482C6356A567 /* ICloudSyncView.swift in Sources */,
 				A4C18C5D878DB33F587D8C6A /* InputModeration.swift in Sources */,
 				DA189B7A7FCE508B4D20E3E3 /* InputSafety.swift in Sources */,
+				444F822D4A18941913C5C0E4 /* KeepsakeLayout.swift in Sources */,
+				6CDCF75D9F99EF3275764F51 /* KeepsakeSheet.swift in Sources */,
+				78356F2AA4E344D33FA81D73 /* KeepsakeTextService.swift in Sources */,
 				61F407A0ECB055D8A697D95C /* KeyboardDoneBar.swift in Sources */,
 				45FD48D4C85C8911312E5598 /* KokoroCoreMLNarrationEngine.swift in Sources */,
 				8F97CE24A50F5F8639EFB202 /* KokoroCoreMLTimeEstimator.swift in Sources */,

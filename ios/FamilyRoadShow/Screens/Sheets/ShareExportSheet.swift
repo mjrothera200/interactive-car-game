@@ -7,6 +7,10 @@ struct ShareExportSheet: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
     @State private var showShareCover = false
+    /// The keepsake format being previewed and shared.
+    @State private var keepsake: KeepsakeLayout?
+    /// What the keepsake rows draw their small previews from; made once when the sheet opens.
+    @State private var keepsakeContent: KeepsakeContent?
 
     @State private var pdfURL: URL?
     @State private var isPreparingPDF = false
@@ -27,7 +31,7 @@ struct ShareExportSheet: View {
 
             if let story {
                 HStack {
-                    Text("Share / Export")
+                    Text("Share")
                         .font(.wpSerif(21, weight: .semibold))
                     Spacer()
                     Button { dismiss() } label: {
@@ -52,58 +56,73 @@ struct ShareExportSheet: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
 
-                        // A picture for Instagram, Facebook, Messages and so on: the generated cover with the title and a few
-                        // words from the reader. Only for a real generated cover; the stock theme art is greyed out.
-                        VStack(spacing: 6) {
+                        // 1) PDF: the story and its picture on a page. Always free.
+                        shareSection("PDF", detail: "The story and its picture, ready to print or send. Always free.") {
+                            VStack(spacing: 10) {
+                                if let pdfURL {
+                                    ShareLink(item: pdfURL, subject: Text(story.title), message: Text(Self.createdByLine)) {
+                                        HStack {
+                                            Image(systemName: "doc.richtext")
+                                            Text("Export PDF").fontWeight(.bold)
+                                        }
+                                        .font(.wpSans(15.5))
+                                        .foregroundStyle(WPColor.onAccent)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, WPMetrics.pillPadding)
+                                        .background(WPColor.amberDeep, in: Capsule())
+                                    }
+                                    SecondaryPillButton(title: "Print", systemImage: "printer") {
+                                        printPDF(url: pdfURL)
+                                    }
+                                } else if isPreparingPDF {
+                                    HStack(spacing: 8) {
+                                        ProgressView()
+                                        Text("Preparing PDF…")
+                                            .font(.wpSans(13, weight: .semibold))
+                                            .foregroundStyle(WPColor.inkFaint)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, WPMetrics.pillPadding)
+                                } else if let exportError {
+                                    VStack(spacing: 8) {
+                                        Text(exportError)
+                                            .font(.wpSans(12, weight: .semibold))
+                                            .foregroundStyle(WPColor.error)
+                                            .multilineTextAlignment(.center)
+                                        SecondaryPillButton(title: "Try Again", systemImage: "arrow.clockwise") {
+                                            Task { await preparePDF() }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2) Cover only: the custom cover art with the title and a few words, as a picture.
+                        shareSection("Cover Only", detail: story.coverImageData == nil
+                                     ? "Available once the game has its own custom cover art."
+                                     : "Your custom cover art with the title and a few words of your own.") {
                             SecondaryPillButton(title: "Share Cover Image", systemImage: "photo") {
                                 showShareCover = true
                             }
                             .disabled(story.coverImageData == nil)
                             .opacity(story.coverImageData == nil ? 0.55 : 1.0)
-
-                            if story.coverImageData == nil {
-                                Text("Available once the game has its own generated cover art.")
-                                    .font(.wpSans(11.5))
-                                    .foregroundStyle(WPColor.inkSoft)
-                                    .multilineTextAlignment(.center)
-                            }
                         }
 
-                        VStack(spacing: 10) {
-                            if let pdfURL {
-                                ShareLink(item: pdfURL, subject: Text(story.title), message: Text(Self.createdByLine)) {
-                                    HStack {
-                                        Image(systemName: "square.and.arrow.up")
-                                        Text("Export PDF").fontWeight(.bold)
+                        // 3) Keepsakes: the cover art and the text laid out together as one picture. Formats come from
+                        // `KeepsakeLayouts.all`, so a new one shows up here by itself.
+                        // Keepsakes need the game's custom cover art (that's what the in-app purchase buys, Matt Dec 20);
+                        // the PDF above works with the default cover.
+                        shareSection("Keepsakes", detail: story.coverImageData == nil
+                                     ? "Keepsakes put your custom cover art and the game together in one picture. Add custom cover art to make them."
+                                     : "Your custom cover art and the game laid out together as one picture to share or print.") {
+                            VStack(spacing: 10) {
+                                ForEach(KeepsakeLayouts.all) { layout in
+                                    Button { keepsake = layout } label: {
+                                        KeepsakeRow(layout: layout, content: keepsakeContent)
                                     }
-                                    .font(.wpSans(15.5))
-                                    .foregroundStyle(WPColor.onAccent)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, WPMetrics.pillPadding)
-                                    .background(WPColor.amberDeep, in: Capsule())
-                                }
-
-                                SecondaryPillButton(title: "Print", systemImage: "printer") {
-                                    printPDF(url: pdfURL)
-                                }
-                            } else if isPreparingPDF {
-                                HStack(spacing: 8) {
-                                    ProgressView()
-                                    Text("Preparing PDF…")
-                                        .font(.wpSans(13, weight: .semibold))
-                                        .foregroundStyle(WPColor.inkFaint)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, WPMetrics.pillPadding)
-                            } else if let exportError {
-                                VStack(spacing: 8) {
-                                    Text(exportError)
-                                        .font(.wpSans(12, weight: .semibold))
-                                        .foregroundStyle(WPColor.error)
-                                        .multilineTextAlignment(.center)
-                                    SecondaryPillButton(title: "Try Again", systemImage: "arrow.clockwise") {
-                                        Task { await preparePDF() }
-                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(story.coverImageData == nil)
+                                    .opacity(story.coverImageData == nil ? 0.5 : 1)
                                 }
                             }
                         }
@@ -136,10 +155,28 @@ struct ShareExportSheet: View {
             ShareCoverSheet(storyID: storyID)
                 .presentationDetents([.large])
         }
+        .sheet(item: $keepsake) { layout in
+            KeepsakeSheet(gameID: storyID, layout: layout)
+                .presentationDetents([.large])
+        }
         .task(id: storyID) {
+            if let story { keepsakeContent = KeepsakeContent.make(from: story) }
             prepareMarkup()
             await preparePDF()
         }
+    }
+
+    /// One way to share: a heading, a line about it, then its buttons.
+    private func shareSection<Content: View>(_ title: String, detail: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel(text: title)
+            Text(detail)
+                .font(.wpSans(12.5))
+                .foregroundStyle(WPColor.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Writes the game's saved markup and log (`RoadGame.markupExport`) to a .txt file to share; none for a game without one.

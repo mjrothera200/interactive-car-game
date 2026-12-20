@@ -35,6 +35,7 @@ struct GameIntroSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var trips = TripStore.shared
     @State private var confirmDelete = false
+    @State private var showShare = false
 
     private var game: RoadGame? { appState.story(with: gameID) }
 
@@ -69,6 +70,10 @@ struct GameIntroSheet: View {
                 VStack(spacing: 10) {
                     PrimaryPillButton(title: "Read It", systemImage: "book.fill", action: onRead)
                     SecondaryPillButton(title: "Listen in Audio Mode", systemImage: "headphones", action: onListen)
+                    // A finished game can be shared: PDF, cover only, or a keepsake (ShareExportSheet).
+                    if game.isComplete {
+                        SecondaryPillButton(title: "Share", systemImage: "square.and.arrow.up") { showShare = true }
+                    }
                     Button("Delete Game", role: .destructive) { confirmDelete = true }
                         .font(.wpSans(13, weight: .semibold))
                         .foregroundStyle(WPColor.error)
@@ -79,6 +84,11 @@ struct GameIntroSheet: View {
             }
         }
         .background(WPColor.cream.ignoresSafeArea())
+        .sheet(isPresented: $showShare) {
+            ShareExportSheet(storyID: gameID)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
         .confirmationDialog("Delete this game?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete Game", role: .destructive) {
                 appState.deleteStory(gameID)
