@@ -87,40 +87,14 @@ final class AppState: ObservableObject {
         return (story.storyType ?? .microfiction).fragmentCap
     }
 
-    /// The Short or Long Story type whose plan the reader no longer has, when `id`'s story is one of those and no live
-    /// plan grants that type any more; `nil` when the story can still be written (Mini Stories always can, and so can
-    /// a Short/Long Story while a plan for its type is active, even if every story in it has been used: the story was
-    /// already paid for). A story that has been started has to be finished while a plan for its type is active: once
-    /// the last such plan lapses the story stays readable and listenable, but it can no longer be continued, extended,
-    /// changed or edited. Reads the live entitlement ledger (`SubscriptionManager.granted(for:)`), so it is right even
-    /// before an expired grant has been purged.
-    func lockedStoryType(for id: RoadGame.ID) -> StoryType? {
-        guard let story = story(with: id), story.aiProviderKind != .local,
-              let type = story.storyType, type != .microfiction,
-              let subscriptionManager else { return nil }
-        return (subscriptionManager.granted(for: type) ?? 0) > 0 ? nil : type
-    }
-
-    /// True when `id`'s story can't be written to or edited because its plan has ended (see `lockedStoryType(for:)`).
-    func isWritingLocked(_ id: RoadGame.ID) -> Bool { lockedStoryType(for: id) != nil }
-
-    /// The hard backstop behind every UI check: throws `StoryEditError.planEnded` before any AI call or edit.
-    private func guardPlanActive(for id: RoadGame.ID) throws {
-        if let type = lockedStoryType(for: id) {
-            subscriptionManager?.auditEvent("usage", "write_blocked_plan_ended", storyType: type, storyID: id,
-                                            detail: "no active plan for \(type.displayName)")
-            throw StoryEditError.planEnded(type)
-        }
-    }
-
     /// True when nothing more can be added to `id`'s story: it has been
-    /// ended, it has already written its full fragment allowance
-    /// (`effectiveFragmentCap(for:)`), or its plan has ended (`isWritingLocked`).
+    /// ended, or it has already written its full fragment allowance
+    /// (`effectiveFragmentCap(for:)`).
     /// Audio Mode uses this to stop after the last narration instead of
     /// asking "What happens next?".
     func isStoryFinished(_ id: RoadGame.ID) -> Bool {
         guard let story = story(with: id) else { return false }
-        return story.isComplete || story.fragmentCount >= effectiveFragmentCap(for: story) || isWritingLocked(id)
+        return story.isComplete || story.fragmentCount >= effectiveFragmentCap(for: story)
     }
 
     /// True when writing one more part would land `id`'s story on its fragment cap, so the only thing left to
@@ -181,14 +155,10 @@ final class AppState: ObservableObject {
             subscriptionManager?.auditEvent("usage", "cover_art_repair", storyType: story.storyType, storyID: id,
                                             detail: "a cover was counted but the story has no usable picture; allowing another")
         }
-        // Bounds total spend against what the reader has actually paid
-        // for, across every owned plan's cover-art grant — independent
-        // of the per-story cap just above, which only bounds worst-case
-        // spend on a SINGLE story. See
-        // `SubscriptionManager.coverArtGrantedTotal`'s own doc comment.
+        // Bounds total spend by the covers left in the family's packs, independent of the per-story cap just above.
         if let subscriptionManager, !subscriptionManager.canGenerateCoverArt {
             subscriptionManager.auditEvent("usage", "cover_art_blocked", storyType: story.storyType, storyID: id,
-                                           detail: "no cover art left in the plans")
+                                           detail: "no covers left in the packs")
             subscriptionManager.auditCounters("cover_art_blocked")
             throw CoverArtGenerationError.entitlementExhausted
         }
@@ -632,6 +602,13 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Counts a custom cover drawn for `id` (`CustomCoverArtMaker`) against the game's one-cover cap
+    /// (`AppConfig.maxCoverArtGenerationsPerStory` = 1), the same counter the cover editor uses, so once a game has its
+    /// custom cover nothing can draw it another (Matt, Dec 22). iCloud Sync keeps the larger count.
+    func countCustomCover(_ id: RoadGame.ID) {
+        updateStory(id) { $0.coverArtGenerationCount = ($0.coverArtGenerationCount ?? 0) + 1 }
+    }
+
     /// Commits a proposed title and/or a proposed cover image together as
     /// ONE mutation (one `updatedAt` stamp) — called only from the Cover
     /// Art editor's Save button, once the reader has compared the proposed
@@ -714,20 +691,6 @@ enum FragmentLimitError: LocalizedError {
     }
 }
 
-/// Thrown by every action that writes to or edits a Short or Long Story (`continueStory`, `endStory(_:withPrompt:)`,
-/// `startNewChapter`, `changeFragment`, `setFragmentText`, `suggestAdjustments`, `suggestConclusions`) when no live plan
-/// grants that story's type any more. See `AppState.lockedStoryType(for:)`. Reading and listening are never blocked.
-enum StoryEditError: LocalizedError {
-    case planEnded(StoryType)
-
-    var errorDescription: String? {
-        switch self {
-        case .planEnded(let type):
-            return PlanEndedNotice.message(for: type)
-        }
-    }
-}
-
 enum StoryCreationError: LocalizedError {
     /// Carries which `StoryType` ran out, so the message can name it —
     /// e.g. "Short Story" rather than a generic "your plan."
@@ -776,7 +739,7 @@ enum CoverArtGenerationError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .perStoryCapReached:
-            return "This story has used all \(AppConfig.maxCoverArtGenerationsPerStory) of its cover art generations. Save your favorite from what you've already made."
+            return "This game already has its custom cover art. Each game gets one."
         case .entitlementExhausted:
             return "You've used all the cover art generations included in your plans for this period. Add Cover Art Only or another plan to get more, or wait for your plans to renew."
         case .unusablePicture:

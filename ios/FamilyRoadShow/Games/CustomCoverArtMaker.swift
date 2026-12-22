@@ -15,7 +15,9 @@ struct CoverCastMember {
 ///
 /// It runs right after the game is saved, and the game's end waits for it ("Stand by, customizing your cover art"), so
 /// the story is read with its own cover; a failed or offline attempt just leaves the default cover. Every photo is
-/// shrunk and sent as a JPEG first (`ReferencePhotoCompressor`), which matters on cellular data. Only for families entitled to Custom Cover Art (`isEntitled`).
+/// shrunk and sent as a JPEG first (`ReferencePhotoCompressor`), which matters on cellular data. Each cover spends one
+/// cover from a Custom Cover Art and Keepsakes plan (`SubscriptionManager`), charged only once the cover is saved; a
+/// failed attempt costs nothing.
 @MainActor
 final class CustomCoverArtMaker: ObservableObject {
     static let shared = CustomCoverArtMaker()
@@ -29,27 +31,35 @@ final class CustomCoverArtMaker: ObservableObject {
     /// The most game text sent with the picture request.
     static let maxOutputCharacters = 4_000
 
-    /// Owns Custom Cover Art. Until the in-app purchase exists this is the development switch; the purchase (with its
-    /// count of covers and keepsakes left) replaces it here.
-    static var isEntitled: Bool { AppConfig.customCoverArtAssumeEntitled }
+    /// A custom cover can be drawn: a plan cover is left this year (or the development switch is on).
+    static var isEntitled: Bool {
+        SharedApp.subscriptionManager.canGenerateCoverArt || AppConfig.customCoverArtAssumeEntitled
+    }
 
     /// Starts drawing the cover for a saved game, if the family is entitled. Returns at once. What happened (skipped,
     /// who was drawn from a photo and why others weren't, the prompt, the result or error and the time) goes into the
     /// game's Markup Mode export as "CUSTOM COVER ART", and to the console.
     ///
-    /// Returns once the cover is saved (true) or has failed (false). The game end waits for it, so the family sees
-    /// their cover while the story is read; a short game would otherwise be over before the cover arrived.
+    /// Returns once the cover is saved (true) or has failed (false). `CustomCoverFlow` waits for it ("Stand by…") and
+    /// then opens Share.
     @discardableResult
     func draw(gameID: RoadGame.ID, gameName: String, output: String, cast: [CoverCastMember], appState: AppState) async -> Bool {
         guard Self.isEntitled else {
-            record(gameID, ["skipped: not entitled to Custom Cover Art (AppConfig.customCoverArtAssumeEntitled is off and there is no purchase yet)"], appState)
+            record(gameID, ["skipped: no custom covers left in the plans (and AppConfig.customCoverArtAssumeEntitled is off)"], appState)
+            return false
+        }
+        // One custom cover per game (Matt, Dec 22). The only exception, shared with the cover editor: a cover was counted
+        // but the game has no picture it can show, so one more is allowed (see `AppState.coverArtGenerationsRemaining`).
+        guard appState.coverArtGenerationsRemaining(for: gameID) > 0 else {
+            record(gameID, ["skipped: this game already has its custom cover (one per game)"], appState)
             return false
         }
         guard !drawing.contains(gameID) else { return false }
         drawing.insert(gameID)
         let withPhotos = Self.photoPlayers(in: cast)
         let prompt = Self.prompt(gameName: gameName, output: output, cast: cast, photoPlayers: withPhotos)
-        var lines = ["entitled: yes (\(AppConfig.customCoverArtAssumeEntitled ? "development switch" : "purchase"))",
+        let credits = SharedApp.subscriptionManager.coverArtRemaining
+        var lines = ["entitled: yes (\(credits > 0 ? "\(credits) plan cover(s) left before this cover" : "development switch, no credit spent"))",
                      "model: \(model) \(size) quality \(quality); \(withPhotos.isEmpty ? "images/generations (no photos)" : "images/edits with \(withPhotos.count) photo(s)")"]
         lines += cast.map { member in
             guard let player = member.player else { return "  \(member.name): stand-in, drawn as described" }
@@ -67,14 +77,39 @@ final class CustomCoverArtMaker: ObservableObject {
         do {
             let (picture, usage) = try await draw(prompt: prompt, photoPlayers: withPhotos)
             appState.commitCoverArtEdits(gameID, title: nil, coverImageData: picture)
+            appState.countCustomCover(gameID)
+            // One credit per saved cover; nothing for a failed attempt.
+            let charged = SharedApp.subscriptionManager.canGenerateCoverArt
+            if charged { SharedApp.subscriptionManager.recordCoverArtGenerated(storyID: gameID, detail: "custom cover") }
             OpenAIDiagnostics.logUsageCSV(storyName: gameName, usage: usage, isImageGeneration: true,
                                           callSite: "customCover \(model) \(size) \(quality) \(withPhotos.count) photo(s) \(seconds()) s")
             record(gameID, setup + ["result: done in \(seconds()) s, \(CoverArtLog.size(picture.count)) saved as the game's cover",
+                                    charged ? "credit: 1 spent, \(SharedApp.subscriptionManager.coverArtRemaining) left" : "credit: none spent (development switch)",
                                     self.usageLine(usage, photos: withPhotos.count, seconds: seconds())], appState)
             return true
         } catch {
             record(gameID, setup + ["result: FAILED after \(seconds()) s; the game keeps its default cover. \(String(describing: error))"], appState)
             return false
+        }
+    }
+
+    /// Draws the cover for a saved game from its text and cast: "Add Custom Cover Art" at the game end, a purchase from
+    /// the plans carousel (`CustomCoverFlow`), and the Share screen's Draw button. Same rules, charge and Markup log as
+    /// `draw`.
+    @discardableResult
+    func drawLater(for game: RoadGame, appState: AppState) async -> Bool {
+        let text = game.chapters.flatMap(\.fragments).map(\.text).joined(separator: "\n\n")
+        return await draw(gameID: game.id, gameName: game.gameType.displayName.lowercased(), output: text,
+                          cast: Self.cast(of: game), appState: appState)
+    }
+
+    /// A saved game's cast for its cover: each part with its player (matched by name among the game's players), or its
+    /// stand-in.
+    static func cast(of game: RoadGame) -> [CoverCastMember] {
+        let players = game.playerIDs.compactMap { PlayerStore.shared.player(id: $0) }
+        return (game.cast ?? []).map { member in
+            let player = member.isPlayer ? players.first { $0.displayName == member.name } : nil
+            return CoverCastMember(name: member.name, part: member.part, player: player)
         }
     }
 

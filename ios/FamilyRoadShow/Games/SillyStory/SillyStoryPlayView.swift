@@ -24,9 +24,6 @@ struct SillyStoryPlayView: View {
     @State private var words: [String: String] = [:]
     @State private var draft = ""
     @State private var isSaving = false
-    /// The finished game while its custom cover is drawn ("Stand by, customizing your cover art").
-    @State private var coverWait: (game: RoadGame, rendering: SillyStoryRenderer.Rendering)?
-    @State private var coverWaitSkipped = false
     @FocusState private var fieldFocused: Bool
     @State private var secondsLeft = SillyStoryPlayView.wordTimerSeconds
 
@@ -199,40 +196,23 @@ struct SillyStoryPlayView: View {
                                                rendering: rendering, markupExport: export, title: titled.title)
             appState.addGame(game)
             index = slots.count
-            if CustomCoverArtMaker.isEntitled {
-                // The story is short: wait for its cover so it's there while the story is read.
-                coverWait = (game, rendering)
-                await CustomCoverArtMaker.shared.draw(gameID: game.id, gameName: "silly story", output: SillyStoryGame.storyText(rendering),
-                                                      cast: SillyStoryGame.coverCast(template: template, casting: casting), appState: appState)
-                guard !coverWaitSkipped else { return }
+            // With a plan cover left, the custom cover is drawn in the background (Matt, Dec 22); the reveal shows the
+            // default cover until it lands. Without one, the reveal offers "Add Custom Cover Art" (the plans carousel).
+            if CustomCoverArtMaker.isEntitled && appState.coverArtGenerationsRemaining(for: game.id) > 0 {
+                Task { await CustomCoverArtMaker.shared.drawLater(for: game, appState: appState) }
             }
-            onFinished(appState.story(with: game.id) ?? game, rendering)
+            onFinished(game, rendering)
         }
     }
 
-    /// "Show the story now": stop waiting; the cover still lands when it's ready.
-    private func skipCoverWait() {
-        guard let wait = coverWait, !coverWaitSkipped else { return }
-        coverWaitSkipped = true
-        onFinished(appState.story(with: wait.game.id) ?? wait.game, wait.rendering)
-    }
-
-    /// Shown while the finished story gets its title, then (with Custom Cover Art) its cover.
+    /// Shown while the finished story gets its title.
     private var namingOverlay: some View {
         VStack(spacing: 12) {
             ProgressView()
-            Text(coverWait == nil ? "Coming up with a title…" : "Stand by, customizing your cover art…")
+            Text("Coming up with a title…")
                 .font(.wpSans(15, weight: .semibold))
                 .foregroundStyle(WPColor.inkSoft)
                 .multilineTextAlignment(.center)
-            if coverWait != nil {
-                Text("This takes about a minute.")
-                    .font(.wpSans(12.5))
-                    .foregroundStyle(WPColor.inkFaint)
-                Button("Show the story now", action: skipCoverWait)
-                    .font(.wpSans(14, weight: .semibold))
-                    .padding(.top, 4)
-            }
         }
         .padding(24)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
@@ -270,7 +250,10 @@ struct CountdownRing: View {
     }
 }
 
-/// The end of a round: the finished story (highlighted in Markup Mode), with Listen and Done.
+/// The end of a round: the finished story (highlighted in Markup Mode), with Done and, above it, the cover's state:
+/// "Customizing your cover art" while it's drawn automatically (plan cover left), Add Custom Cover Art when there's no
+/// plan cover (or the drawing failed), or Share once the game has its cover. Add Custom Cover Art runs `CustomCoverFlow`: draw then Share with a plan cover
+/// left, otherwise the plans carousel.
 struct SillyStoryRevealView: View {
     let game: RoadGame
     let rendering: SillyStoryRenderer.Rendering
@@ -278,6 +261,8 @@ struct SillyStoryRevealView: View {
     @EnvironmentObject private var nav: NavCoordinator
     @EnvironmentObject private var appState: AppState
     @State private var exportURL: URL?
+    @State private var coverFlow: CustomCoverStart?
+    @ObservedObject private var coverMaker = CustomCoverArtMaker.shared
 
     /// The saved game as it is now, so a custom cover that lands after the reveal opens shows up.
     private var current: RoadGame { appState.story(with: game.id) ?? game }
@@ -331,8 +316,20 @@ struct SillyStoryRevealView: View {
             }
 
             VStack(spacing: 10) {
-                PrimaryPillButton(title: "Listen in Audio Mode", systemImage: "headphones") {
-                    nav.presentAudioMode(for: game.id)
+                if coverMaker.drawing.contains(game.id) {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Customizing your cover art. It appears above in about a minute.")
+                            .font(.wpSans(13, weight: .semibold))
+                            .foregroundStyle(WPColor.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+                } else if current.coverImageData == nil {
+                    PrimaryPillButton(title: "Add Custom Cover Art", systemImage: "sparkles") { coverFlow = .addCover }
+                } else {
+                    PrimaryPillButton(title: "Share", systemImage: "square.and.arrow.up") { coverFlow = .share }
                 }
                 SecondaryPillButton(title: "Done", systemImage: "checkmark") {
                     nav.returnToLibrary()
@@ -341,6 +338,7 @@ struct SillyStoryRevealView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
+        .customCoverFlow(gameID: game.id, start: $coverFlow)
         .onAppear(perform: writeExport)
     }
 

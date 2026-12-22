@@ -1336,16 +1336,16 @@ enum HelpFAQContent {
             .paragraph("If you have no cover art credit left, or the cover cannot be made (for example, there is no connection), nothing happens and the story keeps its placeholder cover, so you can make one yourself from the Cover Art screen once you can."),
         ]),
         HelpFAQItem(question: "How do I share or save a game?", blocks: [
-            .paragraph("Open a game and choose Share. You can export a PDF, print it, or share its cover image."),
+            .paragraph("Open a game and choose Share. A PDF is always free. A game with custom cover art can also share its cover, or a keepsake that puts the cover and the game together in one picture: the Road Show Gazette, a movie poster, a trading card and more."),
         ]),
-        HelpFAQItem(question: "How do plans and billing work?", blocks: [
-            .paragraph("Plans are annual subscriptions bought through the App Store. They renew automatically until you cancel, and plans stack, so owning more than one adds their story and cover art allowances together. Apple handles all billing. To manage or cancel, open the Settings app on your iPhone, tap your name, then Subscriptions. For a refund, visit reportaproblem.apple.com, since Apple processes refunds for App Store purchases."),
+        HelpFAQItem(question: "How do the cover art plans work?", blocks: [
+            .paragraph("Games are free. A Custom Cover Art and Keepsakes plan is an annual subscription through the App Store with 10 or 20 custom covers a year. Each finished game uses one cover, and that cover unlocks every keepsake for the game, as often as you like. Unused covers don't carry over; each renewal starts a fresh year of covers. Plans stack, so owning both adds their covers together. To manage or cancel, open the Settings app on your iPhone, tap your name, then Subscriptions. For a refund, visit reportaproblem.apple.com, since Apple processes refunds for App Store purchases."),
         ]),
         HelpFAQItem(question: "How do I redeem a code?", blocks: [
-            .paragraph("If you were given an offer code for a plan, open Settings in Family Road Show and tap Redeem Code (it is under Upgrade or Add or Change Plans, and again at the bottom of the plans screen). Apple's code screen opens: type or paste your code and confirm. Your plan and its allowances appear in a moment. You can also redeem a code in the App Store app: tap your picture at the top, then Redeem Gift Card or Code."),
+            .paragraph("If you were given an offer code for a plan, open Settings in Family Road Show and tap Redeem Code (under Custom Cover Art and Keepsakes, and again at the bottom of the plans screen). Apple's code screen opens: type or paste your code and confirm. Your plan and its covers appear in a moment. You can also redeem a code in the App Store app: tap your picture at the top, then Redeem Gift Card or Code."),
         ]),
-        HelpFAQItem(question: "I reinstalled the app or got a new iPhone. Are my stories and plans still there?", blocks: [
-            .paragraph("Plans are tied to the Apple account you bought them with. Sign in with that account on the new device. If something is missing, email us and we will sort it out."),
+        HelpFAQItem(question: "I reinstalled the app or got a new iPhone. Are my games and covers still there?", blocks: [
+            .paragraph("Plans are tied to the Apple account you bought them with. Sign in with that account on the new device, then tap Restore Purchases on the plans screen if your plan doesn't show. Covers you already used this year stay used. If something is missing, email us and we will sort it out."),
             .paragraph("Your stories come back by themselves if iCloud Sync is on (it is by default): sign in to the same iCloud account, open Family Road Show, and wait a minute while your stories are restored. If you turned iCloud Sync off, or you were not signed in to iCloud, your stories were only on the old iPhone."),
         ]),
         HelpFAQItem(question: "What is iCloud Sync?", blocks: [

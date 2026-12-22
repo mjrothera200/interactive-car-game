@@ -229,10 +229,11 @@ enum AppConfig {
     /// clean text. ON while templates are being written; turn off before release.
     static var sillyStoryMarkupMode = true
 
-    /// Custom Cover Art (paid: a game's own cover drawn by OpenAI with the players in it, plus keepsakes). Until the
-    /// in-app purchase exists, this stands in for owning it: ON during development, so every finished game gets a
-    /// custom cover. `CustomCoverArtMaker.isEntitled` is the one place that reads it; the purchase replaces it there.
-    static var customCoverArtAssumeEntitled = true
+    /// Development switch: ON draws a custom cover for every finished game without spending a pack credit (a credit is
+    /// still spent when there is one). OFF (now) means a cover needs a credit from a Custom Cover Art and Keepsakes
+    /// pack, as in the shipped app; that is how the purchase is tested. Must be OFF for release.
+    /// `CustomCoverArtMaker.isEntitled` is the one place that reads it.
+    static var customCoverArtAssumeEntitled = false
 
     /// One short line per OpenAI request (endpoint, HTTP status, time,
     /// response size) in place of the raw request/response bodies, which
@@ -407,8 +408,7 @@ enum AppConfig {
     /// natural stopping point the reader runs into on their own, so this
     /// exists to bound worst-case per-story cost the same way the
     /// fragment cap does for text. Applies to every plan that includes
-    /// cover art at all (Free has none, so this doesn't apply there —
-    /// see `PlanCatalog`). Enforced by
+    /// cover art at all (see `PlanCatalog`). Enforced by
     /// `AppState.guardCoverArtCapNotReached(for:)`, called before every
     /// generation attempt, with `CoverArtEditorSheet` also disabling the
     /// generate controls once reached — same two-layer pattern as the

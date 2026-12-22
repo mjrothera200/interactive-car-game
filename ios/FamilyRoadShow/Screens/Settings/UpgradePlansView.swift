@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// The upgrade paywall — reachable from Settings' "Add or Change Plans"
-/// row and from `StoryLibraryView` when every paid story type the reader
-/// owns has used up its stories for the period. This is the one
-/// marketing surface for every paid plan, so every number and word on it
-/// should earn its place in convincing a reader to add one — see
-/// `PlanCatalog` for the numbers themselves; nothing here is hardcoded
-/// separately from that catalog.
+/// The plans screen for Custom Cover Art and Keepsakes (Matt, Dec 22): reachable from Settings, from the Share screen
+/// when a game has no custom cover, and from the cover button in the reading view. The numbers come from
+/// `PlanCatalog`; nothing here is hardcoded separately from that catalog.
 ///
 /// **Plans stack** — this is a multi-select shop, not a single-select
 /// picker. Each card shows "Add" until owned, then "Owned" (disabled);
@@ -25,9 +21,12 @@ struct UpgradePlansView: View {
     /// Every paid plan shares these — called out once, above the plan
     /// cards, rather than repeated on each one.
     private let sharedFeatures = [
-        ("photo.on.rectangle.angled", "Custom Cover Art", "A cover generated to match your story, not a stock illustration."),
-        ("wand.and.stars", "Your Collaborative Story Partner", "Build continuously on characters, plots, and context."),
-        ("book.pages", "Longer Stories", "Remembers your characters and plot, so nothing ever feels like a fresh start.")
+        ("photo.on.rectangle.angled", "A cover for every game",
+         "When a game ends, it gets its own cover in our 70s game show style, starring your friends and family. Players who allow it are drawn from their photo."),
+        ("newspaper", "Every keepsake, as often as you like",
+         "A game with custom cover art can be shared as a Road Show Gazette, a movie poster, a trading card, a comic page and more. Only covers are counted."),
+        ("square.stack.3d.up", "Plans stack",
+         "Own both plans, or add one later in the year: their covers add up.")
     ]
 
     var body: some View {
@@ -58,8 +57,6 @@ struct UpgradePlansView: View {
                 .background(WPColor.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WPColor.line, lineWidth: 1.5))
 
-                richerStorytellingCard
-
                 VStack(spacing: 14) {
                     ForEach(PlanCatalog.paidPlans) { plan in
                         planCard(plan)
@@ -85,63 +82,19 @@ struct UpgradePlansView: View {
             .padding(.bottom, 32)
         }
         .background(WPColor.cream.ignoresSafeArea())
-        .navigationTitle("Upgrade")
+        .navigationTitle("Cover Art Plans")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// "Richer Storytelling" — what Short Stories and Novelettes add
-    /// beyond length. Copy comes from `RicherStorytelling` so it matches
-    /// the upgrade carousel and the website.
-    private var richerStorytellingCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkles").foregroundStyle(WPColor.amberDeep)
-                    Text(RicherStorytelling.heading)
-                        .font(.wpSerif(18, weight: .semibold))
-                        .foregroundStyle(WPColor.ink)
-                }
-                Text(RicherStorytelling.summary)
-                    .font(.wpSans(12))
-                    .foregroundStyle(WPColor.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ForEach(RicherStorytelling.points) { point in
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: point.systemImage)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(WPColor.amberDeep)
-                        .frame(width: 24)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(point.title)
-                            .font(.wpSans(13.5, weight: .semibold))
-                            .foregroundStyle(WPColor.ink)
-                        Text(point.detail)
-                            .font(.wpSans(12))
-                            .foregroundStyle(WPColor.inkSoft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            Text("Included with Starter, Short Story Writer, and Long Story Writer.")
-                .font(.wpSans(11.5, weight: .semibold))
-                .foregroundStyle(WPColor.inkFaint)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WPColor.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WPColor.line, lineWidth: 1.5))
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "crown.fill").foregroundStyle(WPColor.amberDeep)
-                Text("Family Road Show Plans")
+                Image(systemName: "sparkles").foregroundStyle(WPColor.amberDeep)
+                Text("Custom Cover Art and Keepsakes")
                     .font(.wpSerif(24, weight: .semibold))
                     .foregroundStyle(WPColor.ink)
             }
-            Text("Add cover art to any story, or step up to Short Stories and Long Stories — longer than the Free plan's \(AppConfig.freeTierFragmentCap)-part cap, with richer storytelling.")
+            Text("Every game is free to play and to share as a PDF. A plan adds custom covers starring your friends and family, and the keepsakes made from them.")
                 .font(.wpSans(13))
                 .foregroundStyle(WPColor.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -299,14 +252,14 @@ struct UpgradePlansSheet: View {
 /// The message shown when the reader owns cover art but has used all of it for the period, with a button that opens
 /// the upgrade screen. Used by `EndStoryCoverPromptSheet`, `CoverArtOutOfCreditsSheet` and `CoverArtEditorSheet`.
 struct CoverArtOutOfCreditsNotice: View {
-    static let message = "You've used all the cover art generations included in your plans for this period. Add another plan to get more, or wait for your plans to renew."
+    static let message = "You've used every custom cover in your plans for this year. Add another plan to get more, or wait for your plan to renew."
     var onUpgrade: () -> Void
 
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "hourglass").foregroundStyle(WPColor.amberDeep)
-                Text("Out of cover art for now")
+                Text("Out of custom covers for now")
                     .font(.wpSans(13.5, weight: .bold))
                     .foregroundStyle(WPColor.ink)
             }
@@ -345,7 +298,7 @@ struct CoverArtOutOfCreditsSheet: View {
             Image(systemName: "photo.badge.exclamationmark")
                 .font(.system(size: 34))
                 .foregroundStyle(WPColor.amberDeep)
-            Text("You're Out of Cover Art")
+            Text("You're Out of Custom Covers")
                 .font(.wpSerifItalic(22, weight: .semibold))
                 .foregroundStyle(WPColor.ink)
             Text(CoverArtOutOfCreditsNotice.message)
@@ -369,51 +322,6 @@ struct CoverArtOutOfCreditsSheet: View {
         .sheet(isPresented: $showUpgradePlans) {
             UpgradePlansSheet()
                 .presentationDetents([.large])
-        }
-    }
-}
-
-/// Shown when the reader owns a plan that covers a story length (Short or Long) but has used every story of it for the
-/// period. It is only a message plus a button to the Upgrade Plans screen from Settings: the sales carousel is for
-/// readers who own nothing that grants the length. Closes itself if a purchase made from there frees up a story.
-struct StoriesOutOfCreditsSheet: View {
-    let type: StoryType
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var subscriptionManager: SubscriptionManager
-    @State private var showUpgradePlans = false
-
-    var body: some View {
-        VStack(spacing: 18) {
-            SheetGrabber()
-            Image(systemName: "hourglass")
-                .font(.system(size: 34))
-                .foregroundStyle(WPColor.amberDeep)
-            Text("You're Out of \(type.pluralDisplayName)")
-                .font(.wpSerifItalic(22, weight: .semibold))
-                .foregroundStyle(WPColor.ink)
-            Text("You've used all the \(type.pluralDisplayName.lowercased()) included in your plans for this period. Add another plan to get more, or wait for your plans to renew.")
-                .font(.wpSans(13))
-                .foregroundStyle(WPColor.inkSoft)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-            VStack(spacing: 10) {
-                PrimaryPillButton(title: "See Upgrade Options", systemImage: "crown.fill") { showUpgradePlans = true }
-                Button("Not Now") { dismiss() }
-                    .font(.wpSans(13, weight: .semibold))
-                    .foregroundStyle(WPColor.inkSoft)
-            }
-            .padding(.horizontal, 24)
-            Spacer(minLength: 8)
-        }
-        .padding(.bottom, 20)
-        .background(WPColor.cream.ignoresSafeArea())
-        .sheet(isPresented: $showUpgradePlans) {
-            UpgradePlansSheet()
-                .presentationDetents([.large])
-        }
-        .onChange(of: subscriptionManager.remaining(for: type) ?? 0) { _, left in
-            if left > 0 { dismiss() }
         }
     }
 }
@@ -585,7 +493,7 @@ struct SubscriptionFooter: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text("Plans are annual subscriptions. Payment is charged to your Apple ID when you confirm the purchase, and each plan renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. Manage or cancel in the Settings app on your iPhone: tap your name, then Subscriptions. Stories and covers do not carry over to the next year.")
+            Text("Plans are annual subscriptions. Payment is charged to your Apple ID when you confirm the purchase, and each plan renews automatically every year at the same price unless you cancel at least 24 hours before the end of the period. Manage or cancel in the Settings app on your iPhone: tap your name, then Subscriptions. Unused covers do not carry over to the next year. Keepsakes are never counted.")
                 .font(.wpSans(11))
                 .foregroundStyle(WPColor.inkFaint)
                 .multilineTextAlignment(.center)
@@ -662,59 +570,6 @@ struct RedeemCodeButton: View {
         }
     }
 }
-
-// MARK: - "Your plan has ended" notice for stories that can no longer be continued
-
-/// The wording for a Short or Long Story whose plan has ended (see `AppState.lockedStoryType(for:)`). Shared by the
-/// error thrown from `AppState`, the alert in the Reading Pane, the notice on the library's story sheet and Audio Mode's
-/// spoken message, so the reader hears the same thing everywhere.
-enum PlanEndedNotice {
-    static func message(for type: StoryType?) -> String {
-        let name = type?.displayName ?? "story"
-        return "You don't have an active \(name) plan, so this story can't be continued or edited. You can still read it and listen to it. Add or renew a plan to keep writing."
-    }
-
-    /// Spoken in Audio Mode after the last part has been read.
-    static func spoken(for type: StoryType?) -> String {
-        let name = type?.displayName ?? "story"
-        return "You don't have an active \(name) plan, so this story can't be continued. Open Settings to add or renew a plan."
-    }
-}
-
-/// A small card shown above the Read / Listen buttons on a story whose plan has ended, with a button to the plans screen.
-struct PlanEndedNoticeCard: View {
-    var type: StoryType
-    var isComplete: Bool
-    var onSeePlans: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: "lock.fill").foregroundStyle(WPColor.amberDeep)
-                Text("Your \(type.displayName) plan has ended")
-                    .font(.wpSans(13.5, weight: .bold))
-                    .foregroundStyle(WPColor.ink)
-            }
-            Text(isComplete
-                 ? "You can still read and listen to this story. Extending or editing it needs an active \(type.displayName) plan."
-                 : "You can still read and listen to this story, but continuing it needs an active \(type.displayName) plan. Add or renew one to keep writing.")
-                .font(.wpSans(12.5))
-                .foregroundStyle(WPColor.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(action: onSeePlans) {
-                Text("See Plans")
-                    .font(.wpSans(13, weight: .bold))
-                    .foregroundStyle(WPColor.amberDeep)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 2)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WPColor.amberTint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-}
-
 
 #if DEBUG
 /// In-App Purchase Debug (DEBUG builds only): what the App Store returned for the four products (or which it did

@@ -124,109 +124,31 @@ struct SettingsView: View {
         }
     }
 
-    /// One row of the entitlement card — a single tracked metric (one of
-    /// Matt's 4: Microfiction Story, Short Story, Novelette, Cover Art).
-    /// Microfiction is always unlimited; the other three show either a
-    /// remaining/granted count (as soon as ANY owned plan grants that
-    /// metric) or "Upgrade required" while the reader owns none. Buying a
-    /// second plan that grants the same metric raises the granted total —
-    /// it never resets or replaces what's already there.
-    private struct EntitlementRow: View {
-        let symbol: String
-        let title: String
-        let remaining: Int?
-        let granted: Int?
-
-        private var isUnlimited: Bool { granted == nil }
-        private var isUpgradeRequired: Bool { !isUnlimited && (granted ?? 0) <= 0 }
-
-        var body: some View {
-            HStack(spacing: 10) {
-                Image(systemName: symbol)
-                    .font(.system(size: 13))
-                    .foregroundStyle(isUpgradeRequired ? WPColor.inkFaint : WPColor.amberDeep)
-                    .frame(width: 18)
-                Text(title)
-                    .font(.wpSans(13, weight: .semibold))
-                    .foregroundStyle(WPColor.ink)
-                Spacer()
-                if isUnlimited {
-                    Text("Unlimited")
-                        .font(.wpSans(12.5, weight: .bold))
-                        .foregroundStyle(WPColor.amberDeep)
-                } else if isUpgradeRequired {
-                    Text("Upgrade required")
-                        .font(.wpSans(12, weight: .semibold))
-                        .foregroundStyle(WPColor.inkFaint)
-                } else {
-                    Text("\(remaining ?? 0) of \(granted ?? 0)")
-                        .font(.wpSans(12.5, weight: .bold))
-                        .foregroundStyle(WPColor.amberDeep)
-                }
-            }
-            .padding(.vertical, 7)
-        }
-    }
-
+    /// Custom Cover Art and Keepsakes: covers left, and the way to the packs.
     private var proCard: some View {
-        let ownsAnyPaidPlan = !subscriptionManager.activePlanIDs.isEmpty
+        let bought = !subscriptionManager.activePlanIDs.isEmpty
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "crown.fill").foregroundStyle(WPColor.amberDeep)
-                Text(ownsAnyPaidPlan ? "Your Plans" : "Free Plan")
+                Image(systemName: "sparkles").foregroundStyle(WPColor.amberDeep)
+                Text("Custom Cover Art and Keepsakes")
                     .font(.wpSans(15, weight: .bold))
                     .foregroundStyle(WPColor.ink)
             }
-
-            if ownsAnyPaidPlan {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(subscriptionManager.activePlans.filter { !$0.isFree }) { plan in
-                        Text(plan.displayName + (subscriptionManager.expiryLabel(for: plan.id).map { " — \($0)" } ?? ""))
-                            .font(.wpSans(12.5))
-                            .foregroundStyle(WPColor.inkSoft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            } else {
-                Text("Unlimited Mini Stories — a lightweight story generator for stories of up to \(StoryType.microfiction.fragmentCap) parts. Add a plan for longer stories and real cover art — plans stack, so you can own more than one at once.")
-                    .font(.wpSans(12.5))
-                    .foregroundStyle(WPColor.inkSoft)
+            Text(bought
+                 ? "\(subscriptionManager.coverArtRemaining) of \(subscriptionManager.coverArtGrantedTotal) custom covers left. Each one unlocks every keepsake for its game, as often as you like."
+                 : "Give your games their own covers starring your friends and family, and turn them into keepsakes like the Road Show Gazette. Games and PDFs are always free.")
+                .font(.wpSans(12.5))
+                .foregroundStyle(WPColor.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(subscriptionManager.activePlans.filter { !$0.isFree }) { plan in
+                Text(plan.displayName + (subscriptionManager.expiryLabel(for: plan.id).map { ", \($0)" } ?? ""))
+                    .font(.wpSans(12, weight: .semibold))
+                    .foregroundStyle(WPColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            VStack(spacing: 0) {
-                EntitlementRow(
-                    symbol: "text.alignleft",
-                    title: StoryType.microfiction.displayName,
-                    remaining: nil,
-                    granted: nil
-                )
-                Divider().overlay(WPColor.amber.opacity(0.3))
-                EntitlementRow(
-                    symbol: "book",
-                    title: StoryType.shortStory.displayName,
-                    remaining: subscriptionManager.remaining(for: .shortStory),
-                    granted: subscriptionManager.granted(for: .shortStory)
-                )
-                Divider().overlay(WPColor.amber.opacity(0.3))
-                EntitlementRow(
-                    symbol: "books.vertical",
-                    title: StoryType.novelette.displayName,
-                    remaining: subscriptionManager.remaining(for: .novelette),
-                    granted: subscriptionManager.granted(for: .novelette)
-                )
-                Divider().overlay(WPColor.amber.opacity(0.3))
-                EntitlementRow(
-                    symbol: "photo",
-                    title: "Cover Art",
-                    remaining: subscriptionManager.coverArtRemaining,
-                    granted: subscriptionManager.coverArtGrantedTotal
-                )
-            }
-            .padding(.top, 4)
-
             NavigationLink(value: SettingsRowKind.upgradePlans) {
-                Text(ownsAnyPaidPlan ? "Add or Change Plans" : "Upgrade")
+                Text(bought ? "Add or Change Plans" : "See Cover Art Plans")
                     .font(.wpSans(13.5, weight: .bold))
                     .foregroundStyle(WPColor.onAccent)
                     .frame(maxWidth: .infinity)

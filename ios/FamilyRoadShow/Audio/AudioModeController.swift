@@ -333,7 +333,6 @@ final class AudioModeController: ObservableObject {
     /// The big Now Playing line while hosting: "Welcome to the show!", "Ava's turn", "Ava's turn · listening".
     private var hostTurnLine: String {
         guard hostWordNumber > 0 else { return "Welcome to the show!" }
-        if hostAsk == SillyStoryAudioPlay.HostLine.coverStandBy { return "Customizing your cover art…" }
         let name = hostPlayer?.displayName ?? "Everyone"
         return voice.isListening ? "\(name)'s turn · listening" : "\(name)'s turn"
     }
@@ -633,22 +632,16 @@ final class AudioModeController: ObservableObject {
                 self.currentChapterIndex = 0
                 // Start rendering the story now, so it is ready (or nearly) when the host finishes talking.
                 self.voice.prerenderNarration(self.chapterNarrationSegments(0))
-                var lead: [String] = []
-                if CustomCoverArtMaker.isEntitled {
-                    // The story is short: wait for its cover, so it's on screen (and in the car) while it's read.
-                    self.hostAsk = SillyStoryAudioPlay.HostLine.coverStandBy
-                    self.refreshNowPlayingInfo()
-                    self.voice.speak(SillyStoryAudioPlay.HostLine.coverStandBy) {}
-                    let drew = await CustomCoverArtMaker.shared.draw(
-                        gameID: game.id, gameName: "silly story", output: SillyStoryGame.storyText(rendering),
-                        cast: SillyStoryGame.coverCast(template: play.template, casting: play.casting), appState: self.appState)
-                    guard self.isActive, self.token == session else { return }
-                    if drew { lead.append(SillyStoryAudioPlay.HostLine.coverReady) }
+                // With a plan cover left, the custom cover is drawn in the background (Matt, Dec 22). The template's default
+                // cover shows meanwhile; when the custom one is saved, the cover observer above republishes Now Playing, so
+                // the phone and CarPlay switch to it. Narration doesn't wait for it.
+                if CustomCoverArtMaker.isEntitled && self.appState.coverArtGenerationsRemaining(for: game.id) > 0 {
+                    Task { await CustomCoverArtMaker.shared.drawLater(for: game, appState: self.appState) }
                 }
                 self.play = nil
                 withAnimation { self.screen = .nowPlaying }
                 self.refreshNowPlayingInfo()
-                self.voice.speak(lead + [SillyStoryAudioPlay.HostLine.hereItIs]) { [self] in
+                self.voice.speak([SillyStoryAudioPlay.HostLine.hereItIs]) { [self] in
                     // The theme fades out as the story starts; it comes back under "The End.".
                     voice.stopShowTheme(fade: AppConfig.showThemeOutroFadeSeconds)
                     narrateWholeStoryFromBeginning()

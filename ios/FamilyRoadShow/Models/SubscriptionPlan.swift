@@ -31,10 +31,10 @@ enum BillingPeriod: String, Codable {
 /// cases instead.
 enum PlanID: String, Codable, CaseIterable, Identifiable {
     case free
-    case starter
-    case shortStoryWriter
-    case novelWriter
-    case coverArtOnly
+    /// Custom Cover Art and Keepsakes, 10 custom covers a year (Matt, Dec 22).
+    case coverArt10
+    /// Custom Cover Art and Keepsakes, 20 custom covers a year.
+    case coverArt20
 
     var id: String { rawValue }
 }
@@ -151,11 +151,11 @@ struct SubscriptionPlan: Identifiable, Equatable {
 
     /// One line describing what this plan actually grants — used on the
     /// paywall's plan cards. Handles all three shapes: a story-type
-    /// allowance (Starter/Short Story Writer/Long Story Writer), unlimited
-    /// (Free), and cover-art-only (Cover Art Only).
+    /// allowance (none sold today), unlimited (Free), and cover-art-only
+    /// (both Cover Art and Keepsakes plans).
     var entitlementDescription: String {
         guard let storyType else {
-            return "\(coverArtGranted) cover art generations per \(billingPeriod.noun)"
+            return "\(coverArtGranted) custom covers per \(billingPeriod.noun), each with every keepsake"
         }
         guard let n = storiesPerPeriod else {
             return "Unlimited \(storyType.pluralDisplayName.lowercased())"
@@ -164,29 +164,17 @@ struct SubscriptionPlan: Identifiable, Equatable {
     }
 }
 
-/// Single source of truth for every plan's scope and pricing.
-///
-/// **Catchy name suggestions** — the working names ("Starter", "Short
-/// Story Writer", "Long Story Writer", "Cover Art Only") are used as
-/// `displayName` below since they're already clear and on-brand, but
-/// here are catchier alternatives to swap in for any tier without
-/// touching anything else in the app:
-/// - Starter → "First Chapter" · "Wanderer" · "Storyspark"
-/// - Short Story Writer → "Storyteller" · "Tale Spinner" · "Plotline Plus"
-/// - Long Story Writer → "Saga Maker" · "Epic Author" · "Chronicle"
-/// - Cover Art Only → "Illustrator" · "Cover Pass"
-///
-/// Change a number below and every screen that shows a limit — Settings'
-/// entitlement counters, the paywall, story/fragment gating — picks it
-/// up automatically. Nothing else in the app should hardcode a story,
-/// fragment, or cover-art limit. Mirrored exactly on the pricing
-/// spreadsheet's "Plans" tab — edit here first, then update that tab to
-/// match, not the other way around.
+/// Single source of truth for every plan's scope and pricing (Matt, Dec 22): Free, plus two annual subscriptions of
+/// Custom Cover Art and Keepsakes. Each grants a number of custom covers for its year; a game with a custom cover can be
+/// made into every keepsake format as often as the family likes, so only covers are counted. Plans stack (each is its
+/// own subscription group), and each subscription year is its own grant with its own expiry (`SubscriptionManager`).
+/// Other games may get their own plans later. Mirrored on the pricing workbook (other/family-road-show-pricing-v1.xlsx,
+/// Summary): edit here first, then the workbook.
 enum PlanCatalog {
     static let free = SubscriptionPlan(
         id: .free,
         displayName: "Free",
-        tagline: "Unlimited Mini Stories, told right on your device.",
+        tagline: "Every game, free to play and to share as a PDF.",
         storyType: .microfiction,
         storiesPerPeriod: nil,
         billingPeriod: .annually,
@@ -195,73 +183,37 @@ enum PlanCatalog {
         storeKitProductID: nil
     )
 
-    static let starter = SubscriptionPlan(
-        id: .starter,
-        displayName: "Starter",
-        tagline: "Five tidy short stories a year, ready whenever you are.",
-        storyType: .shortStory,
-        storiesPerPeriod: 5,
-        billingPeriod: .annually,
-        coverArtGranted: 5,
-        priceUSD: 14.99,
-        storeKitProductID: "com.threecoves.familyroadshow.plan.starter.annual"
-    )
-
-    static let shortStoryWriter = SubscriptionPlan(
-        id: .shortStoryWriter,
-        displayName: "Short Story Writer",
-        tagline: "Eighteen short stories a year, with plenty of room for every twist.",
-        storyType: .shortStory,
-        storiesPerPeriod: 18,
-        billingPeriod: .annually,
-        coverArtGranted: 18,
-        priceUSD: 49.99,
-        storeKitProductID: "com.threecoves.familyroadshow.plan.shortstorywriter.annual"
-    )
-
-    static let novelWriter = SubscriptionPlan(
-        id: .novelWriter,
-        displayName: "Long Story Writer",
-        tagline: "Eight sprawling Long Stories a year.",
-        storyType: .novelette,
-        storiesPerPeriod: 8,
-        billingPeriod: .annually,
-        coverArtGranted: 8,
-        priceUSD: 49.99,
-        storeKitProductID: "com.threecoves.familyroadshow.plan.novelwriter.annual"
-    )
-
-    /// Targets a reader who's happy with Free's Microfiction stories but
-    /// wants real cover art without upgrading to a longer story length —
-    /// grants NO story-type entitlement (`storyType: nil`), only cover
-    /// art. $9.99 as of Matt's own latest number — still explicitly a
-    /// placeholder pending final pricing, same as every other plan here;
-    /// see the pricing spreadsheet's "Pricing Scenarios" tab for the
-    /// price-sensitivity table this line started from (real cost at
-    /// 12/yr is ~$2.02, so margin stays healthy at every price point
-    /// tried).
-    static let coverArtOnly = SubscriptionPlan(
-        id: .coverArtOnly,
-        displayName: "Cover Art Only",
-        tagline: "Keep writing free Mini Stories — just add real cover art.",
+    static let coverArt10 = SubscriptionPlan(
+        id: .coverArt10,
+        displayName: "Cover Art and Keepsakes 10",
+        tagline: "Ten games a year get their own cover starring your friends and family, plus every keepsake for each one.",
         storyType: nil,
         storiesPerPeriod: nil,
         billingPeriod: .annually,
-        coverArtGranted: 12,
-        priceUSD: 9.99,
-        storeKitProductID: "com.threecoves.familyroadshow.plan.coverartonly.annual"
+        coverArtGranted: 10,
+        priceUSD: 4.99,
+        storeKitProductID: "com.threecoves.familyroadshow.plan.coverart10.annual"
     )
 
-    /// Every plan, free first, then paid plans in the order Matt wants
-    /// them shown everywhere a list of plans appears (Settings' "Your
-    /// Plans" summary, the Upgrade paywall, Developer Testing): Cover
-    /// Art, Starter, Short Story Writer, Long Story Writer.
-    static let all: [SubscriptionPlan] = [free, coverArtOnly, starter, shortStoryWriter, novelWriter]
+    static let coverArt20 = SubscriptionPlan(
+        id: .coverArt20,
+        displayName: "Cover Art and Keepsakes 20",
+        tagline: "Twenty custom covers a year for a whole season of road trips, plus every keepsake for each one.",
+        storyType: nil,
+        storiesPerPeriod: nil,
+        billingPeriod: .annually,
+        coverArtGranted: 20,
+        priceUSD: 9.99,
+        storeKitProductID: "com.threecoves.familyroadshow.plan.coverart20.annual"
+    )
+
+    /// Every plan, Free first, then the paid plans in the order every list shows them.
+    static let all: [SubscriptionPlan] = [free, coverArt10, coverArt20]
 
     static func plan(for id: PlanID) -> SubscriptionPlan {
         all.first(where: { $0.id == id }) ?? free
     }
 
-    /// The paid plans only, in the order the paywall lists them.
+    /// The paid plans only, in the order the plans screen lists them.
     static var paidPlans: [SubscriptionPlan] { all.filter { !$0.isFree } }
 }

@@ -3,9 +3,17 @@ import UIKit
 
 struct ShareExportSheet: View {
     var storyID: RoadGame.ID
+    /// Opened right after a cover failed to draw (`CustomCoverFlow`): say so above the Draw button.
+    var coverJustFailed = false
 
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var subscriptionManager: SubscriptionManager
+    @ObservedObject private var coverMaker = CustomCoverArtMaker.shared
     @Environment(\.dismiss) private var dismiss
+    /// The Custom Cover Art and Keepsakes plans, for a game with no custom cover and no covers left.
+    @State private var showPacks = false
+    @State private var coverFailed = false
+    @State private var boughtPlan = false
     @State private var showShareCover = false
     /// The keepsake format being previewed and shared.
     @State private var keepsake: KeepsakeLayout?
@@ -97,15 +105,20 @@ struct ShareExportSheet: View {
                             }
                         }
 
-                        // 2) Cover only: the custom cover art with the title and a few words, as a picture.
-                        shareSection("Cover Only", detail: story.coverImageData == nil
-                                     ? "Available once the game has its own custom cover art."
+                        // 2) Custom Cover: the custom cover art with the title and a few words, as a picture. Without a
+                        // custom cover the button is greyed and the Get/Draw Custom Cover Art button sits above it
+                        // (Matt, Dec 22: Share always opens here first; the plans carousel is one tap away).
+                        shareSection("Custom Cover", detail: story.coverImageData == nil
+                                     ? "Share your game's own custom cover art, with the title and a few words. Available once the game has its custom cover."
                                      : "Your custom cover art with the title and a few words of your own.") {
-                            SecondaryPillButton(title: "Share Cover Image", systemImage: "photo") {
-                                showShareCover = true
+                            VStack(spacing: 10) {
+                                if story.coverImageData == nil { customCoverAction(for: story, showsError: true) }
+                                SecondaryPillButton(title: "Share Cover Image", systemImage: "photo") {
+                                    showShareCover = true
+                                }
+                                .disabled(story.coverImageData == nil)
+                                .opacity(story.coverImageData == nil ? 0.5 : 1.0)
                             }
-                            .disabled(story.coverImageData == nil)
-                            .opacity(story.coverImageData == nil ? 0.55 : 1.0)
                         }
 
                         // 3) Keepsakes: the cover art and the text laid out together as one picture. Formats come from
@@ -113,9 +126,10 @@ struct ShareExportSheet: View {
                         // Keepsakes need the game's custom cover art (that's what the in-app purchase buys, Matt Dec 20);
                         // the PDF above works with the default cover.
                         shareSection("Keepsakes", detail: story.coverImageData == nil
-                                     ? "Keepsakes put your custom cover art and the game together in one picture. Add custom cover art to make them."
+                                     ? "Keepsakes put your custom cover art and the game together in one picture. Give this game its own cover to make them, at no extra cost."
                                      : "Your custom cover art and the game laid out together as one picture to share or print.") {
                             VStack(spacing: 10) {
+                                if story.coverImageData == nil { customCoverAction(for: story, showsError: false) }
                                 ForEach(KeepsakeLayouts.all) { layout in
                                     Button { keepsake = layout } label: {
                                         KeepsakeRow(layout: layout, content: keepsakeContent)
@@ -159,11 +173,58 @@ struct ShareExportSheet: View {
             KeepsakeSheet(gameID: storyID, layout: layout)
                 .presentationDetents([.large])
         }
+        .sheet(isPresented: $showPacks, onDismiss: drawIfBought) {
+            CoverArtPlansCarousel { boughtPlan = true }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
+        .onChange(of: story?.coverImageData) { _, _ in
+            // A cover drawn from here: the keepsake previews pick it up.
+            if let story { keepsakeContent = KeepsakeContent.make(from: story) }
+        }
         .task(id: storyID) {
+            if coverJustFailed { coverFailed = true }
             if let story { keepsakeContent = KeepsakeContent.make(from: story) }
             prepareMarkup()
             await preparePDF()
         }
+    }
+
+    /// For a game that ended without custom cover art: draw it now with a plan cover, or get a plan.
+    @ViewBuilder
+    private func customCoverAction(for story: RoadGame, showsError: Bool) -> some View {
+        if coverMaker.drawing.contains(story.id) {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text("Customizing your cover art. This takes about a minute.")
+                    .font(.wpSans(13, weight: .semibold))
+                    .foregroundStyle(WPColor.inkSoft)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 6)
+        } else if CustomCoverArtMaker.isEntitled {
+            PrimaryPillButton(title: "Draw Custom Cover Art (\(subscriptionManager.coverArtRemaining) left)",
+                              systemImage: "photo.on.rectangle.angled") {
+                coverFailed = false
+                Task { coverFailed = !(await coverMaker.drawLater(for: story, appState: appState)) }
+            }
+            if coverFailed && showsError {
+                Text("The cover couldn't be drawn, so no cover was used. Check your connection and try again.")
+                    .font(.wpSans(12))
+                    .foregroundStyle(WPColor.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            PrimaryPillButton(title: "Get Custom Cover Art", systemImage: "sparkles") { showPacks = true }
+        }
+    }
+
+    /// A plan bought from the carousel here: draw this game's cover straight away.
+    private func drawIfBought() {
+        guard boughtPlan, let story else { return }
+        boughtPlan = false
+        coverFailed = false
+        Task { coverFailed = !(await coverMaker.drawLater(for: story, appState: appState)) }
     }
 
     /// One way to share: a heading, a line about it, then its buttons.

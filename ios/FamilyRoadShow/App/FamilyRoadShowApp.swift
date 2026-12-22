@@ -115,8 +115,8 @@ struct FamilyRoadShowApp: App {
         }
         .onChange(of: scenePhase) { _, newPhase in
             MemoryMetricsLogger.log(event: "scenePhase_\(newPhase)")
-            // Every time the app comes back to the foreground: drop lapsed grants and re-ask StoreKit what is
-            // active (renewals, refunds, subscriptions changed in the App Store's own Subscriptions screen).
+            // Every time the app comes back to the foreground: re-read the cover art packs from StoreKit (a pack bought
+            // on another device, an approved Ask to Buy, a refund).
             if newPhase == .active {
                 Task { await subscriptionManager.refresh() }
                 // Erases anything that has been in Recently Deleted for 7 days, and asks iCloud for news.

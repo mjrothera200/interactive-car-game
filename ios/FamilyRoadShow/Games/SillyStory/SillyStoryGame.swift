@@ -51,14 +51,6 @@ enum SillyStoryGame {
         return game
     }
 
-    /// The cast for a custom cover (`CustomCoverArtMaker`): each part with its player, or its stand-in.
-    static func coverCast(template: SillyStoryTemplate, casting: [String: Player?]) -> [CoverCastMember] {
-        template.cast.map { member in
-            let player = casting[member.key] ?? nil
-            return CoverCastMember(name: player?.displayName ?? member.fallback, part: member.part, player: player)
-        }
-    }
-
     /// The cast in template order: each part with the player who took it, or its stand-in.
     static func castList(template: SillyStoryTemplate, casting: [String: Player?]) -> [GameCastMember] {
         template.cast.map { member in

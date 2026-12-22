@@ -98,9 +98,7 @@ struct SillyStoryAudioPlay {
         static let didntHear = "I didn't hear a word. One more time!"
         static let allDone = "That's all the words! Thank you, everyone."
         static let hereItIs = "And now, here's your story."
-        static let coverStandBy = "Stand by! We're customizing your cover art. It takes about a minute."
-        static let coverReady = "Your cover art is ready!"
-        static let fixed = [tryAgainClean, pickingClean, timeUp, noProblem, didntHear, allDone, hereItIs, coverStandBy, coverReady]
+        static let fixed = [tryAgainClean, pickingClean, timeUp, noProblem, didntHear, allDone, hereItIs]
     }
 
     /// What a player said while the host listened for a word.

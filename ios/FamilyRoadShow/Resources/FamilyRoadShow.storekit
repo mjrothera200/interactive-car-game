@@ -56,96 +56,38 @@
   },
   "subscriptionGroups": [
     {
-      "id": "66AAEC38-48FD-4C39-B2D0-731EC5FF2DFA",
+      "id": "B2C41E7A-3F59-4D8B-A1E6-5C7F9D2B0A31",
       "localizations": [],
-      "name": "Starter",
+      "name": "Cover Art and Keepsakes 10",
       "subscriptions": [
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "14.99",
+          "displayPrice": "4.99",
           "familyShareable": false,
           "groupNumber": 1,
-          "internalID": "16243983-0F40-43AC-924C-F80D8E48C954",
+          "internalID": "C4E62A9B-1D73-4F05-B8A2-7E9C3D5F1B42",
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "5 stories a year, up to 12 parts each.",
-              "displayName": "Starter",
+              "description": "10 custom covers a year, every keepsake",
+              "displayName": "Cover Art and Keepsakes 10",
               "locale": "en_US"
             }
           ],
-          "productID": "com.threecoves.familyroadshow.plan.starter.annual",
+          "productID": "com.threecoves.familyroadshow.plan.coverart10.annual",
           "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Starter (Annual)",
-          "subscriptionGroupID": "66AAEC38-48FD-4C39-B2D0-731EC5FF2DFA",
+          "referenceName": "Cover Art and Keepsakes 10 (Annual)",
+          "subscriptionGroupID": "B2C41E7A-3F59-4D8B-A1E6-5C7F9D2B0A31",
           "type": "RecurringSubscription",
           "winbackOffers": []
         }
       ]
     },
     {
-      "id": "99D80F6A-C727-4117-9E0C-DAD8F37FDF17",
+      "id": "D3E52F8B-4A6C-4E9D-B2F7-6D8A0E3C1B52",
       "localizations": [],
-      "name": "Short Story Writer",
-      "subscriptions": [
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "49.99",
-          "familyShareable": false,
-          "groupNumber": 1,
-          "internalID": "E1C43416-2988-4F0C-BF55-0815B6D03ADC",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "18 stories a year, up to 12 parts each.",
-              "displayName": "Short Story Writer",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "com.threecoves.familyroadshow.plan.shortstorywriter.annual",
-          "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Short Story Writer (Annual)",
-          "subscriptionGroupID": "99D80F6A-C727-4117-9E0C-DAD8F37FDF17",
-          "type": "RecurringSubscription",
-          "winbackOffers": []
-        }
-      ]
-    },
-    {
-      "id": "235128BF-C1FE-42A1-B674-6D2E4AD8E76D",
-      "localizations": [],
-      "name": "Long Story Writer",
-      "subscriptions": [
-        {
-          "adHocOffers": [],
-          "codeOffers": [],
-          "displayPrice": "49.99",
-          "familyShareable": false,
-          "groupNumber": 1,
-          "internalID": "FF3C40FA-2550-4FEE-856A-CED78B5AB337",
-          "introductoryOffer": null,
-          "localizations": [
-            {
-              "description": "8 stories a year, up to 24 parts each.",
-              "displayName": "Long Story Writer",
-              "locale": "en_US"
-            }
-          ],
-          "productID": "com.threecoves.familyroadshow.plan.novelwriter.annual",
-          "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Long Story Writer (Annual)",
-          "subscriptionGroupID": "235128BF-C1FE-42A1-B674-6D2E4AD8E76D",
-          "type": "RecurringSubscription",
-          "winbackOffers": []
-        }
-      ]
-    },
-    {
-      "id": "B8E414B1-789C-4007-9330-2BEEE3E5594C",
-      "localizations": [],
-      "name": "Cover Art",
+      "name": "Cover Art and Keepsakes 20",
       "subscriptions": [
         {
           "adHocOffers": [],
@@ -153,19 +95,19 @@
           "displayPrice": "9.99",
           "familyShareable": false,
           "groupNumber": 1,
-          "internalID": "5E42DF19-4688-4FC1-9AB3-3BF087F3B18B",
+          "internalID": "E5F73B0C-2E84-4A16-C9B3-8FAD4E6A2C53",
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "12 cover art generations a year \u2014 no story-length upgrade included.",
-              "displayName": "Cover Art Only",
+              "description": "20 custom covers a year, every keepsake",
+              "displayName": "Cover Art and Keepsakes 20",
               "locale": "en_US"
             }
           ],
-          "productID": "com.threecoves.familyroadshow.plan.coverartonly.annual",
+          "productID": "com.threecoves.familyroadshow.plan.coverart20.annual",
           "recurringSubscriptionPeriod": "P1Y",
-          "referenceName": "Cover Art Only (Annual)",
-          "subscriptionGroupID": "B8E414B1-789C-4007-9330-2BEEE3E5594C",
+          "referenceName": "Cover Art and Keepsakes 20 (Annual)",
+          "subscriptionGroupID": "D3E52F8B-4A6C-4E9D-B2F7-6D8A0E3C1B52",
           "type": "RecurringSubscription",
           "winbackOffers": []
         }

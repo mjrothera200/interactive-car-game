@@ -7,7 +7,7 @@ struct PageRef: Identifiable {
 }
 
 private enum ReadingSheet: String, Identifiable {
-    case share, coverArt, coverArtUpgrade, coverArtOutOfCredits
+    case coverArt, coverArtUpgrade, coverArtOutOfCredits
     var id: String { rawValue }
 }
 
@@ -32,6 +32,8 @@ struct StoryReadingView: View {
         let forward: Bool
     }
     @State private var activeSheet: ReadingSheet?
+    /// Share runs through the custom cover flow: the plans carousel first when there's no custom cover or plan cover left.
+    @State private var coverFlow: CustomCoverStart?
 
     private var story: RoadGame? { appState.story(with: storyID) }
 
@@ -82,14 +84,6 @@ struct StoryReadingView: View {
         .toolbar(.hidden, for: .tabBar)
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
-            case .share:
-                // `.large` only — `[.medium, .large]` defaulted to opening
-                // at `.medium` (SwiftUI opens on the first detent listed),
-                // which cut off the lower export options (PDF, and now
-                // the ".wander" file) below the fold on first open.
-                ShareExportSheet(storyID: storyID)
-                    .presentationDetents([.large])
-                    .presentationDragIndicator(.hidden)
             case .coverArt:
                 CoverArtEditorSheet(storyID: storyID)
                     .presentationDetents([.large])
@@ -102,16 +96,15 @@ struct StoryReadingView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.hidden)
             case .coverArtUpgrade:
-                // Reached only when the reader owns NO plan that grants
-                // cover art at all (see the header button's own action
-                // below) — a reader who owns some entitlement but has
-                // used it all up still opens the plain editor, which
-                // already surfaces `CoverArtGenerationError
-                // .entitlementExhausted` itself if they try to generate.
-                UpgradeCarouselSheet.coverArtUpgrade()
-                    .presentationDetents([.large])
+                // No plan with custom covers: the plans carousel. A purchase opens the cover editor.
+                CoverArtPlansCarousel(onPurchased: {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { activeSheet = .coverArt }
+                })
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
             }
         }
+        .customCoverFlow(gameID: storyID, start: $coverFlow)
         .onChange(of: nav.returnToLibrarySignal) { _, newValue in
             // Fired when "Pause it Here and Come Back Later" is tapped from
             // Audio Only Mode, which — unlike the phone sheet — can't reach
@@ -207,19 +200,9 @@ struct StoryReadingView: View {
 
             HStack(spacing: 14) {
                 Button {
-                    // "Entitled to have cover art" means ANY owned plan
-                    // grants it — Cover Art Only on its own, or picked up
-                    // as a side effect of a Short Story/Novelette plan
-                    // (every story plan grants cover art too). Not that
-                    // check alone: `coverArtGrantedTotal` ignores this
-                    // period's usage on purpose, so a reader who's simply
-                    // used up their credit still gets the ordinary editor
-                    // (which explains the exhausted state itself), while
-                    // someone who owns nothing that grants cover art at
-                    // all gets sent straight to the upgrade pitch instead
-                    // of a dead-end editor.
+                    // Covers left: the editor. A plan owned but every cover used this year: say so, and offer more. No
+                    // plan: the plans screen.
                     if subscriptionManager.coverArtGrantedTotal > 0 {
-                        // Owns cover art but all of it is used up this period: explain, and offer the upgrade screen.
                         activeSheet = subscriptionManager.coverArtRemaining > 0 ? .coverArt : .coverArtOutOfCredits
                     } else {
                         activeSheet = .coverArtUpgrade
@@ -228,7 +211,7 @@ struct StoryReadingView: View {
                     Image(systemName: "photo").foregroundStyle(WPColor.ink)
                 }
                 // Labeled, not just an icon: Share is where the PDF, the cover and the keepsakes are.
-                Button { activeSheet = .share } label: {
+                Button { coverFlow = .share } label: {
                     Label("Share", systemImage: "square.and.arrow.up")
                         .font(.wpSans(13.5, weight: .semibold))
                         .foregroundStyle(WPColor.ink)

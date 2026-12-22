@@ -460,14 +460,10 @@ final class CloudSyncManager: ObservableObject {
             "coversUsed": .int(entry.coversUsed),
             "expires": SyncValue.moment(entry.expires)
         ]
-        // Which plan the grant belongs to, and the kind of story it allows, so the record can be read in the CloudKit
-        // Console. For reading only: these are not compared, and the counts above are what the app acts on. A Cover
-        // Art Only grant allows no stories, so it has no story type.
+        // Which pack the grant is, so the record can be read in the CloudKit Console. For reading only: it is not
+        // compared, and the counts above are what the app acts on.
         if let planText = entry.planID, !planText.isEmpty {
             fields["planID"] = .string(planText)
-            if let plan = PlanID(rawValue: planText), let type = PlanCatalog.plan(for: plan).storyType {
-                fields["storyType"] = .string(type.rawValue)
-            }
         }
         return SyncDraft(recordName: SyncNames.usageName(grantID), recordType: SyncNames.RecordType.usage, fields: fields)
     }
