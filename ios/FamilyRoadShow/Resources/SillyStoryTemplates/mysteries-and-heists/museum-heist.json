@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "museum-heist",
+  "title": "The Museum Heist",
+  "category": "mysteries-and-heists",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "mastermind",
+      "part": "the mastermind with a very complicated plan",
+      "pick": "oldest",
+      "fallback": "a mastermind named Vivian",
+      "fallbackShort": "Vivian"
+    },
+    {
+      "key": "climber",
+      "part": "the one who dangles from the ceiling",
+      "pick": "youngest",
+      "fallback": "a climber named Zoe",
+      "fallbackShort": "Zoe"
+    },
+    {
+      "key": "lookout",
+      "part": "the lookout who keeps getting distracted",
+      "pick": "any",
+      "fallback": "a lookout named Dennis",
+      "fallbackShort": "Dennis"
+    },
+    {
+      "key": "guard",
+      "part": "the night guard who is not as sleepy as they look",
+      "pick": "any",
+      "fallback": "a guard named Officer Hale",
+      "fallbackShort": "Officer Hale"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "treasure",
+      "type": "noun",
+      "core": true,
+      "example": "giant rubber duck",
+      "examples": [
+        "golden spoon",
+        "dinosaur egg"
+      ],
+      "asks": {
+        "young": "Something silly a museum might have on display.",
+        "older": "Something silly a museum might have on display."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "penguin",
+      "examples": [
+        "goat",
+        "walrus"
+      ],
+      "asks": {
+        "young": "An animal that could guard a museum.",
+        "older": "An animal that could guard a museum."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "flashlight",
+      "examples": [
+        "magnifying glass",
+        "yo-yo"
+      ],
+      "asks": {
+        "young": "A gadget you would bring on a secret mission.",
+        "older": "A gadget you would bring on a secret mission."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "pretzels",
+      "examples": [
+        "cheese puffs",
+        "jelly beans"
+      ],
+      "asks": {
+        "young": "A snack you would bring on a secret mission.",
+        "older": "A snack you would bring on a secret mission."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fluffy",
+      "examples": [
+        "convincing",
+        "shiny"
+      ],
+      "asks": {
+        "young": "A describing word for a disguise.",
+        "older": "A describing word for a disguise."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "squeaky shoes",
+      "examples": [
+        "balloons",
+        "jingle bells"
+      ],
+      "asks": {
+        "young": "Things that could set off an alarm, more than one.",
+        "older": "Things that could set off an alarm, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "tiptoe",
+      "examples": [
+        "crawl",
+        "shuffle"
+      ],
+      "asks": {
+        "young": "A verb, a way to sneak.",
+        "older": "A verb, a way to sneak."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "steps": [
+      "forty steps",
+      "sixty steps",
+      "ninety steps"
+    ]
+  },
+  "story": [
+    "{cast.mastermind} had a plan to borrow the {word.treasure} from the museum near {flavor.landmarks1}, just for one night, as a joke.",
+    "The plan had {pick.steps}. Step one was to wear {a:word.adjective} disguise.",
+    "{cast.climber} dangled from the ceiling on a rope, holding {a:word.object}. {cast.lookout} was supposed to watch the door, but was eating {word.food} instead.",
+    "Everyone began to {word.verb} {word.howWord} past the red lasers. Then somebody's {word.pluralThing} set off the alarm.",
+    "Lights flashed. Out from behind a statue stepped {cast.guard}, who was not asleep at all.",
+    "\"Looking for this?\" asked {cast.guard}, holding the {word.treasure}. Beside the guard stood {a:word.animal}, the museum's real security.",
+    "{cast.mastermind} sighed. \"New final step,\" said {cast.mastermind}. \"Ask nicely.\"",
+    "So they asked. {cast.guard} laughed and let them take a photo with the {word.treasure} instead.",
+    "The photo now hangs in the museum, right next to {flavor.souvenirs1}."
+  ]
+}

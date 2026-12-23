@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "reality-show-reunion",
+  "title": "The Reality Show Reunion",
+  "category": "reality-tv",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "host",
+      "part": "the reunion host who lives for drama",
+      "pick": "oldest",
+      "fallback": "a host named Chip Sterling",
+      "fallbackShort": "Chip Sterling"
+    },
+    {
+      "key": "villain",
+      "part": "the contestant everyone blames",
+      "pick": "any",
+      "fallback": "a contestant named Brooke",
+      "fallbackShort": "Brooke"
+    },
+    {
+      "key": "favorite",
+      "part": "the fan favorite who just wants snacks",
+      "pick": "youngest",
+      "fallback": "a contestant named Marco",
+      "fallbackShort": "Marco"
+    },
+    {
+      "key": "producer",
+      "part": "the producer who keeps yelling for more drama",
+      "pick": "any",
+      "fallback": "a producer named Gwen",
+      "fallbackShort": "Gwen"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "pillow",
+      "examples": [
+        "shoe",
+        "cupcake"
+      ],
+      "asks": {
+        "young": "Something a contestant might throw across a stage.",
+        "older": "Something a contestant might throw across a stage."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "ridiculous",
+      "examples": [
+        "dramatic",
+        "epic"
+      ],
+      "asks": {
+        "young": "A describing word for a big argument.",
+        "older": "A describing word for a big argument."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "cheesecake",
+      "examples": [
+        "nachos",
+        "popcorn"
+      ],
+      "asks": {
+        "young": "A food people would fight over.",
+        "older": "A food people would fight over."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "hot tubs",
+      "examples": [
+        "scooters",
+        "toasters"
+      ],
+      "asks": {
+        "young": "Prizes a reality show might give away, more than one.",
+        "older": "Prizes a reality show might give away, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "parrot",
+      "examples": [
+        "goat",
+        "alpaca"
+      ],
+      "asks": {
+        "young": "An animal that would make a great surprise guest.",
+        "older": "An animal that would make a great surprise guest."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "meatballs",
+      "examples": [
+        "jackpot",
+        "cannonball"
+      ],
+      "asks": {
+        "young": "A word that would make a dramatic catchphrase.",
+        "older": "A word that would make a dramatic catchphrase."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "faint",
+      "examples": [
+        "gasp",
+        "scream"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you are very surprised.",
+        "older": "A verb, something you do when you are very surprised."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "episode": [
+      "episode three",
+      "the finale",
+      "the very first episode"
+    ]
+  },
+  "story": [
+    "\"Welcome back to the reunion!\" said {cast.host}. This season was filmed during {setup.tripName}, and nobody had forgotten anything.",
+    "Everyone sat on a long velvet couch. Nobody was speaking to {cast.villain}.",
+    "It all started in {pick.episode}, when {cast.villain} ate the last of the {word.food} and blamed it on {a:word.animal}.",
+    "{cast.favorite} said, \"Can we talk about the snacks?\" {cast.producer} yelled, \"More drama!\"",
+    "So {cast.villain} threw {a:word.object}. It missed and knocked over a plate of {flavor.foods1}.",
+    "The argument got {word.adjective}. Somebody shouted \"{word.shoutWord}!\" and everyone began to {word.verb} {word.howWord}.",
+    "Then {cast.host} brought out the surprise guest: the actual {word.animal}, which had been the real snack thief all along.",
+    "Everyone apologized. The cast won a pile of {word.pluralThing} and a trip to {flavor.landmarks1}.",
+    "{cast.producer} called it the best reunion ever. {cast.favorite} finally got some snacks."
+  ]
+}

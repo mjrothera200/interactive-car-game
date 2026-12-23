@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "wedding-toast",
+  "title": "The Wedding Toast",
+  "category": "big-events",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "speaker",
+      "part": "the one giving the toast with no notes",
+      "pick": "youngest",
+      "fallback": "a cousin named Jesse",
+      "fallbackShort": "Jesse"
+    },
+    {
+      "key": "partnerOne",
+      "part": "one half of the happy couple",
+      "pick": "any",
+      "fallback": "a groom named Hector",
+      "fallbackShort": "Hector"
+    },
+    {
+      "key": "partnerTwo",
+      "part": "the other half of the happy couple",
+      "pick": "any",
+      "fallback": "a bride named Lena",
+      "fallbackShort": "Lena"
+    },
+    {
+      "key": "planner",
+      "part": "the wedding planner keeping everything on schedule",
+      "pick": "oldest",
+      "fallback": "a planner named Patrice",
+      "fallbackShort": "Patrice"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "goose",
+      "examples": [
+        "llama",
+        "raccoon"
+      ],
+      "asks": {
+        "young": "An animal that would ruin a wedding.",
+        "older": "An animal that would ruin a wedding."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "meatloaf",
+      "examples": [
+        "tuna salad",
+        "broccoli"
+      ],
+      "asks": {
+        "young": "A food that would make a terrible wedding cake.",
+        "older": "A food that would make a terrible wedding cake."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "punch bowl",
+      "examples": [
+        "microphone",
+        "bouquet"
+      ],
+      "asks": {
+        "young": "Something you would never want to drop at a wedding.",
+        "older": "Something you would never want to drop at a wedding."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "wobbly",
+      "examples": [
+        "fancy",
+        "chaotic"
+      ],
+      "asks": {
+        "young": "A describing word for a dance.",
+        "older": "A describing word for a dance."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "marshmallows",
+      "examples": [
+        "jelly beans",
+        "ping pong balls"
+      ],
+      "asks": {
+        "young": "Things guests could throw instead of rice, more than one.",
+        "older": "Things guests could throw instead of rice, more than one."
+      }
+    },
+    {
+      "key": "song",
+      "type": "noun",
+      "core": true,
+      "example": "Happy Birthday",
+      "examples": [
+        "Jingle Bells",
+        "Yankee Doodle"
+      ],
+      "asks": {
+        "young": "A song everyone knows the words to.",
+        "older": "A song everyone knows the words to."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "hum",
+      "examples": [
+        "whistle",
+        "mumble"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you forget your speech.",
+        "older": "A verb, something you do when you forget your speech."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "since": [
+      "since kindergarten",
+      "for about a week",
+      "since this morning"
+    ]
+  },
+  "story": [
+    "At the wedding of {cast.partnerOne} and {cast.partnerTwo}, the toast was given by {cast.speaker}, who had not written anything down.",
+    "\"I've known these two {pick.since},\" said {cast.speaker}. \"We met on {setup.tripName}.\" Neither part was true.",
+    "\"The first time they met, {a:word.animal} grabbed a plate of {flavor.foods1} right out of their hands. They chased it together, and the rest is history.\"",
+    "Then {cast.speaker} forgot the rest and began to {word.verb} {word.howWord} into the microphone.",
+    "{cast.planner} tapped a watch. {cast.speaker} panicked and started singing \"{word.song}.\"",
+    "To everyone's surprise, the whole room sang along. Then {cast.partnerTwo} dropped {a:word.object}, and the cake, which was made of {word.food}, slid off the table.",
+    "The {word.animal} appeared from nowhere and caught it.",
+    "Everyone did {a:word.adjective} dance, and the guests threw {word.pluralThing} instead of rice.",
+    "{cast.partnerOne} called it the best toast ever. {cast.planner} has already put it on the schedule for next year."
+  ]
+}

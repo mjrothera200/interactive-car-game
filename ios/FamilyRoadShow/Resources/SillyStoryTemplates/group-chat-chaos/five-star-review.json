@@ -1,0 +1,184 @@
+{
+  "formatVersion": 1,
+  "id": "five-star-review",
+  "title": "The Five-Star Review",
+  "category": "group-chat-chaos",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "reviewer",
+      "part": "the reviewer who writes it all down",
+      "pick": "any",
+      "fallback": "a traveler named Dana",
+      "fallbackShort": "Dana"
+    },
+    {
+      "key": "host",
+      "part": "the host who insists everything is normal",
+      "pick": "oldest",
+      "fallback": "a man named Gary",
+      "fallbackShort": "Gary"
+    },
+    {
+      "key": "roommate",
+      "part": "the roommate who hears the noise in the closet",
+      "pick": "any",
+      "fallback": "a friend named Kip",
+      "fallbackShort": "Kip"
+    },
+    {
+      "key": "planner",
+      "part": "the friend who booked it and would stay again",
+      "pick": "youngest",
+      "fallback": "a friend named Morgan",
+      "fallbackShort": "Morgan"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "container",
+      "type": "noun",
+      "core": true,
+      "example": "kiddie pool",
+      "examples": [
+        "cooler",
+        "laundry basket"
+      ],
+      "asks": {
+        "young": "Something that should never be used as a hot tub.",
+        "older": "Something that should never be used as a hot tub."
+      }
+    },
+    {
+      "key": "liquid",
+      "type": "noun",
+      "core": true,
+      "example": "cold soup",
+      "examples": [
+        "pickle juice",
+        "maple syrup"
+      ],
+      "asks": {
+        "young": "A liquid you would not want to sit in.",
+        "older": "A liquid you would not want to sit in."
+      }
+    },
+    {
+      "key": "outfit",
+      "type": "noun",
+      "core": true,
+      "example": "bathrobe",
+      "examples": [
+        "tuxedo",
+        "wetsuit"
+      ],
+      "asks": {
+        "young": "Something to wear that no host should greet guests in.",
+        "older": "Something to wear that no host should greet guests in."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "meatball",
+        "banana"
+      ],
+      "asks": {
+        "young": "Any word that would make a terrible password.",
+        "older": "Any word that would make a terrible password."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "pool noodles",
+      "examples": [
+        "beanbags",
+        "folding chairs"
+      ],
+      "asks": {
+        "young": "Things that would be awful to sleep on, more than one.",
+        "older": "Things that would be awful to sleep on, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "goat",
+      "examples": [
+        "raccoon",
+        "walrus"
+      ],
+      "asks": {
+        "young": "An animal you would not want living in your closet.",
+        "older": "An animal you would not want living in your closet."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sing",
+      "examples": [
+        "tap dance",
+        "juggle"
+      ],
+      "asks": {
+        "young": "A verb, something an animal might try to do.",
+        "older": "A verb, something an animal might try to do."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "sadly"
+      ],
+      "asks": {
+        "young": "A word for how you leave a place, like quickly or quietly.",
+        "older": "A word for how you leave a place, like quickly or quietly."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": false,
+      "example": "phone charger",
+      "examples": [
+        "pillow",
+        "toothbrush"
+      ],
+      "asks": {
+        "young": "Something people always forget to pack.",
+        "older": "Something people always forget to pack."
+      }
+    }
+  ],
+  "choices": {
+    "note": [
+      "Do not open the closet",
+      "Quiet hours start at noon",
+      "Checkout was yesterday"
+    ]
+  },
+  "story": [
+    "Review by {cast.reviewer}: one star, and only because zero stars was not an option.",
+    "{cast.planner} booked us a place called The Cozy Hideaway for {setup.tripName}. The photos showed a hot tub. The hot tub turned out to be {a:word.container} full of {word.liquid}.",
+    "Our host, {cast.host}, met us at the door wearing {a:word.outfit} and said the Wi-Fi password was \"{word.shoutWord}.\" It was not.",
+    "The listing said the place slept eight. It did, if four of us slept in the bathtub and the rest slept on {word.pluralThing}.",
+    "At three in the morning, {cast.roommate} woke everyone up because the closet was making a noise like {a:word.animal} trying to {word.verb}.",
+    "{cast.host} said that was normal and left us a note that just said, \"{pick.note}.\"",
+    "To be fair, the view of {flavor.roadsideSights1} was lovely, and the welcome basket had {flavor.foods1} in it, mostly.",
+    "We left {word.howWord}. {cast.roommate} forgot {a:word.object}, which {cast.host} is now selling online.",
+    "Would we stay again? {cast.planner} says yes. Everyone else has muted {cast.planner} in the group chat."
+  ]
+}

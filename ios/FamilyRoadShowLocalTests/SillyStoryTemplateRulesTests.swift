@@ -169,7 +169,7 @@ final class SillyStoryTemplateRulesTests: XCTestCase {
                 let text = render(t, trip: Self.roadTrip, players: players, short: false)
                 for p in players where !text.contains(p.name) { issues.append("\(count) players: \(p.name) never appears") }
                 let casting = t.casting(players)
-                for member in t.cast where (casting[member.key] ?? nil) == nil && !text.contains(member.fallback) {
+                for member in t.cast where (casting[member.key] ?? nil) == nil && !text.lowercased().contains(member.fallback.lowercased()) {
                     issues.append("\(count) players: stand-in \(member.fallback) never appears")
                 }
                 issues += Self.grammarProblems(text).map { "\(count) players: \($0)" }

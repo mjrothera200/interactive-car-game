@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "office-potluck",
+  "title": "The Office Potluck",
+  "category": "workplace-comedy",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "organizer",
+      "part": "the one who made the potluck sign-up sheet",
+      "pick": "oldest",
+      "fallback": "a manager named Gloria",
+      "fallbackShort": "Gloria"
+    },
+    {
+      "key": "cook",
+      "part": "the coworker who brought something mysterious",
+      "pick": "any",
+      "fallback": "a coworker named Stanley",
+      "fallbackShort": "Stanley"
+    },
+    {
+      "key": "picky",
+      "part": "the picky eater who takes the first bite",
+      "pick": "youngest",
+      "fallback": "an intern named Jade",
+      "fallbackShort": "Jade"
+    },
+    {
+      "key": "collector",
+      "part": "the one who takes all the leftovers home",
+      "pick": "any",
+      "fallback": "a coworker named Herb",
+      "fallbackShort": "Herb"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "fish soup",
+      "examples": [
+        "liver",
+        "meatloaf"
+      ],
+      "asks": {
+        "young": "A dish that should never be served at a party.",
+        "older": "A dish that should never be served at a party."
+      }
+    },
+    {
+      "key": "ingredient",
+      "type": "noun",
+      "core": true,
+      "example": "raisins",
+      "examples": [
+        "olives",
+        "sardines"
+      ],
+      "asks": {
+        "young": "An ingredient nobody can identify.",
+        "older": "An ingredient nobody can identify."
+      }
+    },
+    {
+      "key": "container",
+      "type": "noun",
+      "core": true,
+      "example": "bucket",
+      "examples": [
+        "cooler",
+        "shoebox"
+      ],
+      "asks": {
+        "young": "Something strange to carry food in.",
+        "older": "Something strange to carry food in."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "suspicious",
+      "examples": [
+        "smoky",
+        "fruity"
+      ],
+      "asks": {
+        "young": "A describing word for a smell.",
+        "older": "A describing word for a smell."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "paper plates",
+      "examples": [
+        "napkins",
+        "cupcakes"
+      ],
+      "asks": {
+        "young": "Things you could take home from a party, more than one.",
+        "older": "Things you could take home from a party, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "raccoon",
+      "examples": [
+        "pigeon",
+        "goose"
+      ],
+      "asks": {
+        "young": "An animal that would sneak into an office.",
+        "older": "An animal that would sneak into an office."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "cough",
+      "examples": [
+        "gasp",
+        "hiccup"
+      ],
+      "asks": {
+        "young": "A verb, something you do after one bite of something strange.",
+        "older": "A verb, something you do after one bite of something strange."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "brought": [
+      "just a fork",
+      "only napkins",
+      "a single grape"
+    ]
+  },
+  "story": [
+    "Right after {setup.tripName}, {cast.organizer} organized the office potluck with a very detailed sign-up sheet.",
+    "Nobody followed it. Six people brought {flavor.foods1}, and one person brought {pick.brought}.",
+    "{cast.cook} arrived with {a:word.container} full of {word.food}. It had {a:word.adjective} smell.",
+    "\"What's in it?\" asked {cast.picky}. \"{word.ingredient},\" said {cast.cook}. \"Mostly.\"",
+    "{cast.picky} took one bite and began to {word.verb} {word.howWord}.",
+    "Then {a:word.animal} wandered in from the hallway and ate the whole thing.",
+    "Everyone agreed it was the best part of the potluck.",
+    "When it was over, {cast.collector} packed up the leftovers, all the {word.pluralThing} and two office chairs.",
+    "{cast.organizer} has already posted next year's sign-up sheet. {cast.cook} was the first to sign it."
+  ]
+}

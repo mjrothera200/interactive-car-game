@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "cooking-competition",
+  "title": "The Cooking Competition",
+  "category": "reality-tv",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "chef",
+      "part": "the chef who cooks with whatever is around",
+      "pick": "youngest",
+      "fallback": "a chef named Chef Paulo",
+      "fallbackShort": "Chef Paulo"
+    },
+    {
+      "key": "judge",
+      "part": "the judge who has never liked anything",
+      "pick": "oldest",
+      "fallback": "a judge named Judge Harriet",
+      "fallbackShort": "Judge Harriet"
+    },
+    {
+      "key": "rival",
+      "part": "the rival chef with the fancy mixer",
+      "pick": "any",
+      "fallback": "a chef named Chef Blaise",
+      "fallbackShort": "Chef Blaise"
+    },
+    {
+      "key": "host",
+      "part": "the host who counts down far too fast",
+      "pick": "any",
+      "fallback": "a host named Ricky Vale",
+      "fallbackShort": "Ricky Vale"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "ingredient",
+      "type": "noun",
+      "core": true,
+      "example": "mustard",
+      "examples": [
+        "pickles",
+        "onions"
+      ],
+      "asks": {
+        "young": "An ingredient that should never go in a dessert.",
+        "older": "An ingredient that should never go in a dessert."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "lasagna",
+      "examples": [
+        "sushi",
+        "pot roast"
+      ],
+      "asks": {
+        "young": "A fancy dish to cook on a cooking show.",
+        "older": "A fancy dish to cook on a cooking show."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "spatula",
+      "examples": [
+        "whisk",
+        "rolling pin"
+      ],
+      "asks": {
+        "young": "A kitchen tool.",
+        "older": "A kitchen tool."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "crunchy",
+      "examples": [
+        "salty",
+        "spicy"
+      ],
+      "asks": {
+        "young": "A describing word for how food tastes.",
+        "older": "A describing word for how food tastes."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "raccoon",
+      "examples": [
+        "cat",
+        "goose"
+      ],
+      "asks": {
+        "young": "An animal that would sneak into a kitchen.",
+        "older": "An animal that would sneak into a kitchen."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "gummy bears",
+      "examples": [
+        "sprinkles",
+        "candles"
+      ],
+      "asks": {
+        "young": "Things you could decorate a cake with, more than one.",
+        "older": "Things you could decorate a cake with, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "panic",
+      "examples": [
+        "shout",
+        "juggle"
+      ],
+      "asks": {
+        "young": "A verb, something a chef might do when time runs out.",
+        "older": "A verb, something a chef might do when time runs out."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "prize": [
+      "a golden spoon",
+      "a shiny apron",
+      "a trophy shaped like a whisk"
+    ]
+  },
+  "story": [
+    "Tonight's challenge on the cooking show was simple: make the best {word.food} in the world, using food from {setup.to}.",
+    "{cast.host} started the clock. \"Thirty minutes!\" Then, about two minutes later, {cast.host} shouted, \"Ten minutes left!\"",
+    "{cast.chef} grabbed {a:word.object} and a jar of {word.ingredient}. {cast.rival} grabbed a fancy mixer and a plate of {flavor.foods1}.",
+    "Halfway through, {a:word.animal} wandered in and ate all of the cheese.",
+    "With one minute left, {cast.chef} began to {word.verb} {word.howWord} and covered everything in {word.pluralThing}.",
+    "{cast.judge}, who had never liked anything, took one bite. The whole room went silent.",
+    "\"It is {word.adjective},\" said {cast.judge}. \"I can taste the {word.ingredient}. I love it.\"",
+    "{cast.chef} won {pick.prize}, and {cast.rival} demanded a rematch at {setup.stop}.",
+    "The {word.animal} was given its own cooking show."
+  ]
+}

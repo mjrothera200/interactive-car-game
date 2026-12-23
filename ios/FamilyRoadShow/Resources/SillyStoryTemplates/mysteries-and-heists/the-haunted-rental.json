@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "the-haunted-rental",
+  "title": "The Haunted Rental",
+  "category": "mysteries-and-heists",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "booker",
+      "part": "the one who booked the very cheap rental",
+      "pick": "youngest",
+      "fallback": "a friend named Robin",
+      "fallbackShort": "Robin"
+    },
+    {
+      "key": "skeptic",
+      "part": "the skeptic who says ghosts aren't real",
+      "pick": "oldest",
+      "fallback": "an uncle named Uncle Walt",
+      "fallbackShort": "Uncle Walt"
+    },
+    {
+      "key": "listener",
+      "part": "the one who hears every noise at night",
+      "pick": "any",
+      "fallback": "a cousin named Penny",
+      "fallbackShort": "Penny"
+    },
+    {
+      "key": "ghost",
+      "part": "the ghost, who turns out to be very polite",
+      "pick": "any",
+      "fallback": "a ghost named Sir Reginald",
+      "fallbackShort": "Sir Reginald"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "kazoo",
+      "examples": [
+        "doorbell",
+        "foghorn"
+      ],
+      "asks": {
+        "young": "Something that would make a strange sound at night.",
+        "older": "Something that would make a strange sound at night."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "teapot",
+      "examples": [
+        "slipper",
+        "accordion"
+      ],
+      "asks": {
+        "young": "Something that might float across a room.",
+        "older": "Something that might float across a room."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "popcorn",
+      "examples": [
+        "pudding",
+        "pretzels"
+      ],
+      "asks": {
+        "young": "A snack a ghost might want.",
+        "older": "A snack a ghost might want."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "dusty",
+      "examples": [
+        "creaky",
+        "gloomy"
+      ],
+      "asks": {
+        "young": "A describing word for a spooky hallway.",
+        "older": "A describing word for a spooky hallway."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "bat",
+      "examples": [
+        "owl",
+        "raccoon"
+      ],
+      "asks": {
+        "young": "An animal that might live in an old attic.",
+        "older": "An animal that might live in an old attic."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "cobwebs",
+      "examples": [
+        "socks",
+        "cookie crumbs"
+      ],
+      "asks": {
+        "young": "Things a ghost might leave behind, more than one.",
+        "older": "Things a ghost might leave behind, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "hum",
+      "examples": [
+        "knit",
+        "whistle"
+      ],
+      "asks": {
+        "young": "A verb, something a ghost might do for fun.",
+        "older": "A verb, something a ghost might do for fun."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "listing": [
+      "charming and historic",
+      "full of character",
+      "cozy and quiet"
+    ]
+  },
+  "story": [
+    "For {setup.tripName}, {cast.booker} found a rental for half the price of everything else. The listing said \"{pick.listing}.\"",
+    "The hallway was {word.adjective}, and the welcome note was written in very old handwriting.",
+    "The first night, {cast.listener} heard the sound of {a:word.sound} coming from the attic.",
+    "\"Ghosts aren't real,\" said {cast.skeptic}. Just then, {a:word.object} floated across the room.",
+    "In the morning there were {word.pluralThing} on every pillow, and someone had eaten all the {word.food}.",
+    "{cast.skeptic} went up to the attic to prove a point. Up there were {a:word.animal} and {cast.ghost}, who seemed to {word.verb} {word.howWord}.",
+    "\"Terribly sorry,\" said {cast.ghost}. \"I don't get many guests. Would you care for a plate of {flavor.foods1}?\"",
+    "So they all had a snack together, and the ghost told stories about {flavor.landmarks1} in the old days.",
+    "{cast.skeptic} still says ghosts aren't real. {cast.booker} has booked the same place for next year."
+  ]
+}

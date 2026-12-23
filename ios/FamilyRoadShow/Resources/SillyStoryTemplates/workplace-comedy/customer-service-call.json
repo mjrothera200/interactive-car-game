@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "customer-service-call",
+  "title": "The Customer Service Call",
+  "category": "workplace-comedy",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "caller",
+      "part": "the caller who just wants a refund",
+      "pick": "youngest",
+      "fallback": "a customer named Rosa",
+      "fallbackShort": "Rosa"
+    },
+    {
+      "key": "agent",
+      "part": "the agent reading from a script",
+      "pick": "any",
+      "fallback": "an agent named Brian",
+      "fallbackShort": "Brian"
+    },
+    {
+      "key": "manager",
+      "part": "the manager who finally picks up",
+      "pick": "oldest",
+      "fallback": "a manager named Mister Kessler",
+      "fallbackShort": "Mister Kessler"
+    },
+    {
+      "key": "listener",
+      "part": "the friend listening on speakerphone",
+      "pick": "any",
+      "fallback": "a friend named Toby",
+      "fallbackShort": "Toby"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "product",
+      "type": "noun",
+      "core": true,
+      "example": "blender",
+      "examples": [
+        "lawn mower",
+        "umbrella"
+      ],
+      "asks": {
+        "young": "Something you might buy that breaks right away.",
+        "older": "Something you might buy that breaks right away."
+      }
+    },
+    {
+      "key": "song",
+      "type": "noun",
+      "core": true,
+      "example": "Jingle Bells",
+      "examples": [
+        "Happy Birthday",
+        "Old MacDonald"
+      ],
+      "asks": {
+        "young": "A song that would be terrible hold music.",
+        "older": "A song that would be terrible hold music."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "parrot",
+      "examples": [
+        "owl",
+        "goat"
+      ],
+      "asks": {
+        "young": "An animal that could answer phones.",
+        "older": "An animal that could answer phones."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "endless",
+      "examples": [
+        "confusing",
+        "polite"
+      ],
+      "asks": {
+        "young": "A describing word for a phone call.",
+        "older": "A describing word for a phone call."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "coupons",
+      "examples": [
+        "stickers",
+        "rubber ducks"
+      ],
+      "asks": {
+        "young": "Things you might get instead of a refund, more than one.",
+        "older": "Things you might get instead of a refund, more than one."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "popcorn",
+      "examples": [
+        "pretzels",
+        "cereal"
+      ],
+      "asks": {
+        "young": "A food you would eat while waiting on hold.",
+        "older": "A food you would eat while waiting on hold."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "dance",
+      "examples": [
+        "hum",
+        "stretch"
+      ],
+      "asks": {
+        "young": "A verb, something you do while waiting on hold.",
+        "older": "A verb, something you do while waiting on hold."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "pieces": [
+      "three pieces",
+      "two pieces",
+      "about nine pieces"
+    ]
+  },
+  "story": [
+    "During {setup.tripName}, {cast.caller} bought a brand new {word.product}. It broke into {pick.pieces} right away.",
+    "So {cast.caller} called customer service. The hold music was \"{word.song},\" played on a kazoo, over and over.",
+    "An hour later, {cast.caller} had eaten a whole bowl of {word.food} and had started to {word.verb} {word.howWord} to the music.",
+    "Finally, {cast.agent} picked up. \"Have you tried turning it off and on again?\" asked {cast.agent}. It was in {pick.pieces}.",
+    "The call was {word.adjective}. {cast.listener}, listening on speakerphone near {flavor.roadsideSights1}, fell asleep twice.",
+    "{cast.agent} offered {word.pluralThing} instead of a refund. {cast.caller} said no, very politely.",
+    "Then a new voice came on the line. It was {cast.manager}, or possibly {a:word.animal}. It was hard to tell.",
+    "\"Here is your refund,\" said {cast.manager}, \"and a little gift.\" It was {flavor.souvenirs1}.",
+    "{cast.caller} hung up happy. The next day, the new {word.product} arrived, already in {pick.pieces}."
+  ]
+}

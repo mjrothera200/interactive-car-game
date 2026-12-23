@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "class-reunion",
+  "title": "The Class Reunion",
+  "category": "big-events",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "showoff",
+      "part": "the one who wants to look impressive",
+      "pick": "any",
+      "fallback": "a classmate named Trent",
+      "fallbackShort": "Trent"
+    },
+    {
+      "key": "rival",
+      "part": "the old rival who still wants to win",
+      "pick": "any",
+      "fallback": "a classmate named Valerie",
+      "fallbackShort": "Valerie"
+    },
+    {
+      "key": "teacher",
+      "part": "the teacher who remembers everything",
+      "pick": "oldest",
+      "fallback": "a teacher named Mister Hargrove",
+      "fallbackShort": "Mister Hargrove"
+    },
+    {
+      "key": "organizer",
+      "part": "the organizer with the name tags",
+      "pick": "youngest",
+      "fallback": "a classmate named Ellie",
+      "fallbackShort": "Ellie"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "job",
+      "type": "noun",
+      "core": true,
+      "example": "astronaut",
+      "examples": [
+        "brain surgeon",
+        "movie star"
+      ],
+      "asks": {
+        "young": "A job that would sound impressive at a reunion.",
+        "older": "A job that would sound impressive at a reunion."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "trophy",
+      "examples": [
+        "guitar",
+        "briefcase"
+      ],
+      "asks": {
+        "young": "Something you might carry around to show off.",
+        "older": "Something you might carry around to show off."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "meatloaf",
+      "examples": [
+        "fish sticks",
+        "tater tots"
+      ],
+      "asks": {
+        "young": "A food you would find in a school cafeteria.",
+        "older": "A food you would find in a school cafeteria."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "hamster",
+      "examples": [
+        "iguana",
+        "goldfish"
+      ],
+      "asks": {
+        "young": "An animal that could be a class pet.",
+        "older": "An animal that could be a class pet."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fluffy",
+      "examples": [
+        "spiky",
+        "enormous"
+      ],
+      "asks": {
+        "young": "A describing word for an old haircut.",
+        "older": "A describing word for an old haircut."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "gym socks",
+      "examples": [
+        "pencils",
+        "library books"
+      ],
+      "asks": {
+        "young": "Things you might find in an old locker, more than one.",
+        "older": "Things you might find in an old locker, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "twirl",
+      "examples": [
+        "spin",
+        "hop"
+      ],
+      "asks": {
+        "young": "A verb, a dance move.",
+        "older": "A verb, a dance move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "owes": [
+      "a book report",
+      "a library book",
+      "a permission slip"
+    ]
+  },
+  "story": [
+    "Twenty years after graduation, everyone met for the class reunion, right after {setup.tripName}.",
+    "{cast.organizer} handed out name tags with a photo of everyone's {word.adjective} old haircut.",
+    "{cast.showoff} arrived carrying {a:word.object} and told everyone the new job was {a:word.job}. It was not.",
+    "{cast.rival} said, \"I've done a lot too,\" and showed a photo of {flavor.landmarks1}.",
+    "Then {cast.teacher} walked in. \"I remember all of you,\" said {cast.teacher}. \"Someone still owes me {pick.owes}.\"",
+    "The cafeteria served {word.food}, just like old times, and the old class {word.animal} was somehow still there.",
+    "When the music started, {cast.showoff} and {cast.rival} both tried to {word.verb} {word.howWord} and crashed into the snack table.",
+    "Out of an old locker fell {word.pluralThing}, and everyone laughed until they cried.",
+    "In the end, {cast.teacher} gave everyone a gold star, and {setup.everyone} agreed to do it all again in twenty years."
+  ]
+}

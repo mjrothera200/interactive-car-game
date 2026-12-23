@@ -98,7 +98,9 @@ final class SillyStoryTemplateLibrary {
             issues.append("id must be lowercase letters, numbers and dashes")
         }
         if t.title.trimmingCharacters(in: .whitespaces).isEmpty { issues.append("title is empty") }
-        if !(3...12).contains(t.minAge) { issues.append("minAge should be 3 to 12") }
+        if t.category.isOlderShelf {
+            if t.minAge != SillyStoryCategory.olderShelfAge { issues.append("minAge must be \(SillyStoryCategory.olderShelfAge) on a 13+ shelf") }
+        } else if !(3...12).contains(t.minAge) { issues.append("minAge should be 3 to 12") }
         if t.story.isEmpty { issues.append("story is empty") }
 
         let wordKeys = t.wordSlots.map(\.key)

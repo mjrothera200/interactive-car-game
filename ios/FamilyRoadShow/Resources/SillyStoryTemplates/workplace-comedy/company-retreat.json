@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "company-retreat",
+  "title": "The Company Retreat",
+  "category": "workplace-comedy",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "boss",
+      "part": "the boss who loves team building",
+      "pick": "oldest",
+      "fallback": "a boss named Mister Grant",
+      "fallbackShort": "Mister Grant"
+    },
+    {
+      "key": "newHire",
+      "part": "the new hire on their very first retreat",
+      "pick": "youngest",
+      "fallback": "a new hire named Skyler",
+      "fallbackShort": "Skyler"
+    },
+    {
+      "key": "skeptic",
+      "part": "the coworker who refuses to do a trust fall",
+      "pick": "any",
+      "fallback": "a coworker named Pam",
+      "fallbackShort": "Pam"
+    },
+    {
+      "key": "clipboard",
+      "part": "the one from human resources with a clipboard",
+      "pick": "any",
+      "fallback": "a manager named Denise",
+      "fallbackShort": "Denise"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "game",
+      "type": "noun",
+      "core": true,
+      "example": "charades",
+      "examples": [
+        "limbo",
+        "dodgeball"
+      ],
+      "asks": {
+        "young": "A team-building game nobody wants to play.",
+        "older": "A team-building game nobody wants to play."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "sloth",
+      "examples": [
+        "possum",
+        "pigeon"
+      ],
+      "asks": {
+        "young": "An animal that would make a bad team mascot.",
+        "older": "An animal that would make a bad team mascot."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "coffee mug",
+      "examples": [
+        "stapler",
+        "plastic trophy"
+      ],
+      "asks": {
+        "young": "Something you could win at a company retreat.",
+        "older": "Something you could win at a company retreat."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "veggie tray",
+      "examples": [
+        "cold pizza",
+        "bagels"
+      ],
+      "asks": {
+        "young": "A food served at every work event.",
+        "older": "A food served at every work event."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "awkward",
+      "examples": [
+        "loud",
+        "terrible"
+      ],
+      "asks": {
+        "young": "A describing word for a team chant.",
+        "older": "A describing word for a team chant."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "sticky notes",
+      "examples": [
+        "paper clips",
+        "coffee cups"
+      ],
+      "asks": {
+        "young": "Things you would find on a messy desk, more than one.",
+        "older": "Things you would find on a messy desk, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sigh",
+      "examples": [
+        "groan",
+        "yawn"
+      ],
+      "asks": {
+        "young": "A verb, something you do in a very long meeting.",
+        "older": "A verb, something you do in a very long meeting."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "length": [
+      "two weeks long",
+      "on a boat",
+      "in a tent"
+    ]
+  },
+  "story": [
+    "Right after {setup.tripName}, the company retreat was held near {flavor.landmarks1}, and {cast.boss} had planned every minute.",
+    "First came the trust fall. {cast.skeptic} refused. {cast.newHire} fell backward with total confidence, while everyone else was distracted by a falling pile of {word.pluralThing}.",
+    "Luckily, {cast.newHire} landed on a beanbag.",
+    "Next, {cast.boss} announced the team mascot: {a:word.animal}. The team chant was {word.adjective}, and nothing in it rhymed.",
+    "{cast.clipboard} took notes on a clipboard and gave everyone a sticker for participating.",
+    "Then came {word.game}, which {cast.boss} took far too seriously.",
+    "Lunch was {word.food}, again. {cast.skeptic} began to {word.verb} {word.howWord}.",
+    "At the end, {cast.newHire} won {a:word.object} for Best Attitude, and {cast.skeptic} won a plate of {flavor.foods1} for Most Improved.",
+    "{cast.boss} has already planned next year's retreat. It is {pick.length}."
+  ]
+}

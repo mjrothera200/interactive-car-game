@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "graduation-speech",
+  "title": "The Graduation Speech",
+  "category": "big-events",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "graduate",
+      "part": "the graduate giving the big speech",
+      "pick": "youngest",
+      "fallback": "a graduate named Maya",
+      "fallbackShort": "Maya"
+    },
+    {
+      "key": "principal",
+      "part": "the principal trying to stay on schedule",
+      "pick": "oldest",
+      "fallback": "a principal named Doctor Briggs",
+      "fallbackShort": "Doctor Briggs"
+    },
+    {
+      "key": "parent",
+      "part": "the parent with the loudest cheer",
+      "pick": "any",
+      "fallback": "a dad named Big Mike",
+      "fallbackShort": "Big Mike"
+    },
+    {
+      "key": "friend",
+      "part": "the best friend in the front row",
+      "pick": "any",
+      "fallback": "a friend named Nico",
+      "fallbackShort": "Nico"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "unforgettable",
+      "examples": [
+        "heroic",
+        "awkward"
+      ],
+      "asks": {
+        "young": "A describing word for a speech.",
+        "older": "A describing word for a speech."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "cereal",
+      "examples": [
+        "ramen",
+        "pizza"
+      ],
+      "asks": {
+        "young": "A food you could live on for a whole year.",
+        "older": "A food you could live on for a whole year."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "pigeon",
+      "examples": [
+        "goat",
+        "duck"
+      ],
+      "asks": {
+        "young": "An animal that would sneak into a graduation.",
+        "older": "An animal that would sneak into a graduation."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "sandwich",
+      "examples": [
+        "phone",
+        "rubber duck"
+      ],
+      "asks": {
+        "young": "Something you could hide under a graduation cap.",
+        "older": "Something you could hide under a graduation cap."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "meatballs",
+        "jackpot"
+      ],
+      "asks": {
+        "young": "A word that would make a strange school motto.",
+        "older": "A word that would make a strange school motto."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "rubber chickens",
+      "examples": [
+        "balloons",
+        "waffles"
+      ],
+      "asks": {
+        "young": "Things you could throw in the air instead of caps, more than one.",
+        "older": "Things you could throw in the air instead of caps, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "wobble",
+      "examples": [
+        "giggle",
+        "sweat"
+      ],
+      "asks": {
+        "young": "A verb, something you do on stage when you are nervous.",
+        "older": "A verb, something you do on stage when you are nervous."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "notes": [
+      "a napkin",
+      "the back of a receipt",
+      "a paper plate"
+    ]
+  },
+  "story": [
+    "At the graduation, right after {setup.tripName}, {cast.graduate} walked up to give a very {word.adjective} speech.",
+    "Unfortunately, the notes were written on {pick.notes} from {flavor.landmarks1}, and most of it was a stain.",
+    "\"Fellow graduates,\" said {cast.graduate}. \"This year, we survived on {word.food} and hope.\"",
+    "In the crowd, {cast.parent} cheered so loudly that {a:word.animal} flew in through a window and landed on the stage.",
+    "{cast.graduate} tried not to {word.verb} and kept going {word.howWord}.",
+    "\"Always follow your dreams,\" said {cast.graduate}, \"and never hide {a:word.object} under your cap.\" Then {a:word.object} fell out from under the cap.",
+    "{cast.friend} started chanting \"{word.shoutWord}!\" and the whole class joined in.",
+    "{cast.principal} gave up on the schedule. \"Fine. Throw your caps.\" Everyone threw {word.pluralThing} instead.",
+    "The {word.animal} got an honorary diploma, and {setup.everyone} celebrated at {setup.stop}."
+  ]
+}

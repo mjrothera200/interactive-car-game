@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "the-viral-video",
+  "title": "The Viral Video",
+  "category": "group-chat-chaos",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "star",
+      "part": "the one who becomes famous by accident",
+      "pick": "youngest",
+      "fallback": "a cousin named Dakota",
+      "fallbackShort": "Dakota"
+    },
+    {
+      "key": "filmer",
+      "part": "the one who filmed it",
+      "pick": "any",
+      "fallback": "a friend named Sam",
+      "fallbackShort": "Sam"
+    },
+    {
+      "key": "fan",
+      "part": "the relative who shares it with everyone",
+      "pick": "oldest",
+      "fallback": "a grandpa named Grandpa Lou",
+      "fallbackShort": "Grandpa Lou"
+    },
+    {
+      "key": "agent",
+      "part": "the agent who wants a sequel",
+      "pick": "any",
+      "fallback": "an agent named Miss Vance",
+      "fallbackShort": "Miss Vance"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": true,
+      "example": "sneeze",
+      "examples": [
+        "trip",
+        "sing"
+      ],
+      "asks": {
+        "young": "A verb, something embarrassing to be filmed doing.",
+        "older": "A verb, something embarrassing to be filmed doing."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "goose",
+      "examples": [
+        "squirrel",
+        "alpaca"
+      ],
+      "asks": {
+        "young": "An animal that would steal the spotlight.",
+        "older": "An animal that would steal the spotlight."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "pudding",
+        "nachos"
+      ],
+      "asks": {
+        "young": "A food that would be funny to see flying through the air.",
+        "older": "A food that would be funny to see flying through the air."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "wobbly",
+      "examples": [
+        "dramatic",
+        "sudden"
+      ],
+      "asks": {
+        "young": "A describing word for a dance move.",
+        "older": "A describing word for a dance move."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "socks",
+      "examples": [
+        "teddy bears",
+        "postcards"
+      ],
+      "asks": {
+        "young": "Things a famous person might get from fans, more than one.",
+        "older": "Things a famous person might get from fans, more than one."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pickles",
+      "examples": [
+        "jackpot",
+        "cannonball"
+      ],
+      "asks": {
+        "young": "A word that would make a funny catchphrase.",
+        "older": "A word that would make a funny catchphrase."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": false,
+      "example": "napkin",
+      "examples": [
+        "pillow",
+        "baseball"
+      ],
+      "asks": {
+        "young": "Something a fan might ask you to sign.",
+        "older": "Something a fan might ask you to sign."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "views": [
+      "eleven views",
+      "three views",
+      "nine views"
+    ]
+  },
+  "story": [
+    "Near {flavor.landmarks1}, {cast.filmer} pointed a phone at {cast.star} just as {cast.star} tried to {word.verb}.",
+    "At that exact moment, {a:word.animal} ran past and knocked a plate of {word.food} into the air.",
+    "{cast.star} did {a:word.adjective} spin, caught the plate, and shouted, \"{word.shoutWord}!\"",
+    "By {setup.stop}, the video had a million views. {cast.fan} had shared it with every single contact, twice.",
+    "Strangers started sending {word.pluralThing}. Someone asked {cast.star} to sign {a:word.object}.",
+    "Then {cast.agent} called. \"The world wants a sequel,\" said {cast.agent}. \"Same {word.animal}. Bigger plate.\"",
+    "They tried all afternoon. {cast.star} tried to {word.verb} {word.howWord} forty times, but the {word.animal} never came back.",
+    "The sequel got {pick.views}, all from {cast.fan}.",
+    "Still, for the rest of {setup.tripName}, {setup.everyone} shouted \"{word.shoutWord}!\" at every plate of food."
+  ]
+}

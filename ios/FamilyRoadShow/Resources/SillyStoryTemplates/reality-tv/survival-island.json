@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "survival-island",
+  "title": "Survival Island",
+  "category": "reality-tv",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "leader",
+      "part": "the one who votes for themselves as leader",
+      "pick": "oldest",
+      "fallback": "a camper named Doug",
+      "fallbackShort": "Doug"
+    },
+    {
+      "key": "expert",
+      "part": "the survival expert who has read one page of one book",
+      "pick": "any",
+      "fallback": "a camper named Priya",
+      "fallbackShort": "Priya"
+    },
+    {
+      "key": "quiet",
+      "part": "the quiet one who actually knows what to do",
+      "pick": "youngest",
+      "fallback": "a camper named Wren",
+      "fallbackShort": "Wren"
+    },
+    {
+      "key": "host",
+      "part": "the host who keeps all the snacks",
+      "pick": "any",
+      "fallback": "a host named Lance Daring",
+      "fallbackShort": "Lance Daring"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "toaster",
+      "examples": [
+        "hair dryer",
+        "umbrella"
+      ],
+      "asks": {
+        "young": "One thing you would bring to a deserted island.",
+        "older": "One thing you would bring to a deserted island."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "pizza",
+      "examples": [
+        "tacos",
+        "ice cream"
+      ],
+      "asks": {
+        "young": "A food you would miss on a deserted island.",
+        "older": "A food you would miss on a deserted island."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "crab",
+      "examples": [
+        "goat",
+        "parrot"
+      ],
+      "asks": {
+        "young": "An animal that would end up running an island.",
+        "older": "An animal that would end up running an island."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "pool noodles",
+      "examples": [
+        "pillows",
+        "cardboard boxes"
+      ],
+      "asks": {
+        "young": "Things you could build a hut out of, more than one.",
+        "older": "Things you could build a hut out of, more than one."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "lopsided",
+      "examples": [
+        "cozy",
+        "wobbly"
+      ],
+      "asks": {
+        "young": "A describing word for a hut.",
+        "older": "A describing word for a hut."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "meatballs",
+        "jackpot"
+      ],
+      "asks": {
+        "young": "A word you would shout to get a boat's attention.",
+        "older": "A word you would shout to get a boat's attention."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sing",
+      "examples": [
+        "whistle",
+        "juggle"
+      ],
+      "asks": {
+        "young": "A verb, something you might try in order to catch a fish.",
+        "older": "A verb, something you might try in order to catch a fish."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "day": [
+      "day three",
+      "day two",
+      "the very first night"
+    ]
+  },
+  "story": [
+    "For {setup.tripName}, everyone signed up for a reality show called Survival Island. The prize was a lifetime supply of {word.food}.",
+    "Each player could bring one thing. {cast.leader} brought {a:word.object}. {cast.expert} brought a book about survival and had read the first page.",
+    "{cast.leader} voted for {cast.leader} as leader. Nobody else voted. {cast.leader} ordered everyone to build a hut out of {word.pluralThing}.",
+    "The hut was {word.adjective}, and it fell over as soon as {a:word.animal} sat on it.",
+    "{cast.expert} tried to catch a fish. The plan was to {word.verb} {word.howWord}. The fish just watched.",
+    "Meanwhile, {cast.host} relaxed on a lounge chair with a plate of {flavor.foods1}, saying, \"Tough break.\"",
+    "On {pick.day}, everyone shouted \"{word.shoutWord}!\" until a boat came.",
+    "But it was {cast.quiet}, the quiet one, who had built a perfect hut, caught dinner and made friends with the {word.animal}.",
+    "{cast.quiet} won the {word.food} and shared it with everyone, even {cast.leader}."
+  ]
+}

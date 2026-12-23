@@ -1,0 +1,169 @@
+{
+  "formatVersion": 1,
+  "id": "the-lost-phone",
+  "title": "The Lost Phone",
+  "category": "group-chat-chaos",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "owner",
+      "part": "the one who lost the phone",
+      "pick": "youngest",
+      "fallback": "a friend named Casey",
+      "fallbackShort": "Casey"
+    },
+    {
+      "key": "searcher",
+      "part": "the one who searches absolutely everywhere",
+      "pick": "oldest",
+      "fallback": "an uncle named Uncle Ray",
+      "fallbackShort": "Uncle Ray"
+    },
+    {
+      "key": "finder",
+      "part": "the stranger who knows how to get it back",
+      "pick": "any",
+      "fallback": "a stranger named Mister Lark",
+      "fallbackShort": "Mister Lark"
+    },
+    {
+      "key": "caller",
+      "part": "the friend who keeps calling it",
+      "pick": "any",
+      "fallback": "a friend named Avery",
+      "fallbackShort": "Avery"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "place",
+      "type": "place",
+      "core": true,
+      "example": "the freezer",
+      "examples": [
+        "the laundry basket",
+        "a flower pot"
+      ],
+      "asks": {
+        "young": "A place you would never expect to find a phone.",
+        "older": "A place you would never expect to find a phone."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "raccoon",
+      "examples": [
+        "seagull",
+        "goat"
+      ],
+      "asks": {
+        "young": "An animal that would steal a phone.",
+        "older": "An animal that would steal a phone."
+      }
+    },
+    {
+      "key": "ringtone",
+      "type": "noun",
+      "core": true,
+      "example": "foghorn",
+      "examples": [
+        "kazoo",
+        "rooster"
+      ],
+      "asks": {
+        "young": "Something with a sound that would make a terrible ringtone.",
+        "older": "Something with a sound that would make a terrible ringtone."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "ketchup",
+      "examples": [
+        "gravy",
+        "melted ice cream"
+      ],
+      "asks": {
+        "young": "A food that would ruin a phone screen.",
+        "older": "A food that would ruin a phone screen."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "crumbs",
+      "examples": [
+        "receipts",
+        "pennies"
+      ],
+      "asks": {
+        "young": "Things you find at the bottom of a bag, more than one.",
+        "older": "Things you find at the bottom of a bag, more than one."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "cracked",
+      "examples": [
+        "sticky",
+        "glowing"
+      ],
+      "asks": {
+        "young": "A describing word for a phone screen.",
+        "older": "A describing word for a phone screen."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sing",
+      "examples": [
+        "dance",
+        "sneeze"
+      ],
+      "asks": {
+        "young": "A verb, something a phone should never do.",
+        "older": "A verb, something a phone should never do."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "photos": [
+      "four hundred photos",
+      "a very long video",
+      "eleven selfies"
+    ]
+  },
+  "story": [
+    "Halfway through {setup.tripName}, {cast.owner} realized the phone was gone.",
+    "{cast.searcher} searched every bag, every pocket and even {word.place}. All they found were {word.pluralThing}.",
+    "{cast.caller} kept calling it. Somewhere, faintly, they heard a ringtone that sounded like {a:word.ringtone}.",
+    "The sound led them to {setup.stop}, where {a:word.animal} was sitting on a bench, holding the phone like it had paid for it.",
+    "Before anyone could move, {cast.finder} walked up, offered the {word.animal} a plate of {flavor.foods1}, and got the phone back in one trade.",
+    "The screen was {word.adjective} and covered in {word.food}, and somehow the phone had learned to {word.verb} {word.howWord}.",
+    "It had also taken {pick.photos} of {flavor.roadsideSights1}.",
+    "{cast.owner} has not let go of the phone since, which {setup.everyone} agrees is the real problem."
+  ]
+}

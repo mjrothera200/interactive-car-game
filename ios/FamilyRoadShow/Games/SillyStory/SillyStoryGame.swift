@@ -64,7 +64,8 @@ enum SillyStoryGame {
     /// The nearest of the old story themes, still used for the narration music and cover colors.
     private static func theme(for category: SillyStoryCategory) -> StoryTheme {
         switch category {
-        case .mysteries: return .mystery
+        case .mysteries, .mysteriesAndHeists: return .mystery
+        case .groupChatChaos, .realityTV, .bigEvents, .workplaceComedy: return .adventure
         case .spaceAndRobots: return .sciFi
         case .fairyTalesGoneWrong: return .fantasy
         case .animals, .holidays: return .adventure

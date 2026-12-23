@@ -25,7 +25,7 @@ struct SillyStoryCategoryStep: View {
                         .foregroundStyle(WPColor.inkSoft)
                         .padding(.bottom, 4)
 
-                    ForEach(SillyStoryCategory.allCases) { category in
+                    ForEach(SillyStoryCategory.shelves(for: players)) { category in
                         let count = library.eligible(in: category, players: players).count
                         CategoryRow(category: category, isSelected: selectedCategory == category, available: count > 0,
                                     note: note(for: category, count: count)) {
@@ -75,7 +75,7 @@ struct SillyStoryCategoryStep: View {
         .onAppear {
             // Keep a still-valid pick (coming back from the next screen); otherwise start on the first shelf that works.
             if let picked = selectedCategory, !library.eligible(in: picked, players: players).isEmpty { return }
-            selectedCategory = SillyStoryCategory.allCases.first { !library.eligible(in: $0, players: players).isEmpty }
+            selectedCategory = SillyStoryCategory.shelves(for: players).first { !library.eligible(in: $0, players: players).isEmpty }
         }
     }
 

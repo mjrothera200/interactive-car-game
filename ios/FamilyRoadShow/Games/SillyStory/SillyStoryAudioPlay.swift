@@ -156,7 +156,7 @@ extension SillyStoryAudioPlay {
     @MainActor
     static func surprise(trip: Trip, players: [Player], savedGames: [RoadGame]) -> SillyStoryAudioPlay? {
         let library = SillyStoryTemplateLibrary.shared
-        let shelves = SillyStoryCategory.allCases.filter { !library.eligible(in: $0, players: players).isEmpty }
+        let shelves = SillyStoryCategory.shelves(for: players).filter { !library.eligible(in: $0, players: players).isEmpty }
         guard let shelf = shelves.randomElement() else { return nil }
         let played = Set(savedGames.filter { $0.tripID == trip.id }.compactMap(\.templateID))
         guard let template = library.draw(in: shelf, players: players, playedOnTrip: played) else { return nil }

@@ -178,7 +178,7 @@ struct GameSetupView: View {
         let firstFour = GameSurprise.surprisePlayers()
         selectedPlayerIDs = Set(firstFour.map(\.id))
         step = .category
-        let shelves = SillyStoryCategory.allCases.filter {
+        let shelves = SillyStoryCategory.shelves(for: firstFour).filter {
             !SillyStoryTemplateLibrary.shared.eligible(in: $0, players: firstFour).isEmpty
         }
         guard let category = shelves.randomElement() else { return }

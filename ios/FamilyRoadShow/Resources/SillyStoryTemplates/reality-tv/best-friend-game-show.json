@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "best-friend-game-show",
+  "title": "The Best Friend Game Show",
+  "category": "reality-tv",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "picker",
+      "part": "the contestant choosing a new best friend",
+      "pick": "youngest",
+      "fallback": "a contestant named Jamie",
+      "fallbackShort": "Jamie"
+    },
+    {
+      "key": "one",
+      "part": "contestant number one, who is far too intense",
+      "pick": "any",
+      "fallback": "a fitness fan named Brad",
+      "fallbackShort": "Brad"
+    },
+    {
+      "key": "two",
+      "part": "contestant number two, who only talks about their pet",
+      "pick": "any",
+      "fallback": "a pet lover named Felicity",
+      "fallbackShort": "Felicity"
+    },
+    {
+      "key": "host",
+      "part": "the host with the very big smile",
+      "pick": "oldest",
+      "fallback": "a host named Johnny Gleam",
+      "fallbackShort": "Johnny Gleam"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "enormous",
+      "examples": [
+        "shiny",
+        "terrifying"
+      ],
+      "asks": {
+        "young": "A describing word for a big smile.",
+        "older": "A describing word for a big smile."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "spoons",
+      "examples": [
+        "rubber ducks",
+        "snow globes"
+      ],
+      "asks": {
+        "young": "Things someone might collect, more than one.",
+        "older": "Things someone might collect, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "hedgehog",
+      "examples": [
+        "iguana",
+        "goat"
+      ],
+      "asks": {
+        "young": "A pet nobody expects.",
+        "older": "A pet nobody expects."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "tuna",
+      "examples": [
+        "peanut butter",
+        "egg salad"
+      ],
+      "asks": {
+        "young": "A sandwich filling.",
+        "older": "A sandwich filling."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pickles",
+      "examples": [
+        "meatballs",
+        "jackpot"
+      ],
+      "asks": {
+        "young": "A word that would be a strange answer on a game show.",
+        "older": "A word that would be a strange answer on a game show."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "trampoline",
+      "examples": [
+        "accordion",
+        "lawn chair"
+      ],
+      "asks": {
+        "young": "Something nobody would want as a gift.",
+        "older": "Something nobody would want as a gift."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "wave",
+      "examples": [
+        "bow",
+        "sneeze"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you meet someone new.",
+        "older": "A verb, something you do when you meet someone new."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "until": [
+      "lunch",
+      "dinner",
+      "the next snack break"
+    ]
+  },
+  "story": [
+    "Welcome to The Best Friend Game Show, filmed live near {flavor.landmarks1}! Tonight, {cast.picker} will choose a best friend for {setup.tripName}.",
+    "{cast.host} flashed {a:word.adjective} smile and brought out the contestants.",
+    "Contestant number one, {cast.one}, collects {word.pluralThing} and talked about them for an hour.",
+    "Contestant number two, {cast.two}, has a pet {word.animal} and showed four hundred photos of it.",
+    "\"What would you give me as a gift?\" asked {cast.picker}. {cast.one} said, \"{a:word.object}.\" {cast.two} said, \"Whatever my {word.animal} picks.\"",
+    "Behind door number three sat a sandwich, filled with {word.food}, on a silver plate. It said nothing at all.",
+    "{cast.picker} began to {word.verb} {word.howWord}. Then {cast.picker} picked the sandwich. \"A great listener,\" said {cast.picker}.",
+    "{cast.host} kept smiling and shouted \"{word.shoutWord}!\" for no reason, which is what hosts do.",
+    "The sandwich and {cast.picker} were best friends until {pick.until}."
+  ]
+}

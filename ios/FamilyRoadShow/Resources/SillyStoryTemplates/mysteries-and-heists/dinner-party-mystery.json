@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "dinner-party-mystery",
+  "title": "The Dinner Party Mystery",
+  "category": "mysteries-and-heists",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "detective",
+      "part": "the guest who solves the mystery",
+      "pick": "youngest",
+      "fallback": "a detective named Detective Moss",
+      "fallbackShort": "Detective Moss"
+    },
+    {
+      "key": "host",
+      "part": "the host whose dessert goes missing",
+      "pick": "oldest",
+      "fallback": "a host named Lady Ashcombe",
+      "fallbackShort": "Lady Ashcombe"
+    },
+    {
+      "key": "suspect",
+      "part": "the guest with a very shaky alibi",
+      "pick": "any",
+      "fallback": "a guest named Mister Barrow",
+      "fallbackShort": "Mister Barrow"
+    },
+    {
+      "key": "napper",
+      "part": "the guest who naps through the whole thing",
+      "pick": "any",
+      "fallback": "a guest named Professor Lin",
+      "fallbackShort": "Professor Lin"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "dessert",
+      "type": "noun",
+      "core": true,
+      "example": "chocolate cake",
+      "examples": [
+        "pudding",
+        "cheesecake"
+      ],
+      "asks": {
+        "young": "A fancy dessert.",
+        "older": "A fancy dessert."
+      }
+    },
+    {
+      "key": "room",
+      "type": "place",
+      "core": true,
+      "example": "the pantry",
+      "examples": [
+        "the attic",
+        "the greenhouse"
+      ],
+      "asks": {
+        "young": "A room in a fancy old house.",
+        "older": "A room in a fancy old house."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "muddy boot",
+      "examples": [
+        "button",
+        "napkin"
+      ],
+      "asks": {
+        "young": "A clue someone might leave behind.",
+        "older": "A clue someone might leave behind."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "cat",
+      "examples": [
+        "raccoon",
+        "parrot"
+      ],
+      "asks": {
+        "young": "An animal that would make a sneaky suspect.",
+        "older": "An animal that would make a sneaky suspect."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "sticky",
+      "examples": [
+        "nervous",
+        "sleepy"
+      ],
+      "asks": {
+        "young": "A describing word for a guilty face.",
+        "older": "A describing word for a guilty face."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "soup",
+        "pretzels"
+      ],
+      "asks": {
+        "young": "A food someone could use as an alibi.",
+        "older": "A food someone could use as an alibi."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sniff",
+      "examples": [
+        "tiptoe",
+        "squint"
+      ],
+      "asks": {
+        "young": "A verb, something a detective does to find clues.",
+        "older": "A verb, something a detective does to find clues."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "confession": [
+      "I wanted it all for myself!",
+      "I only meant to have one bite!",
+      "It was calling my name!"
+    ]
+  },
+  "story": [
+    "At a fancy dinner party during {setup.tripName}, {cast.host} gasped. \"The {word.dessert} is gone!\"",
+    "Nobody could leave until the mystery was solved. Luckily, {cast.detective} was a guest.",
+    "{cast.detective} began to {word.verb} {word.howWord} around the house, looking for clues.",
+    "In {word.room}, {cast.detective} found {a:word.object} and a trail of crumbs.",
+    "{cast.suspect} said, \"I was eating {word.food} the whole time.\" But there was no {word.food} anywhere.",
+    "{cast.napper} had been asleep on a couch the whole time and woke up very confused.",
+    "Then {cast.detective} spotted {a:word.animal} under the table, with {a:word.adjective} face.",
+    "\"Wait,\" said {cast.detective}. \"The {word.animal} didn't do it. Look at the crumbs.\" The crumbs led straight to {cast.host}.",
+    "\"{pick.confession}\" said {cast.host}. Everyone forgave the host, and they shared a plate of {flavor.foods1} instead."
+  ]
+}

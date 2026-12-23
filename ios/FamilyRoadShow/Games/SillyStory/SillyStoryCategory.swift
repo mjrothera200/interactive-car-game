@@ -9,8 +9,32 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
     case fairyTalesGoneWrong = "fairy-tales-gone-wrong"
     case mysteries
     case holidays
+    // The 13+ shelves (Matt, Dec 23): teens and grown-ups, same safety screen, older humor. Shown only when every
+    // player is 13 or older (or a grown-up); their templates have minAge 13.
+    case groupChatChaos = "group-chat-chaos"
+    case realityTV = "reality-tv"
+    case bigEvents = "big-events"
+    case workplaceComedy = "workplace-comedy"
+    case mysteriesAndHeists = "mysteries-and-heists"
 
     var id: String { rawValue }
+
+    /// The age every player must be for this shelf to show: 13 for the older shelves, none for the kids' shelves.
+    static let olderShelfAge = 13
+
+    var isOlderShelf: Bool {
+        switch self {
+        case .groupChatChaos, .realityTV, .bigEvents, .workplaceComedy, .mysteriesAndHeists: return true
+        default: return false
+        }
+    }
+
+    /// The shelves to offer these players (Matt, Dec 23): only the 13+ shelves when every player is 13 or older (no
+    /// age = a grown-up), otherwise only the kids' shelves.
+    static func shelves(for players: [Player]) -> [SillyStoryCategory] {
+        let allOlder = !players.isEmpty && players.allSatisfy { ($0.age ?? olderShelfAge) >= olderShelfAge }
+        return allCases.filter { $0.isOlderShelf == allOlder }
+    }
 
     /// The shelf's name, shown in setup and said by the host ("Animals, Space or Mysteries?").
     var displayName: String {
@@ -20,6 +44,11 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
         case .fairyTalesGoneWrong: return "Fairy Tales Gone Wrong"
         case .mysteries: return "Mysteries"
         case .holidays: return "Holidays"
+        case .groupChatChaos: return "Group Chat Chaos"
+        case .realityTV: return "Reality TV"
+        case .bigEvents: return "Big Events"
+        case .workplaceComedy: return "Workplace Comedy"
+        case .mysteriesAndHeists: return "Mysteries and Heists"
         }
     }
 
@@ -31,6 +60,11 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
         case .fairyTalesGoneWrong: return "Fairy Tales"
         case .mysteries: return "Mysteries"
         case .holidays: return "Holidays"
+        case .groupChatChaos: return "Group Chat"
+        case .realityTV: return "Reality TV"
+        case .bigEvents: return "Big Events"
+        case .workplaceComedy: return "Work"
+        case .mysteriesAndHeists: return "Heists"
         }
     }
 
@@ -42,6 +76,11 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
         case .fairyTalesGoneWrong: return "The classics, with a road-trip twist."
         case .mysteries: return "Missing snacks, missing shoes, and a twist."
         case .holidays: return "Reindeer with flat tires and haunted pumpkin patches."
+        case .groupChatChaos: return "Bad rentals, lost phones and group chats gone wrong."
+        case .realityTV: return "Reunions, cooking contests and dating show disasters."
+        case .bigEvents: return "Wedding toasts, reunions and surprise parties."
+        case .workplaceComedy: return "Retreats, interviews and the office potluck."
+        case .mysteriesAndHeists: return "Museum heists, escape rooms and a dinner mystery."
         }
     }
 
@@ -52,6 +91,11 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
         case .fairyTalesGoneWrong: return "crown.fill"
         case .mysteries: return "magnifyingglass"
         case .holidays: return "gift.fill"
+        case .groupChatChaos: return "bubble.left.and.bubble.right.fill"
+        case .realityTV: return "tv.fill"
+        case .bigEvents: return "party.popper.fill"
+        case .workplaceComedy: return "briefcase.fill"
+        case .mysteriesAndHeists: return "key.fill"
         }
     }
 }

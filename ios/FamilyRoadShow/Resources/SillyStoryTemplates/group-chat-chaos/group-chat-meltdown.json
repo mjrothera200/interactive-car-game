@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "group-chat-meltdown",
+  "title": "The Group Chat Meltdown",
+  "category": "group-chat-chaos",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "sender",
+      "part": "the one who sent the photo to the wrong chat",
+      "pick": "any",
+      "fallback": "a cousin named Jordan",
+      "fallbackShort": "Jordan"
+    },
+    {
+      "key": "aunt",
+      "part": "the relative who replies to everything with a thumbs up",
+      "pick": "oldest",
+      "fallback": "an aunt named Aunt Bev",
+      "fallbackShort": "Aunt Bev"
+    },
+    {
+      "key": "boss",
+      "part": "the boss who was added to the chat by mistake",
+      "pick": "any",
+      "fallback": "a boss named Mister Pruitt",
+      "fallbackShort": "Mister Pruitt"
+    },
+    {
+      "key": "fixer",
+      "part": "the one who tries to fix it and makes it worse",
+      "pick": "youngest",
+      "fallback": "a teenager named Riley",
+      "fallbackShort": "Riley"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "tuna casserole",
+      "examples": [
+        "meatloaf",
+        "cold pizza"
+      ],
+      "asks": {
+        "young": "A food you would never want to be photographed eating.",
+        "older": "A food you would never want to be photographed eating."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "blurry",
+      "examples": [
+        "sweaty",
+        "sideways"
+      ],
+      "asks": {
+        "young": "A describing word for a terrible photo.",
+        "older": "A describing word for a terrible photo."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "pigeon",
+      "examples": [
+        "llama",
+        "possum"
+      ],
+      "asks": {
+        "young": "An animal that would make a bad profile picture.",
+        "older": "An animal that would make a bad profile picture."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "voice messages",
+      "examples": [
+        "chain letters",
+        "spoilers"
+      ],
+      "asks": {
+        "young": "Things nobody wants in a group chat, more than one.",
+        "older": "Things nobody wants in a group chat, more than one."
+      }
+    },
+    {
+      "key": "song",
+      "type": "noun",
+      "core": true,
+      "example": "Happy Birthday",
+      "examples": [
+        "Jingle Bells",
+        "Old MacDonald"
+      ],
+      "asks": {
+        "young": "A song everyone knows the words to.",
+        "older": "A song everyone knows the words to."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "houseplant",
+      "examples": [
+        "curtain",
+        "umbrella"
+      ],
+      "asks": {
+        "young": "Something you could hide behind when you're embarrassed.",
+        "older": "Something you could hide behind when you're embarrassed."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "hide",
+      "examples": [
+        "scream",
+        "faint"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you're embarrassed.",
+        "older": "A verb, something you do when you're embarrassed."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you would leave a group chat, like quietly or proudly.",
+        "older": "A word for how you would leave a group chat, like quietly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "chatName": [
+      "Part Two",
+      "The Sequel",
+      "Do Not Mute"
+    ]
+  },
+  "story": [
+    "It started on {setup.tripName}, when {cast.sender} meant to send a photo to one friend and sent it to the whole family group chat instead.",
+    "The photo showed {cast.sender} eating {word.food} in a very {word.adjective} selfie, right in front of {flavor.landmarks1}.",
+    "{cast.aunt} replied with a thumbs up. Then another thumbs up. Then a photo of {a:word.animal}, for no reason at all.",
+    "Worse, {cast.boss} had somehow been added to the chat. {cast.boss} replied, \"Is this the quarterly report?\"",
+    "Within minutes the chat was full of {word.pluralThing}, and somebody sent a voice message of themselves singing \"{word.song}.\"",
+    "{cast.fixer} tried to fix it by renaming the chat, but changed everyone's profile picture to {a:word.animal} instead.",
+    "{cast.sender} wanted to {word.verb} behind {a:word.object} until the trip was over.",
+    "At {setup.stop}, {cast.fixer} finally found the button to leave the chat, and everyone left {word.howWord}.",
+    "Five minutes later, {cast.aunt} started a brand new group chat called {pick.chatName}. Everyone joined."
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "surprise-party",
+  "title": "The Surprise Party",
+  "category": "big-events",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "guest",
+      "part": "the guest of honor who suspects everything",
+      "pick": "youngest",
+      "fallback": "a friend named Lucy",
+      "fallbackShort": "Lucy"
+    },
+    {
+      "key": "planner",
+      "part": "the planner who cannot keep a secret",
+      "pick": "any",
+      "fallback": "a friend named Gus",
+      "fallbackShort": "Gus"
+    },
+    {
+      "key": "helper",
+      "part": "the helper who keeps hiding in the wrong place",
+      "pick": "any",
+      "fallback": "a cousin named Bree",
+      "fallbackShort": "Bree"
+    },
+    {
+      "key": "neighbor",
+      "part": "the neighbor who thinks the party is for them",
+      "pick": "oldest",
+      "fallback": "a neighbor named Mister Fenn",
+      "fallbackShort": "Mister Fenn"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "hidingPlace",
+      "type": "place",
+      "core": true,
+      "example": "the closet",
+      "examples": [
+        "the bathtub",
+        "the laundry basket"
+      ],
+      "asks": {
+        "young": "A place you could hide for a surprise party.",
+        "older": "A place you could hide for a surprise party."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "broccoli",
+      "examples": [
+        "mustard",
+        "pickle"
+      ],
+      "asks": {
+        "young": "A flavor of birthday cake nobody asked for.",
+        "older": "A flavor of birthday cake nobody asked for."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "balloons",
+      "examples": [
+        "rubber ducks",
+        "beach balls"
+      ],
+      "asks": {
+        "young": "Things you could fill a room with for a party, more than one.",
+        "older": "Things you could fill a room with for a party, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "parrot",
+      "examples": [
+        "goat",
+        "rooster"
+      ],
+      "asks": {
+        "young": "An animal that would ruin a surprise.",
+        "older": "An animal that would ruin a surprise."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "meatballs",
+        "cannonball"
+      ],
+      "asks": {
+        "young": "A word you could shout instead of surprise.",
+        "older": "A word you could shout instead of surprise."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "sparkly",
+      "examples": [
+        "enormous",
+        "crooked"
+      ],
+      "asks": {
+        "young": "A describing word for a party hat.",
+        "older": "A describing word for a party hat."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "jump",
+      "examples": [
+        "shriek",
+        "faint"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you get a surprise.",
+        "older": "A verb, something you do when you get a surprise."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "age": [
+      "eighty",
+      "ninety",
+      "a hundred"
+    ]
+  },
+  "story": [
+    "{cast.planner} planned a surprise party for {cast.guest} at the end of {setup.tripName}. Unfortunately, {cast.planner} could not keep a secret.",
+    "\"Don't look in {word.hidingPlace},\" {cast.planner} said, a whole week early.",
+    "On the big day, the room was filled with {word.pluralThing}, and the cake was {word.food} flavored.",
+    "{cast.helper} hid in {word.hidingPlace}, then behind a plant, then in {word.hidingPlace} again, wearing {a:word.adjective} party hat.",
+    "Then {a:word.animal} wandered in from outside and kept making noise at nobody.",
+    "Next door, {cast.neighbor} heard the commotion, came over, and decided the party must be for {cast.neighbor}.",
+    "When {cast.guest} finally walked in, everyone jumped out and shouted \"{word.shoutWord}!\"",
+    "{cast.guest} began to {word.verb} {word.howWord}. \"I knew,\" said {cast.guest}. \"I knew the whole time.\"",
+    "They ate the cake anyway, with a plate of {flavor.foods1}, and {cast.neighbor} gave a lovely speech about turning {pick.age}."
+  ]
+}

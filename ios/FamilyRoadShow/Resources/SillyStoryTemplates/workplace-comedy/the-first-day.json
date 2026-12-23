@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "the-first-day",
+  "title": "The First Day",
+  "category": "workplace-comedy",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "newbie",
+      "part": "the new employee on their very first day",
+      "pick": "youngest",
+      "fallback": "a new hire named Harper",
+      "fallbackShort": "Harper"
+    },
+    {
+      "key": "boss",
+      "part": "the boss who never remembers anyone's name",
+      "pick": "oldest",
+      "fallback": "a boss named Mister Duffy",
+      "fallbackShort": "Mister Duffy"
+    },
+    {
+      "key": "buddy",
+      "part": "the coworker assigned to show them around",
+      "pick": "any",
+      "fallback": "a coworker named Lou",
+      "fallbackShort": "Lou"
+    },
+    {
+      "key": "legend",
+      "part": "the coworker who has worked there forty years",
+      "pick": "any",
+      "fallback": "a coworker named Old Bernie",
+      "fallbackShort": "Old Bernie"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "place",
+      "type": "place",
+      "core": true,
+      "example": "a submarine",
+      "examples": [
+        "a treehouse",
+        "a bowling alley"
+      ],
+      "asks": {
+        "young": "A strange place for an office.",
+        "older": "A strange place for an office."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "rubber duck",
+      "examples": [
+        "cactus",
+        "snow globe"
+      ],
+      "asks": {
+        "young": "Something you would keep on your desk for luck.",
+        "older": "Something you would keep on your desk for luck."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "yogurt",
+      "examples": [
+        "leftover pasta",
+        "cheesecake"
+      ],
+      "asks": {
+        "young": "A food someone always steals from the office fridge.",
+        "older": "A food someone always steals from the office fridge."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "grumpy",
+      "examples": [
+        "ancient",
+        "haunted"
+      ],
+      "asks": {
+        "young": "A describing word for a coffee machine.",
+        "older": "A describing word for a coffee machine."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "tortoise",
+      "examples": [
+        "parrot",
+        "goldfish"
+      ],
+      "asks": {
+        "young": "An animal that could be an office pet.",
+        "older": "An animal that could be an office pet."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "rubber bands",
+      "examples": [
+        "staplers",
+        "sticky notes"
+      ],
+      "asks": {
+        "young": "Things you would find in a supply closet, more than one.",
+        "older": "Things you would find in a supply closet, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "doze",
+      "examples": [
+        "yawn",
+        "nod"
+      ],
+      "asks": {
+        "young": "A verb, something you do in a very long meeting.",
+        "older": "A verb, something you do in a very long meeting."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "wrongName": [
+      "Kevin",
+      "Steve",
+      "Doug"
+    ]
+  },
+  "story": [
+    "The day after {setup.tripName}, {cast.newbie} started a brand new job. The office was inside {word.place}.",
+    "{cast.boss} said, \"Welcome aboard, {pick.wrongName},\" which was not the right name.",
+    "{cast.buddy} gave the tour. \"This is the coffee machine. It is {word.adjective}. Never touch it.\"",
+    "\"And this is the supply closet,\" said {cast.buddy}, opening a door. Out fell {word.pluralThing}, and {a:word.animal}, the office pet.",
+    "{cast.newbie} set {a:word.object} on the desk for luck, then opened the fridge. Someone had put a warning label on the {word.food}.",
+    "At the first meeting, everyone began to {word.verb} {word.howWord}, except {cast.legend}, who had worked there forty years and was fast asleep.",
+    "At lunch, {cast.legend} woke up, shared a plate of {flavor.foods1}, and gave one piece of advice: \"Never touch the coffee machine.\"",
+    "By the end of the day, {cast.newbie} knew everyone, and {cast.boss} finally got the name right.",
+    "On the second day, {cast.boss} called {cast.newbie} {pick.wrongName} again."
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "family-reunion",
+  "title": "The Family Reunion",
+  "category": "big-events",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "organizer",
+      "part": "the relative who organized everything",
+      "pick": "oldest",
+      "fallback": "an aunt named Aunt Marge",
+      "fallbackShort": "Aunt Marge"
+    },
+    {
+      "key": "newcomer",
+      "part": "the new partner meeting everyone for the first time",
+      "pick": "any",
+      "fallback": "a guest named Devin",
+      "fallbackShort": "Devin"
+    },
+    {
+      "key": "uncle",
+      "part": "the uncle with the very long stories",
+      "pick": "any",
+      "fallback": "an uncle named Uncle Vic",
+      "fallbackShort": "Uncle Vic"
+    },
+    {
+      "key": "cousin",
+      "part": "the cousin who runs the games",
+      "pick": "youngest",
+      "fallback": "a cousin named Pip",
+      "fallbackShort": "Pip"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "potato salad",
+      "examples": [
+        "deviled eggs",
+        "meatballs"
+      ],
+      "asks": {
+        "young": "A dish that always shows up at family parties.",
+        "older": "A dish that always shows up at family parties."
+      }
+    },
+    {
+      "key": "game",
+      "type": "noun",
+      "core": true,
+      "example": "tug of war",
+      "examples": [
+        "sack race",
+        "horseshoes"
+      ],
+      "asks": {
+        "young": "A backyard game.",
+        "older": "A backyard game."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "goose",
+      "examples": [
+        "squirrel",
+        "raccoon"
+      ],
+      "asks": {
+        "young": "An animal that would crash a picnic.",
+        "older": "An animal that would crash a picnic."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "fishing pole",
+      "examples": [
+        "old guitar",
+        "lawn mower"
+      ],
+      "asks": {
+        "young": "Something an uncle would tell a long story about.",
+        "older": "Something an uncle would tell a long story about."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "blurry",
+      "examples": [
+        "crooked",
+        "chaotic"
+      ],
+      "asks": {
+        "young": "A describing word for a family photo.",
+        "older": "A describing word for a family photo."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "paper plates",
+      "examples": [
+        "pickles",
+        "napkins"
+      ],
+      "asks": {
+        "young": "Things you would find on a picnic table, more than one.",
+        "older": "Things you would find on a picnic table, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "sneeze",
+      "examples": [
+        "blink",
+        "wave"
+      ],
+      "asks": {
+        "young": "A verb, something someone always does in a family photo.",
+        "older": "A verb, something someone always does in a family photo."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "bowls": [
+      "six bowls",
+      "nine bowls",
+      "eleven bowls"
+    ]
+  },
+  "story": [
+    "{cast.organizer} planned the family reunion for the last day of {setup.tripName}, and everyone came, even the cousins nobody had seen in years.",
+    "{cast.newcomer} was meeting the whole family for the first time and was a little nervous.",
+    "First, {cast.uncle} told a story about {a:word.object} that lasted an hour and had no ending.",
+    "Then {cast.cousin} organized a game of {word.game}. {cast.organizer} won, and nobody was surprised.",
+    "The picnic table was covered in {word.pluralThing} and {pick.bowls} of {word.food}, because everyone brought the same thing.",
+    "Halfway through lunch, {a:word.animal} grabbed a plate of {flavor.foods1} and ran off toward {flavor.roadsideSights1}.",
+    "{cast.newcomer} chased it down and brought the plate back. The whole family cheered.",
+    "For the family photo, everyone stood in rows. Someone began to {word.verb} {word.howWord}, and the photo came out {word.adjective}.",
+    "{cast.organizer} framed it anyway. {cast.newcomer} is now in every family photo, forever."
+  ]
+}

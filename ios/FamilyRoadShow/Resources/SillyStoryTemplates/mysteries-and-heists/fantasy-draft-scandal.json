@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "fantasy-draft-scandal",
+  "title": "The Fantasy Draft Scandal",
+  "category": "mysteries-and-heists",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "commissioner",
+      "part": "the league commissioner who takes it all too seriously",
+      "pick": "oldest",
+      "fallback": "a commissioner named Big Al",
+      "fallbackShort": "Big Al"
+    },
+    {
+      "key": "rookie",
+      "part": "the rookie who picks players by their names",
+      "pick": "youngest",
+      "fallback": "a rookie named Tess",
+      "fallbackShort": "Tess"
+    },
+    {
+      "key": "champ",
+      "part": "last year's champion who won't stop talking about it",
+      "pick": "any",
+      "fallback": "a champion named Rex",
+      "fallbackShort": "Rex"
+    },
+    {
+      "key": "suspect",
+      "part": "the friend accused of trading with their own cat",
+      "pick": "any",
+      "fallback": "a friend named Marty",
+      "fallbackShort": "Marty"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "sport",
+      "type": "noun",
+      "core": true,
+      "example": "golf",
+      "examples": [
+        "hockey",
+        "tennis"
+      ],
+      "asks": {
+        "young": "A sport.",
+        "older": "A sport."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "badger",
+      "examples": [
+        "moose",
+        "flamingo"
+      ],
+      "asks": {
+        "young": "An animal that would make a good team name.",
+        "older": "An animal that would make a good team name."
+      }
+    },
+    {
+      "key": "trophy",
+      "type": "noun",
+      "core": true,
+      "example": "bowling ball",
+      "examples": [
+        "toaster",
+        "giant spoon"
+      ],
+      "asks": {
+        "young": "Something that would make a silly trophy.",
+        "older": "Something that would make a silly trophy."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "nachos",
+      "examples": [
+        "chicken wings",
+        "meatballs"
+      ],
+      "asks": {
+        "young": "A food you would serve at a party.",
+        "older": "A food you would serve at a party."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "mighty",
+      "examples": [
+        "fearsome",
+        "soggy"
+      ],
+      "asks": {
+        "young": "A describing word for a team.",
+        "older": "A describing word for a team."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "cookies",
+      "examples": [
+        "baseball cards",
+        "socks"
+      ],
+      "asks": {
+        "young": "Things you might trade for a star player, more than one.",
+        "older": "Things you might trade for a star player, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "moonwalk",
+      "examples": [
+        "dance",
+        "cartwheel"
+      ],
+      "asks": {
+        "young": "A verb, a way to celebrate a win.",
+        "older": "A verb, a way to celebrate a win."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "recount": [
+      "a recount",
+      "a rematch",
+      "a do-over"
+    ]
+  },
+  "story": [
+    "Every year during {setup.tripName}, the friends held a fantasy {word.sport} draft, and every year it ended in a scandal.",
+    "{cast.commissioner} ran the draft with a gavel and a rule book as thick as a sandwich.",
+    "{cast.rookie} picked players whose names sounded like {a:word.animal}, and named the team after {flavor.foods1}.",
+    "{cast.champ} reminded everyone, again, about winning last year.",
+    "Then came the scandal. {cast.suspect} had traded three star players for a box of {word.pluralThing}, and the other team turned out to be a cat.",
+    "{cast.commissioner} banged the gavel. \"Order!\" Everyone ignored it and ate {word.food}.",
+    "At the end of the season, the team with the worst picks was somehow the most {word.adjective}, and it won. It was the team of {cast.rookie}.",
+    "{cast.rookie} began to {word.verb} {word.howWord} and lifted the trophy, which was {a:word.trophy}.",
+    "{cast.champ} has asked for {pick.recount}. There is nothing to recount."
+  ]
+}

@@ -169,7 +169,36 @@ final class CustomCoverArtMaker: ObservableObject {
         "with a spiky blond flat-top and freckles",
     ]
 
-    static func prompt(gameName: String, output: String, cast: [CoverCastMember], photoPlayers: [Player]) -> String {
+    /// 1970s palettes, one picked at random for each custom cover (Matt, Dec 23), so a shelf of covers in My Games
+    /// isn't all tangerine. Prime Time (the app's own) is one of them.
+    struct ArtPalette: Sendable {
+        let name: String
+        let colors: String
+    }
+
+    nonisolated static let palettes: [ArtPalette] = [
+        ArtPalette(name: "Prime Time", colors: "tangerine orange, deep studio teal, spotlight gold, cream and warm dark brown, with small touches of cherry red"),
+        ArtPalette(name: "Avocado Kitchen", colors: "avocado green, harvest gold, mustard yellow, cream and walnut brown, with small touches of burnt orange"),
+        ArtPalette(name: "Disco Night", colors: "deep plum purple, hot magenta, electric turquoise, silver and midnight navy, with small touches of gold"),
+        ArtPalette(name: "Beach Motel", colors: "sea-foam green, coral pink, sky blue, sandy cream and sunshine yellow, with small touches of teal"),
+        ArtPalette(name: "Denim and Sunflowers", colors: "faded denim blue, sunflower yellow, rust red, cream and chocolate brown"),
+        ArtPalette(name: "Cherry Cola", colors: "cherry red, cream soda, chocolate brown, powder blue and soft pink"),
+        ArtPalette(name: "Sunset Strip", colors: "dusty rose, lavender, peach, mauve and deep indigo, with small touches of gold"),
+        ArtPalette(name: "Polaroid Pastel", colors: "pale mint, butter yellow, baby blue, blush pink and warm grey")
+    ]
+
+    nonisolated private static let lastPaletteKey = "roadshow.lastCoverPalette"
+
+    /// A random palette, never the same as the last cover's.
+    nonisolated static func nextPalette() -> ArtPalette {
+        let last = UserDefaults.standard.string(forKey: lastPaletteKey)
+        let palette = palettes.filter { $0.name != last }.randomElement() ?? palettes[0]
+        UserDefaults.standard.set(palette.name, forKey: lastPaletteKey)
+        return palette
+    }
+
+    static func prompt(gameName: String, output: String, cast: [CoverCastMember], photoPlayers: [Player],
+                       palette: ArtPalette = nextPalette()) -> String {
         var madeUpCount = 0
         let castLines = cast.enumerated().map { index, member -> String in
             let who: String
@@ -191,7 +220,7 @@ final class CustomCoverArtMaker: ObservableObject {
         Reference photos are attached, numbered in the order they are sent; each character above says which photo is theirs. Every photo is used for exactly one character: never draw the same person twice, and never give a character marked NO photo a face from any photo. Use each face only as the basis for how that character looks, and keep the likeness recognizable: face shape, hair color and style, skin tone, eye color, glasses. Draw them in exactly the same cartoon style as everything else, never pasted in, photo-edited or collaged. Ignore each photo's background, clothing and props.
         """
         return """
-        A bright, cheerful illustration in the style of a 1970s television game show: bold simple shapes, thick clean outlines, flat colors with a little halftone texture, warm stage lighting and sparkly spotlight beams. Use the Prime Time palette: tangerine orange, deep studio teal, spotlight gold, cream and warm dark brown, with small touches of cherry red. Playful, friendly and safe for young children. Never photo-realistic. Portrait composition with the main subject in the middle and calm space near the top for a title that will be added later.
+        A bright, cheerful illustration in the style of a 1970s television game show: bold simple shapes, thick clean outlines, flat colors with a little halftone texture, warm stage lighting and sparkly spotlight beams. Use the 1970s "\(palette.name)" palette: \(palette.colors). These colors lead the whole picture, backgrounds and clothes included; use no other strong color. Playful, friendly and safe for young children, with nothing about smoking or alcohol. Never photo-realistic. Portrait composition with the main subject in the middle and calm space near the top for a title that will be added later.
 
         It shows one funny moment from the \(gameName) below, with its whole cast of \(cast.count) clearly visible. One may take center stage; the others must still be clearly seen:
         \(castLines)\(photoParagraph)

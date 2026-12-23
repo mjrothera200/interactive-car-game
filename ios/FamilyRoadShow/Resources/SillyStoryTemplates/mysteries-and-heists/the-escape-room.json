@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "the-escape-room",
+  "title": "The Escape Room",
+  "category": "mysteries-and-heists",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "brain",
+      "part": "the one who solves every puzzle",
+      "pick": "youngest",
+      "fallback": "a friend named Ada",
+      "fallbackShort": "Ada"
+    },
+    {
+      "key": "boss",
+      "part": "the one who insists on being in charge",
+      "pick": "oldest",
+      "fallback": "an uncle named Uncle Mort",
+      "fallbackShort": "Uncle Mort"
+    },
+    {
+      "key": "panicker",
+      "part": "the one who panics right away",
+      "pick": "any",
+      "fallback": "a friend named Ollie",
+      "fallbackShort": "Ollie"
+    },
+    {
+      "key": "gamemaster",
+      "part": "the game master watching on a camera",
+      "pick": "any",
+      "fallback": "a game master named Vince",
+      "fallbackShort": "Vince"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "theme",
+      "type": "noun",
+      "core": true,
+      "example": "pirate ship",
+      "examples": [
+        "space station",
+        "haunted bakery"
+      ],
+      "asks": {
+        "young": "A strange theme for an escape room.",
+        "older": "A strange theme for an escape room."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "teapot",
+      "examples": [
+        "boot",
+        "pillow"
+      ],
+      "asks": {
+        "young": "Something a clue could be hidden inside.",
+        "older": "Something a clue could be hidden inside."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "owl",
+      "examples": [
+        "frog",
+        "llama"
+      ],
+      "asks": {
+        "young": "An animal that could be part of a puzzle.",
+        "older": "An animal that could be part of a puzzle."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "impossible",
+      "examples": [
+        "sneaky",
+        "sticky"
+      ],
+      "asks": {
+        "young": "A describing word for a puzzle.",
+        "older": "A describing word for a puzzle."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "meatballs",
+        "banana"
+      ],
+      "asks": {
+        "young": "Any word that would make a terrible password.",
+        "older": "Any word that would make a terrible password."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "keys",
+      "examples": [
+        "marbles",
+        "rubber ducks"
+      ],
+      "asks": {
+        "young": "Things you might find hidden in a drawer, more than one.",
+        "older": "Things you might find hidden in a drawer, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "pace",
+      "examples": [
+        "mumble",
+        "panic"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you are stuck.",
+        "older": "A verb, something you do when you are stuck."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "timeLeft": [
+      "one minute left",
+      "four seconds left",
+      "no time left at all"
+    ]
+  },
+  "story": [
+    "To celebrate {setup.tripName}, everyone booked an escape room built to look like {a:word.theme}. They had one hour.",
+    "{cast.boss} took charge right away and pulled a lever that was just part of the wall.",
+    "{cast.panicker} panicked immediately and began to {word.verb} {word.howWord}.",
+    "Meanwhile, {cast.brain} found a clue inside {a:word.object}: a picture of {a:word.animal} and the words \"look up.\"",
+    "On the ceiling was a drawer full of {word.pluralThing}. None of them opened anything.",
+    "The last puzzle was {word.adjective}. The lock needed a password. {cast.boss} tried \"password.\" {cast.panicker} tried \"{word.shoutWord}.\"",
+    "It worked.",
+    "Behind the last door sat {cast.gamemaster}, eating a plate of {flavor.foods1}. \"Nobody has ever guessed that,\" said {cast.gamemaster}.",
+    "They escaped with {pick.timeLeft}, and {cast.boss} took full credit."
+  ]
+}

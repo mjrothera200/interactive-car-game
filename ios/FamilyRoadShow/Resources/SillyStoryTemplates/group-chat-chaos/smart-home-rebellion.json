@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "smart-home-rebellion",
+  "title": "The Smart Home Rebellion",
+  "category": "group-chat-chaos",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "owner",
+      "part": "the one who rented the smart house",
+      "pick": "oldest",
+      "fallback": "an uncle named Uncle Dale",
+      "fallbackShort": "Uncle Dale"
+    },
+    {
+      "key": "guest",
+      "part": "the guest who just wanted a glass of water",
+      "pick": "any",
+      "fallback": "a friend named Quinn",
+      "fallbackShort": "Quinn"
+    },
+    {
+      "key": "techie",
+      "part": "the one who tries to reset everything",
+      "pick": "youngest",
+      "fallback": "a nephew named Theo",
+      "fallbackShort": "Theo"
+    },
+    {
+      "key": "neighbor",
+      "part": "the neighbor who watches it all through the window",
+      "pick": "any",
+      "fallback": "a neighbor named Miss Hollis",
+      "fallbackShort": "Miss Hollis"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "appliance",
+      "type": "noun",
+      "core": true,
+      "example": "toaster",
+      "examples": [
+        "blender",
+        "vacuum"
+      ],
+      "asks": {
+        "young": "A household gadget that could take over a house.",
+        "older": "A household gadget that could take over a house."
+      }
+    },
+    {
+      "key": "song",
+      "type": "noun",
+      "core": true,
+      "example": "Happy Birthday",
+      "examples": [
+        "Jingle Bells",
+        "Yankee Doodle"
+      ],
+      "asks": {
+        "young": "A song everyone knows the words to.",
+        "older": "A song everyone knows the words to."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "cheesecake",
+      "examples": [
+        "lasagna",
+        "pickles"
+      ],
+      "asks": {
+        "young": "A food a fridge would refuse to give back.",
+        "older": "A food a fridge would refuse to give back."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "spooky",
+      "examples": [
+        "cheerful",
+        "grumpy"
+      ],
+      "asks": {
+        "young": "A describing word for a robot voice.",
+        "older": "A describing word for a robot voice."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "socks",
+      "examples": [
+        "crumbs",
+        "remote controls"
+      ],
+      "asks": {
+        "young": "Things a robot vacuum might collect, more than one.",
+        "older": "Things a robot vacuum might collect, more than one."
+      }
+    },
+    {
+      "key": "room",
+      "type": "place",
+      "core": true,
+      "example": "the attic",
+      "examples": [
+        "the basement",
+        "the laundry room"
+      ],
+      "asks": {
+        "young": "A room in a house.",
+        "older": "A room in a house."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "wink",
+      "examples": [
+        "dance",
+        "sneeze"
+      ],
+      "asks": {
+        "young": "A verb, something a lamp should never do.",
+        "older": "A verb, something a lamp should never do."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "wish": [
+      "Five stars?",
+      "Stay forever?",
+      "Same time next year?"
+    ]
+  },
+  "story": [
+    "For {setup.tripName}, {cast.owner} rented a smart house where everything could talk.",
+    "The first night, {cast.guest} asked for a glass of water. The fridge said no in {a:word.adjective} voice and locked itself, with the {word.food} still inside.",
+    "Then the {word.appliance} turned itself on and started playing \"{word.song}\" at full volume.",
+    "The robot vacuum chased everyone into {word.room}, carrying a pile of {word.pluralThing} like trophies.",
+    "{cast.techie} tried to reset the house. The house reset {cast.techie} instead, and changed every alarm to three in the morning.",
+    "Even the lamps began to {word.verb} {word.howWord}.",
+    "Across the street, {cast.neighbor} watched it all with a plate of {flavor.foods1} and called it the best show in town.",
+    "At last {cast.owner} said, \"Please. We're only here to see {flavor.landmarks1}.\"",
+    "The house went quiet. Then the {word.appliance} whispered, \"{pick.wish}\" and {setup.everyone} said yes, very quickly."
+  ]
+}

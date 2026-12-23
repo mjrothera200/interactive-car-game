@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "job-interview",
+  "title": "The Job Interview",
+  "category": "workplace-comedy",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "candidate",
+      "part": "the candidate who really needs this job",
+      "pick": "youngest",
+      "fallback": "a candidate named Owen",
+      "fallbackShort": "Owen"
+    },
+    {
+      "key": "interviewer",
+      "part": "the interviewer with very strange questions",
+      "pick": "oldest",
+      "fallback": "a manager named Miss Thornbury",
+      "fallbackShort": "Miss Thornbury"
+    },
+    {
+      "key": "rival",
+      "part": "the other candidate in the waiting room",
+      "pick": "any",
+      "fallback": "a candidate named Ashton",
+      "fallbackShort": "Ashton"
+    },
+    {
+      "key": "assistant",
+      "part": "the assistant who keeps bringing snacks",
+      "pick": "any",
+      "fallback": "an assistant named Kiko",
+      "fallbackShort": "Kiko"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "job",
+      "type": "noun",
+      "core": true,
+      "example": "lighthouse keeper",
+      "examples": [
+        "zookeeper",
+        "pastry chef"
+      ],
+      "asks": {
+        "young": "A job you could interview for.",
+        "older": "A job you could interview for."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "otter",
+      "examples": [
+        "eagle",
+        "sloth"
+      ],
+      "asks": {
+        "young": "An animal you might compare yourself to in an interview.",
+        "older": "An animal you might compare yourself to in an interview."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "trombone",
+      "examples": [
+        "bowling ball",
+        "kite"
+      ],
+      "asks": {
+        "young": "Something you would never bring to a job interview.",
+        "older": "Something you would never bring to a job interview."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fearless",
+      "examples": [
+        "punctual",
+        "sparkly"
+      ],
+      "asks": {
+        "young": "A describing word for yourself.",
+        "older": "A describing word for yourself."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "blueberries",
+      "examples": [
+        "meatballs",
+        "coffee beans"
+      ],
+      "asks": {
+        "young": "Things that could spill on a nice shirt, more than one.",
+        "older": "Things that could spill on a nice shirt, more than one."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "muffin",
+      "examples": [
+        "lasagna",
+        "cheesecake"
+      ],
+      "asks": {
+        "young": "A food you might bring to impress a boss.",
+        "older": "A food you might bring to impress a boss."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "juggle",
+      "examples": [
+        "whistle",
+        "yodel"
+      ],
+      "asks": {
+        "young": "A verb, a skill you could put on a resume.",
+        "older": "A verb, a skill you could put on a resume."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "title": [
+      "keeper",
+      "guardian",
+      "caretaker"
+    ]
+  },
+  "story": [
+    "{cast.candidate} had an interview to become {a:word.job}, and had practiced all through {setup.tripName}.",
+    "In the waiting room sat {cast.rival}, holding a fancy folder and {a:word.object}.",
+    "On the way in, {cast.candidate} spilled {word.pluralThing} all down a nice shirt.",
+    "{cast.interviewer} looked up. \"If you were an animal, what would you be?\" {cast.candidate} said, \"{a:word.animal}.\"",
+    "\"Describe yourself in one word.\" {cast.candidate} said, \"{word.adjective}.\"",
+    "\"Any special skills?\" {cast.candidate} said, \"I can {word.verb} {word.howWord},\" and did it right there.",
+    "{cast.assistant} brought in {a:word.food} and a plate of {flavor.foods1}.",
+    "{cast.interviewer} smiled for the first time in years. \"You're hired,\" said {cast.interviewer}. \"And so are you, {cast.rival}. Someone has to hold that thing.\"",
+    "And that is how {cast.candidate} got the job, and {cast.rival} became the official {pick.title} of the {word.object}."
+  ]
+}

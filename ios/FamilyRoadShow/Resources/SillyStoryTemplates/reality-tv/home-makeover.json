@@ -1,0 +1,170 @@
+{
+  "formatVersion": 1,
+  "id": "home-makeover",
+  "title": "The Home Makeover",
+  "category": "reality-tv",
+  "minAge": 13,
+  "needs": [],
+  "cast": [
+    {
+      "key": "designer",
+      "part": "the designer with very big ideas",
+      "pick": "any",
+      "fallback": "a designer named Margo Flair",
+      "fallbackShort": "Margo"
+    },
+    {
+      "key": "owner",
+      "part": "the homeowner who only wanted a new doorknob",
+      "pick": "oldest",
+      "fallback": "a homeowner named Mister Pickett",
+      "fallbackShort": "Mister Pickett"
+    },
+    {
+      "key": "builder",
+      "part": "the builder who works far too fast",
+      "pick": "youngest",
+      "fallback": "a builder named Tucker",
+      "fallbackShort": "Tucker"
+    },
+    {
+      "key": "host",
+      "part": "the host who pulls back the curtain",
+      "pick": "any",
+      "fallback": "a host named Bobby Swift",
+      "fallbackShort": "Bobby Swift"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "room",
+      "type": "place",
+      "core": true,
+      "example": "the bathroom",
+      "examples": [
+        "the kitchen",
+        "the attic"
+      ],
+      "asks": {
+        "young": "A room in a house.",
+        "older": "A room in a house."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "flamingo",
+      "examples": [
+        "shark",
+        "owl"
+      ],
+      "asks": {
+        "young": "An animal that would be a strange theme for a room.",
+        "older": "An animal that would be a strange theme for a room."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "mustard",
+      "examples": [
+        "ketchup",
+        "guacamole"
+      ],
+      "asks": {
+        "young": "A food that would be a strange color to paint a wall.",
+        "older": "A food that would be a strange color to paint a wall."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fuzzy",
+      "examples": [
+        "shiny",
+        "striped"
+      ],
+      "asks": {
+        "young": "A describing word for wallpaper.",
+        "older": "A describing word for wallpaper."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "canoe",
+      "examples": [
+        "bicycle",
+        "piano"
+      ],
+      "asks": {
+        "young": "Something that should never hang from a ceiling.",
+        "older": "Something that should never hang from a ceiling."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "beanbags",
+      "examples": [
+        "marshmallows",
+        "pool noodles"
+      ],
+      "asks": {
+        "young": "Things you could build a couch out of, more than one.",
+        "older": "Things you could build a couch out of, more than one."
+      }
+    },
+    {
+      "key": "verb",
+      "type": "verb",
+      "core": false,
+      "example": "scream",
+      "examples": [
+        "faint",
+        "cry"
+      ],
+      "asks": {
+        "young": "A verb, something you do when you see a big surprise.",
+        "older": "A verb, something you do when you see a big surprise."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "quietly",
+      "examples": [
+        "quickly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "A word for how you do something, like slowly or proudly.",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "forgot": [
+      "the doorknob",
+      "the door",
+      "the floor"
+    ]
+  },
+  "story": [
+    "{cast.owner} only wanted a new doorknob. Instead, during {setup.tripName}, a home makeover show arrived.",
+    "\"We're redoing {word.room}!\" said {cast.designer}. \"The theme is {word.animal}.\"",
+    "{cast.builder} worked very fast. Within an hour, the walls were the color of {word.food}, with {word.adjective} wallpaper on the ceiling.",
+    "{cast.designer} hung {a:word.object} from the ceiling and built a couch out of {word.pluralThing}.",
+    "For a personal touch, they added a giant painting of {flavor.landmarks1} and a lamp shaped like {flavor.souvenirs1}.",
+    "Then {cast.host} said, \"Are you ready?\" and pulled back the curtain.",
+    "{cast.owner} began to {word.verb} {word.howWord}.",
+    "\"Do you love it?\" asked {cast.host}. {cast.owner} looked at the {word.animal} theme, the {word.food} walls and the {word.object} on the ceiling.",
+    "\"Where's my doorknob?\" asked {cast.owner}. {cast.builder} had forgotten {pick.forgot}."
+  ]
+}
