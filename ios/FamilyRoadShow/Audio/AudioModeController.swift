@@ -692,7 +692,7 @@ final class AudioModeController: ObservableObject {
         if let story, story.chapters.count == 1, let cast = story.cast, !cast.isEmpty {
             let names = cast.starring.map(\.line)
             let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : names[0]
-            return "\(story.title). Starring \(list)."
+            return "\(story.title). Featuring \(list)."
         }
         return "Chapter \(chapterIndex + 1). \(title)."
     }

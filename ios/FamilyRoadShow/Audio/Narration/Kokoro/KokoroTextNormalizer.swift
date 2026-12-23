@@ -139,10 +139,6 @@ enum KokoroTextNormalizer {
     static func normalize(_ text: String) -> String {
         var s = text.replacingOccurrences(of: "&", with: " and ")
 
-        // "Starring" (the host's "Starring Ava as ...") came out "stare-ring" even with a pronunciation fix, so it is
-        // said as the two words it sounds like, "star ring" (Matt, Dec 23). Only the spoken text changes.
-        s = replace(#"\b([Ss])tarring\b"#, in: s) { match, ns in ns.substring(with: match.range(at: 1)) + "tar ring" }
-
         // Accented letters: "café", "fiancée", "naïve", "Zoë". The letter-to-sound rules have no sound for "é", so the
         // letter was dropped ("caf"). Without the accent the word is in the dictionary ("cafe" = "ka-FAY") for almost
         // every English word that keeps its accent; the few where the plain spelling sounds different are spelled by sound.

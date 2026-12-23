@@ -74,7 +74,7 @@ struct SillyStoryAudioPlay {
         let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + ", and " + (names.last ?? "") : (names.first ?? "")
         var lines = [
             "Welcome to Family Road Show! Today's Silly Story is \(template.title).",
-            "Starring \(list).",
+            "Featuring \(list).",  // spoken; "Starring" came out "staring" (Matt, Dec 23)
             "I'll ask each of you for a silly word. Just say it out loud!"
         ]
         if timed { lines.append("You have \(SillyStoryPlayView.wordTimerSeconds) seconds for each word. Here we go!") }
