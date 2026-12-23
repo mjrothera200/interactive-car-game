@@ -43,7 +43,9 @@ final class CustomCoverArtMaker: ObservableObject {
     /// Returns once the cover is saved (true) or has failed (false). `CustomCoverFlow` waits for it ("Stand by…") and
     /// then opens Share.
     @discardableResult
-    func draw(gameID: RoadGame.ID, gameName: String, output: String, cast: [CoverCastMember], appState: AppState) async -> Bool {
+    /// `older`: the game is from a 13+ shelf, so the cover uses the older house style (Matt, Dec 23), like its default cover.
+    func draw(gameID: RoadGame.ID, gameName: String, output: String, cast: [CoverCastMember], older: Bool = false,
+              appState: AppState) async -> Bool {
         guard Self.isEntitled else {
             record(gameID, ["skipped: no custom covers left in the plans (and AppConfig.customCoverArtAssumeEntitled is off)"], appState)
             return false
@@ -57,9 +59,10 @@ final class CustomCoverArtMaker: ObservableObject {
         guard !drawing.contains(gameID) else { return false }
         drawing.insert(gameID)
         let withPhotos = Self.photoPlayers(in: cast)
-        let prompt = Self.prompt(gameName: gameName, output: output, cast: cast, photoPlayers: withPhotos)
+        let prompt = Self.prompt(gameName: gameName, output: output, cast: cast, photoPlayers: withPhotos, older: older)
         let credits = SharedApp.subscriptionManager.coverArtRemaining
-        var lines = ["entitled: yes (\(credits > 0 ? "\(credits) plan cover(s) left before this cover" : "development switch, no credit spent"))",
+        var lines = ["style: \(older ? "older (13+ shelf)" : "kids")",
+                     "entitled: yes (\(credits > 0 ? "\(credits) plan cover(s) left before this cover" : "development switch, no credit spent"))",
                      "model: \(model) \(size) quality \(quality); \(withPhotos.isEmpty ? "images/generations (no photos)" : "images/edits with \(withPhotos.count) photo(s)")"]
         lines += cast.map { member in
             guard let player = member.player else { return "  \(member.name): stand-in, drawn as described" }
@@ -99,8 +102,9 @@ final class CustomCoverArtMaker: ObservableObject {
     @discardableResult
     func drawLater(for game: RoadGame, appState: AppState) async -> Bool {
         let text = game.chapters.flatMap(\.fragments).map(\.text).joined(separator: "\n\n")
+        let older = game.templateID.flatMap { SillyStoryTemplateLibrary.shared.template(id: $0) }?.category.isOlderShelf ?? false
         return await draw(gameID: game.id, gameName: game.gameType.displayName.lowercased(), output: text,
-                          cast: Self.cast(of: game), appState: appState)
+                          cast: Self.cast(of: game), older: older, appState: appState)
     }
 
     /// A saved game's cast for its cover: each part with its player (matched by name among the game's players), or its
@@ -197,8 +201,20 @@ final class CustomCoverArtMaker: ObservableObject {
         return palette
     }
 
+    /// The kids' house style (every shelf but the 13+ ones).
+    static func kidsStyle(_ palette: ArtPalette) -> String {
+        "A bright, cheerful illustration in the style of a 1970s television game show: bold simple shapes, thick clean outlines, flat colors with a little halftone texture, warm stage lighting and sparkly spotlight beams. Use the 1970s \"\(palette.name)\" palette: \(palette.colors). These colors lead the whole picture, backgrounds and clothes included; use no other strong color. Playful, friendly and safe for young children, with nothing about smoking or alcohol. Never photo-realistic. Portrait composition with the main subject in the middle and calm space near the top for a title that will be added later."
+    }
+
+    /// The 13+ house style, matching `houseStyleOlder` in other/cover-art/cover-prompts.json (the default covers), with
+    /// this cover's palette in muted form.
+    static func olderStyle(_ palette: ArtPalette) -> String {
+        "A stylish illustration in the style of a 1970s prime-time TV title card, drawn for teens and adults: confident graphic shapes, clean ink lines, subtle screen-print grain and soft studio lighting. Use a muted, faded take on the 1970s \"\(palette.name)\" palette: \(palette.colors). These colors lead the whole picture, backgrounds and clothes included; use no other strong color. Witty and a little dry, like a magazine cover or a sitcom poster, never cute or babyish. No sparkles or cheering crowds. Characters have expressive but grown-up faces and realistic proportions. Keep it clean: casual clothes, no romance, nothing gross, nothing about smoking, alcohol or weapons. Portrait composition that fills the whole frame with the scene; keep only the top fifth simple, such as plain wall or sky, for a title added later."
+    }
+
     static func prompt(gameName: String, output: String, cast: [CoverCastMember], photoPlayers: [Player],
-                       palette: ArtPalette = nextPalette()) -> String {
+                       older: Bool = false, palette: ArtPalette = nextPalette()) -> String {
+        let drawnAs = older ? "illustrated" : "cartoon"
         var madeUpCount = 0
         let castLines = cast.enumerated().map { index, member -> String in
             let who: String
@@ -207,20 +223,20 @@ final class CustomCoverArtMaker: ObservableObject {
             } else if let player = member.player {
                 let look = madeUpLooks[madeUpCount % madeUpLooks.count]
                 madeUpCount += 1
-                who = "NO photo. A made-up cartoon \(player.age.map { "kid, age \($0)" } ?? "grown-up") \(look), "
+                who = "NO photo. A made-up \(drawnAs) \(player.age.map { "kid, age \($0)" } ?? "grown-up") \(look), "
                     + "who must look clearly different from everyone in the reference photos"
             } else {
-                who = "a made-up cartoon character, exactly as the name describes"
+                who = "a made-up \(drawnAs) character, exactly as the name describes"
             }
             return "\(index + 1). \(member.name), \(member.part): \(who)."
         }.joined(separator: "\n")
         let photoParagraph = photoPlayers.isEmpty ? "" : """
 
 
-        Reference photos are attached, numbered in the order they are sent; each character above says which photo is theirs. Every photo is used for exactly one character: never draw the same person twice, and never give a character marked NO photo a face from any photo. Use each face only as the basis for how that character looks, and keep the likeness recognizable: face shape, hair color and style, skin tone, eye color, glasses. Draw them in exactly the same cartoon style as everything else, never pasted in, photo-edited or collaged. Ignore each photo's background, clothing and props.
+        Reference photos are attached, numbered in the order they are sent; each character above says which photo is theirs. Every photo is used for exactly one character: never draw the same person twice, and never give a character marked NO photo a face from any photo. Use each face only as the basis for how that character looks, and keep the likeness recognizable: face shape, hair color and style, skin tone, eye color, glasses. Draw them in exactly the same \(drawnAs) style as everything else, never pasted in, photo-edited or collaged. Ignore each photo's background, clothing and props.
         """
         return """
-        A bright, cheerful illustration in the style of a 1970s television game show: bold simple shapes, thick clean outlines, flat colors with a little halftone texture, warm stage lighting and sparkly spotlight beams. Use the 1970s "\(palette.name)" palette: \(palette.colors). These colors lead the whole picture, backgrounds and clothes included; use no other strong color. Playful, friendly and safe for young children, with nothing about smoking or alcohol. Never photo-realistic. Portrait composition with the main subject in the middle and calm space near the top for a title that will be added later.
+        \(older ? olderStyle(palette) : kidsStyle(palette))
 
         It shows one funny moment from the \(gameName) below, with its whole cast of \(cast.count) clearly visible. One may take center stage; the others must still be clearly seen:
         \(castLines)\(photoParagraph)

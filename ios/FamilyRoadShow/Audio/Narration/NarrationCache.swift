@@ -42,8 +42,13 @@ enum NarrationCache {
         return dir
     }
 
+    /// The pronunciation fixes and the spoken-text version, folded into every key, so a clip rendered before a fix ("starring" said as "staring",
+    /// Dec 23) is never replayed after it: changing `KokoroPronunciationOverrides` makes every key new.
+    private static let pronunciationSignature: String = KokoroPronunciationOverrides.words
+        .sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ";") + ";v\(KokoroTextNormalizer.spokenTextVersion)"
+
     private static func fileURL(for text: String, engine: NarrationEngineKind) -> URL {
-        let digest = SHA256.hash(data: Data(text.utf8))
+        let digest = SHA256.hash(data: Data((text + "\u{1F}" + pronunciationSignature).utf8))
         let hex = digest.map { String(format: "%02x", $0) }.joined()
         return directory(for: engine).appendingPathComponent("\(hex).caf")
     }
