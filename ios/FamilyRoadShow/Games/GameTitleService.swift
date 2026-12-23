@@ -83,7 +83,7 @@ enum GameTitleService {
         let words = request.hintWords.filter { !$0.isEmpty }.prefix(4)
         let wordHint = words.isEmpty ? "" : " Try to use one of these words from it: \(words.joined(separator: ", "))."
         let avoid = request.avoid.map { " Don't call it \"\($0)\"." } ?? ""
-        return "Here is \(request.outputKind):\n\n\(output)\n\nWrite a funny new title for it, three to seven words long.\(wordHint)\(avoid) Answer with the title only."
+        return "Here is \(request.outputKind):\n\n\(output)\n\nWrite a funny new title for it, three to seven words long.\(wordHint)\(avoid) Don't give away the ending or the twist, such as who did it. Answer with the title only."
     }
 
     struct Problem: Error { let reason: String }

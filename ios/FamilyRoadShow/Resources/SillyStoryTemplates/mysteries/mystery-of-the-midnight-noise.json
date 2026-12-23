@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "mystery-of-the-midnight-noise",
+  "title": "The Mystery of the Midnight Noise",
+  "category": "mysteries",
+  "minAge": 6,
+  "needs": [],
+  "cast": [
+    {
+      "key": "investigator",
+      "part": "the brave investigator who isn't scared of anything",
+      "pick": "youngest",
+      "fallback": "a night watchman named Gus",
+      "fallbackShort": "Gus"
+    },
+    {
+      "key": "noiseMaker",
+      "part": "the noise maker, discovered in the twist",
+      "pick": "oldest",
+      "fallback": "a sleepy moose named Murray",
+      "fallbackShort": "Murray"
+    },
+    {
+      "key": "scaredy",
+      "part": "the scaredy-cat who hides under a blanket",
+      "pick": "any",
+      "fallback": "a nervous poodle named Fifi",
+      "fallbackShort": "Fifi"
+    },
+    {
+      "key": "expert",
+      "part": "the expert on strange noises, who is always wrong",
+      "pick": "any",
+      "fallback": "a professor named Doctor Hoot",
+      "fallbackShort": "Doctor Hoot"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "honk",
+      "examples": [
+        "squeak",
+        "rumble"
+      ],
+      "asks": {
+        "young": "A funny noise, like honk or squeak!",
+        "older": "A strange noise you might hear in the middle of the night, like rumble or squeak."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fuzzy",
+      "examples": [
+        "slimy",
+        "enormous"
+      ],
+      "asks": {
+        "young": "What could a monster look like? Fuzzy or slimy?",
+        "older": "A describing word for a monster, like fuzzy or enormous."
+      }
+    },
+    {
+      "key": "bodyParts",
+      "type": "plural noun",
+      "core": true,
+      "example": "eyebrows",
+      "examples": [
+        "toes",
+        "elbows"
+      ],
+      "asks": {
+        "young": "A body part, more than one, like toes!",
+        "older": "A body part, more than one, like elbows or eyebrows."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "broom",
+      "examples": [
+        "umbrella",
+        "frying pan"
+      ],
+      "asks": {
+        "young": "Something you'd grab in the dark, like a broom!",
+        "older": "Something you'd grab if you heard a noise at night, like an umbrella."
+      }
+    },
+    {
+      "key": "snack",
+      "type": "noun",
+      "core": true,
+      "example": "popcorn",
+      "examples": [
+        "cookies",
+        "pretzels"
+      ],
+      "asks": {
+        "young": "A snack, like popcorn or cookies!",
+        "older": "A crunchy snack that someone might drop, like pretzels or popcorn."
+      }
+    },
+    {
+      "key": "monster",
+      "type": "noun",
+      "core": true,
+      "example": "dragon",
+      "examples": [
+        "octopus",
+        "giant chicken"
+      ],
+      "asks": {
+        "young": "A creature, like a dragon or an octopus!",
+        "older": "A creature that would look scary as a shadow, like a dragon."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "wrongGuess": [
+      "a very lonely trumpet",
+      "a cloud with the hiccups",
+      "an owl practicing opera"
+    ],
+    "doing": [
+      "snoring into a tuba",
+      "practicing the bagpipes",
+      "eating crunchy cereal very loudly"
+    ]
+  },
+  "story": [
+    "On the first night of {setup.tripName}, nobody could sleep. Every few minutes, a strange noise came from somewhere {setup.spot}: \"{word.sound}!\"",
+    "{cast.scaredy} hid under a blanket. \"It's a monster,\" whispered {cast.scaredy}. \"It's {a:word.adjective} one, with giant {word.bodyParts}.\"",
+    "{cast.expert} put on a pair of thick glasses. \"That,\" said {cast.expert}, \"is the sound of {pick.wrongGuess}.\" It was not.",
+    "So {cast.investigator} grabbed {a:word.object} and a flashlight and went to look.",
+    "The trail led past {flavor.roadsideSights1} and a pile of {word.snack} that someone had dropped. Then came the noise again, louder: \"{word.sound}!\"",
+    "{cast.investigator} had to {word.moveWord} {word.howWord} past {flavor.animals1}, who was also wide awake.",
+    "At last, behind {setup.stop}, there it was: a huge shadow shaped like {a:word.monster}.",
+    "{cast.investigator} shone the flashlight. It wasn't {a:word.monster} at all. It was {cast.noiseMaker}, {pick.doing}.",
+    "\"Sorry,\" said {cast.noiseMaker}. \"I couldn't sleep either.\" So everyone shared a plate of {flavor.foods1} and laughed until morning.",
+    "And that is how {cast.investigator} solved the Mystery of the Midnight Noise on {setup.tripName}."
+  ]
+}

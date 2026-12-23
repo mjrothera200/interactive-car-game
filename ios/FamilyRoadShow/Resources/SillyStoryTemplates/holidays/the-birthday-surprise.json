@@ -1,0 +1,162 @@
+{
+  "formatVersion": 1,
+  "id": "the-birthday-surprise",
+  "title": "The Birthday Surprise",
+  "category": "holidays",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "planner",
+      "part": "the party planner who keeps the secret",
+      "pick": "youngest",
+      "fallback": "a party planner named Confetti Carl",
+      "fallbackShort": "Confetti Carl"
+    },
+    {
+      "key": "star",
+      "part": "the birthday star who must not find out",
+      "pick": "oldest",
+      "fallback": "a birthday girl named Rosie",
+      "fallbackShort": "Rosie"
+    },
+    {
+      "key": "blabber",
+      "part": "the secret blabber who almost spoils everything",
+      "pick": "any",
+      "fallback": "a parrot named Chatterbox",
+      "fallbackShort": "Chatterbox"
+    },
+    {
+      "key": "baker",
+      "part": "the cake baker whose cake keeps going wrong",
+      "pick": "any",
+      "fallback": "a baker named Betty Butter",
+      "fallbackShort": "Betty Butter"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "cakeFlavor",
+      "type": "noun",
+      "core": true,
+      "example": "chocolate",
+      "examples": [
+        "strawberry",
+        "lemon"
+      ],
+      "asks": {
+        "young": "A kind of cake, like chocolate or lemon!",
+        "older": "A flavor of cake, the stranger the better."
+      }
+    },
+    {
+      "key": "shape",
+      "type": "noun",
+      "core": true,
+      "example": "dinosaur",
+      "examples": [
+        "rocket",
+        "castle"
+      ],
+      "asks": {
+        "young": "Something a cake could look like, like a castle!",
+        "older": "A shape for a very fancy birthday cake."
+      }
+    },
+    {
+      "key": "present",
+      "type": "noun",
+      "core": true,
+      "example": "skateboard",
+      "examples": [
+        "puppy",
+        "trampoline"
+      ],
+      "asks": {
+        "young": "A present you'd love to get!",
+        "older": "A birthday present that would be hard to hide."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "sprinkles",
+      "examples": [
+        "gummy worms",
+        "pretzels"
+      ],
+      "asks": {
+        "young": "Something to put on a cake, more than one!",
+        "older": "Something you could cover a melting cake with, more than one."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": true,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "excuse": [
+      "it was a very fancy hat day",
+      "the hats were for the sun",
+      "they had all joined a hat club"
+    ],
+    "reaction": [
+      "the candles blew themselves out",
+      "a balloon floated away with a sock tied to it",
+      "everyone started laughing at once"
+    ]
+  },
+  "story": [
+    "Everyone had a secret: today was a very special birthday for {cast.star}. The plan was a surprise party on the last day of {setup.tripName}.",
+    "{cast.planner} was in charge. \"Nobody say a word,\" whispered {cast.planner}. \"Especially not {cast.blabber}.\"",
+    "{cast.baker} was hiding the cake {setup.spot}. It was {a:word.cakeFlavor} cake shaped like {a:word.shape}.",
+    "Then {cast.blabber} said, \"I sure hope nobody is planning a party!\" So {cast.planner} pointed at {flavor.roadsideSights1} and said, \"Look over there!\"",
+    "Next, {cast.blabber} said, \"I wonder who is getting {a:word.present}?\" {cast.planner} had to {word.moveWord} {word.howWord} to change the subject.",
+    "Meanwhile the cake started to melt, so {cast.baker} covered it in {word.pluralThing} and hoped for the best.",
+    "At {setup.stop}, {cast.star} got suspicious. \"Why is everyone wearing party hats?\" Everyone said {pick.excuse}.",
+    "At last they reached {flavor.landmarks1}. The lights went out. Then everyone jumped up and shouted, \"{word.shoutWord}!\"",
+    "{cast.star} was so surprised that {pick.reaction}.",
+    "Everyone shared the cake and a plate of {flavor.foods1}, and {setup.everyone} sang happy birthday."
+  ]
+}

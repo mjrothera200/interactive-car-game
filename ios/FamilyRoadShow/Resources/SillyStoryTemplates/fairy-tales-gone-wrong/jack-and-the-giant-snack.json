@@ -1,0 +1,171 @@
+{
+  "formatVersion": 1,
+  "id": "jack-and-the-giant-snack",
+  "title": "Jack and the Giant Snack",
+  "category": "fairy-tales-gone-wrong",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "jack",
+      "part": "Jack, who trades the snacks for magic beans",
+      "pick": "youngest",
+      "fallback": "a boy named Jack",
+      "fallbackShort": "Jack"
+    },
+    {
+      "key": "giant",
+      "part": "the giant at the top, who is very hungry",
+      "pick": "oldest",
+      "fallback": "a giant named Big Gertrude",
+      "fallbackShort": "Big Gertrude"
+    },
+    {
+      "key": "seller",
+      "part": "the bean seller with a very good deal",
+      "pick": "any",
+      "fallback": "a bean seller named Shifty Sam",
+      "fallbackShort": "Shifty Sam"
+    },
+    {
+      "key": "grandma",
+      "part": "the one who tosses the beans away",
+      "pick": "any",
+      "fallback": "a grandma named Granny Rose",
+      "fallbackShort": "Granny Rose"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "sparkly",
+      "examples": [
+        "glowing",
+        "wiggly"
+      ],
+      "asks": {
+        "young": "What could magic beans look like? Sparkly or wiggly?",
+        "older": "A describing word for magic beans, like glowing or wiggly."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "cupcakes",
+      "examples": [
+        "socks",
+        "lollipops"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like lollipops!",
+        "older": "Something that would be funny to grow on a giant plant, more than one."
+      }
+    },
+    {
+      "key": "snack",
+      "type": "noun",
+      "core": true,
+      "example": "pretzel",
+      "examples": [
+        "donut",
+        "cookie"
+      ],
+      "asks": {
+        "young": "A snack, like a cookie or a donut!",
+        "older": "A snack that would be amazing if it were giant."
+      }
+    },
+    {
+      "key": "bigThing",
+      "type": "noun",
+      "core": true,
+      "example": "house",
+      "examples": [
+        "school bus",
+        "whale"
+      ],
+      "asks": {
+        "young": "Something really big, like a whale!",
+        "older": "Something enormous, like a school bus or a whale."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "castle": [
+      "cheese",
+      "pancakes",
+      "old birthday cake"
+    ]
+  },
+  "story": [
+    "Once upon a time, on the way to {setup.to}, {cast.jack} traded the whole snack bag for three magic beans.",
+    "The beans came from {cast.seller}, who said they were {word.adjective} beans, the best in the world.",
+    "\"Beans?\" cried {cast.grandma}. \"You traded our {word.food} for beans?\" And {cast.grandma} tossed them away, right at {setup.stop}.",
+    "By morning, a giant stalk had grown so tall that it went past {flavor.roadsideSights1} and into the clouds. Instead of leaves, it grew {word.pluralThing}.",
+    "{cast.jack} began to climb. On the way up, {cast.jack} met {flavor.animals1}, who was climbing too.",
+    "At the top was a castle made of {pick.castle}, and inside was {cast.giant}.",
+    "\"Fee, fi, fo, {word.shoutWord}!\" roared {cast.giant}.",
+    "{cast.jack} was ready to run, but {cast.giant} only wanted to share. On the table sat a giant {word.snack} as big as {a:word.bigThing}.",
+    "So {cast.jack} and {cast.giant} ate until they had to {word.moveWord} {word.howWord} back down the stalk.",
+    "And that is how {cast.jack} brought home the biggest snack in the world, and {setup.everyone} had snacks for the rest of {setup.tripName}."
+  ]
+}

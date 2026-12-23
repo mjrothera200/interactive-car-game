@@ -1,0 +1,190 @@
+{
+  "formatVersion": 1,
+  "id": "robot-talent-show",
+  "title": "The Robot Talent Show",
+  "category": "space-and-robots",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "judge",
+      "part": "the head judge who picks the winner",
+      "pick": "youngest",
+      "fallback": "a judge named Judge Gizmo",
+      "fallbackShort": "Judge Gizmo"
+    },
+    {
+      "key": "builder",
+      "part": "the robot builder who is sure their robot will win",
+      "pick": "oldest",
+      "fallback": "an inventor named Uncle Bolt",
+      "fallbackShort": "Uncle Bolt"
+    },
+    {
+      "key": "host",
+      "part": "the show host who keeps getting interrupted",
+      "pick": "any",
+      "fallback": "a host named Sparky Johnson",
+      "fallbackShort": "Sparky"
+    },
+    {
+      "key": "champion",
+      "part": "the surprise champion, who turns out to be a robot",
+      "pick": "any",
+      "fallback": "a shy robot named Tink",
+      "fallbackShort": "Tink"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "trick",
+      "type": "verb",
+      "core": true,
+      "example": "juggle",
+      "examples": [
+        "sing",
+        "skateboard"
+      ],
+      "asks": {
+        "young": "A trick, like juggle or sing!",
+        "older": "A verb, a trick a robot could do, like juggle or skateboard."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "toaster",
+      "examples": [
+        "bowling ball",
+        "watermelon"
+      ],
+      "asks": {
+        "young": "Something heavy, like a watermelon!",
+        "older": "Something heavy and hard to hold, like a bowling ball."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "jelly beans",
+      "examples": [
+        "bubbles",
+        "feathers"
+      ],
+      "asks": {
+        "young": "Some little things, more than one, like bubbles!",
+        "older": "Little things that could shoot out of a robot's ears."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "gold",
+      "examples": [
+        "purple",
+        "silver"
+      ],
+      "asks": {
+        "young": "Pick a color, like gold or silver!",
+        "older": "A color for a very shiny robot."
+      }
+    },
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": false,
+      "example": "beep",
+      "examples": [
+        "ding",
+        "honk"
+      ],
+      "asks": {
+        "young": "A noise a robot makes, like beep or ding!",
+        "older": "A noise a very old robot might make, like honk or ding."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "note": [
+      "Needs more glitter",
+      "Too much beeping",
+      "Please stop singing"
+    ],
+    "reveal": [
+      "Only on weekends!",
+      "I've been a robot this whole time!",
+      "Would you like a cookie?"
+    ]
+  },
+  "story": [
+    "The Robot Talent Show was the biggest event of {setup.tripName}, held right next to {flavor.landmarks1}.",
+    "\"Welcome!\" said {cast.host}. \"Our first robot can {word.trick} while holding {a:word.object}!\"",
+    "{cast.builder} clapped proudly. Then the robot sneezed, and {word.pluralThing} shot out of its ears.",
+    "The second robot was built to fold laundry. It folded {cast.host} instead.",
+    "The third robot only sang about {flavor.roadsideSights1}, very loudly, for ten minutes.",
+    "{cast.judge} wrote a note: {pick.note}.",
+    "Then a new contestant walked onstage: {cast.champion}. Nobody even knew {cast.champion} had signed up.",
+    "{cast.champion} began to {word.moveWord} {word.howWord}, then turned {word.color} and said, \"{word.sound}.\"",
+    "\"Wait,\" said {cast.judge}. \"Are you a robot?\" And {cast.champion} smiled and said, \"{pick.reveal}\"",
+    "{cast.judge} gave {cast.champion} the grand prize, a trophy full of {word.food}, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

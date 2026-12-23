@@ -1,0 +1,190 @@
+{
+  "formatVersion": 1,
+  "id": "fireworks-fiasco",
+  "title": "The Fireworks Fiasco",
+  "category": "holidays",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "director",
+      "part": "the show director who saves the big finale",
+      "pick": "youngest",
+      "fallback": "a show director named Sparkle Sue",
+      "fallbackShort": "Sparkle Sue"
+    },
+    {
+      "key": "maker",
+      "part": "the firework maker who mixed everything up",
+      "pick": "oldest",
+      "fallback": "a firework maker named Professor Boom",
+      "fallbackShort": "Professor Boom"
+    },
+    {
+      "key": "safety",
+      "part": "the safety captain who keeps saying stand back",
+      "pick": "any",
+      "fallback": "a safety captain named Captain Careful",
+      "fallbackShort": "Captain Careful"
+    },
+    {
+      "key": "neighbor",
+      "part": "the neighbor who ends up running from a firework",
+      "pick": "any",
+      "fallback": "a neighbor named Mister Fumble",
+      "fallbackShort": "Mister Fumble"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "fire extinguisher",
+      "examples": [
+        "bucket",
+        "umbrella"
+      ],
+      "asks": {
+        "young": "Something to carry, like a bucket!",
+        "older": "Something a safety captain would carry, like a bucket."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "glowing green",
+      "examples": [
+        "purple",
+        "gold"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or gold!",
+        "older": "A color for fireworks, the brighter the better."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "rubber ducks",
+      "examples": [
+        "tacos",
+        "kittens"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like tacos!",
+        "older": "Things that would be funny to see in the sky, more than one."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "elephant",
+      "examples": [
+        "octopus",
+        "giraffe"
+      ],
+      "asks": {
+        "young": "Give me an animal, like a giraffe!",
+        "older": "An animal that would look great made out of fireworks."
+      }
+    },
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": false,
+      "example": "kaboom",
+      "examples": [
+        "pop",
+        "boom"
+      ],
+      "asks": {
+        "young": "A loud noise, like pop or boom!",
+        "older": "A loud noise, like pop or boom."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "recipe": [
+      "pancakes",
+      "a birthday cake",
+      "a pot of soup"
+    ],
+    "finale": [
+      "a giant smiling face",
+      "a dancing hot dog",
+      "a picture of everyone on the trip"
+    ]
+  },
+  "story": [
+    "The biggest summer party of {setup.tripName} was happening at {flavor.landmarks1}, and everyone was waiting for the fireworks.",
+    "\"Stand back!\" said {cast.safety}, wearing a helmet and holding {a:word.object}.",
+    "{cast.maker} lit the first one. Instead of stars, the sky filled with {word.color} {word.pluralThing}.",
+    "The second one made a giant picture of {a:word.animal}, which seemed to wave at {flavor.animals1}.",
+    "The third one went \"{word.sound}!\" and rained {word.food} on {setup.everyone}.",
+    "\"I may have mixed them up,\" said {cast.maker}. \"I used the recipe for {pick.recipe}.\"",
+    "One firework chased {cast.neighbor} past {flavor.roadsideSights1} and back, and {cast.neighbor} had to {word.moveWord} {word.howWord} to stay ahead of it.",
+    "Only {cast.director} stayed calm. \"Save the best for last,\" said {cast.director}, and lit the final one.",
+    "It made the biggest shape of all: {pick.finale}.",
+    "The crowd went wild, and everyone shouted, \"{word.shoutWord}!\" And that is how {cast.director} saved the Fireworks Fiasco of {setup.tripName}."
+  ]
+}

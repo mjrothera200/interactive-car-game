@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "reindeer-take-a-day-off",
+  "title": "The Reindeer Take a Day Off",
+  "category": "holidays",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "finder",
+      "part": "the reindeer finder who saves the holidays",
+      "pick": "youngest",
+      "fallback": "a girl named Holly who can find anything",
+      "fallbackShort": "Holly"
+    },
+    {
+      "key": "santa",
+      "part": "Santa, who has never been this worried",
+      "pick": "oldest",
+      "fallback": "Santa in his summer shorts",
+      "fallbackShort": "Santa"
+    },
+    {
+      "key": "elf",
+      "part": "the head elf with a clipboard and a plan",
+      "pick": "any",
+      "fallback": "an elf named Jingle with a very long list",
+      "fallbackShort": "Jingle"
+    },
+    {
+      "key": "reindeer",
+      "part": "the lead reindeer, who planned the whole day off",
+      "pick": "any",
+      "fallback": "a reindeer named Sprinkles",
+      "fallbackShort": "Sprinkles"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "candy canes",
+      "examples": [
+        "mittens",
+        "jingle bells"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like mittens!",
+        "older": "Something you'd find in a holiday stocking, more than one."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "green",
+      "examples": [
+        "purple",
+        "gold"
+      ],
+      "asks": {
+        "young": "Pick a color, like green or gold!",
+        "older": "A color for a very fancy scarf."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "grumpy",
+      "examples": [
+        "wobbly",
+        "fancy"
+      ],
+      "asks": {
+        "young": "How does a snowman look? Like grumpy or wobbly?",
+        "older": "A describing word for a snowman, like wobbly or fancy."
+      }
+    },
+    {
+      "key": "hat",
+      "type": "noun",
+      "core": true,
+      "example": "top hat",
+      "examples": [
+        "crown",
+        "baseball cap"
+      ],
+      "asks": {
+        "young": "Something to wear on your head, like a crown!",
+        "older": "A hat, the sillier the better."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "cookies",
+      "examples": [
+        "pancakes",
+        "carrots"
+      ],
+      "asks": {
+        "young": "A yummy food, like cookies or pancakes!",
+        "older": "A food every reindeer secretly wants, like pancakes or carrots."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "snowballs",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or snowballs!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or snowballs."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "dance",
+      "examples": [
+        "wiggle",
+        "skip"
+      ],
+      "asks": {
+        "young": "A way to move, like skip or wiggle!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "happily",
+      "examples": [
+        "wildly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like slowly, or wildly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "activity": [
+      "having a sing-along with a family of ducks",
+      "learning to surf",
+      "trying every flavor of ice cream"
+    ],
+    "complaint": [
+      "We fly all night",
+      "We pull the sleigh every year",
+      "We never get a vacation"
+    ]
+  },
+  "story": [
+    "It was the busiest day of the year at the North Pole, and {cast.santa} had terrible news: the reindeer had taken a day off!",
+    "They had left a note. It said: Gone to {setup.to}. Back soon. Love, the reindeer.",
+    "\"We have to find them!\" said {cast.elf}, checking a very long clipboard. So {cast.santa} called the best reindeer finder in the world: {cast.finder}.",
+    "{cast.finder} spotted the first clue {setup.spot}: a pile of {word.pluralThing} and a tiny {word.color} scarf.",
+    "The trail went past {flavor.roadsideSights1} and {flavor.landmarks1}, where someone had left {a:word.adjective} snowman wearing {a:word.hat}.",
+    "At {setup.stop}, they found the reindeer at last. They were {pick.activity}.",
+    "\"{pick.complaint},\" said {cast.reindeer}, \"and nobody ever gives us {word.food}!\"",
+    "{cast.santa} thought about it. Then {cast.santa} put on sunglasses and began to {word.moveWord} {word.howWord}. \"Fine,\" said {cast.santa}. \"Everyone gets a day off!\"",
+    "So the elves, the reindeer and {cast.santa} shared a giant plate of {word.food} and a plate of {flavor.foods1}, and {setup.everyone} shouted, \"{word.shoutWord}!\"",
+    "And that is how {cast.finder} found the reindeer on {setup.tripName}."
+  ]
+}

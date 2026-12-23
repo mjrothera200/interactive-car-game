@@ -343,7 +343,8 @@ enum SillyStoryFlavorCheck {
         if kind == .activities, let first = words.first, !first.lowercased().hasSuffix("ing"),
            !canBecomeIng(phrase) { return "doesn't start with an -ing verb" }
         if [.animals, .souvenirs, .roadsideSights].contains(kind), let last = words.last,
-           danglingAdjectives.contains(last.lowercased()) {
+           danglingAdjectives.contains(last.lowercased()) || isDanglingAdverb(last.lowercased()) {
+            // "a brightly" left over from "A brightly colored, tropical flower pot".
             return "ends on a describing word"
         }
         if kind != .activities, words.dropFirst().contains(where: { sentenceVerbs.contains($0.lowercased()) }) {
@@ -384,6 +385,12 @@ enum SillyStoryFlavorCheck {
         "in", "on", "at", "across", "near", "from", "above", "over", "through", "into", "along", "by", "around", "under",
         "high", "low", "up", "down", "past", "beside", "behind", "toward", "towards"
     ]
+
+    /// An -ly word left at the end of an item ("a brightly"); nouns that end in -ly (a butterfly, a lily) are fine.
+    static func isDanglingAdverb(_ word: String) -> Bool {
+        guard word.hasSuffix("ly"), word.count > 4, !word.hasSuffix("fly") else { return false }
+        return !["lily", "jelly", "belly", "family", "holly", "trolley", "pally", "bully", "rally", "tally", "gully", "dolly"].contains(word)
+    }
 
     /// Describing words an item can't end on ("a small" left over from "a small, fluffy bird").
     static let danglingAdjectives: Set<String> = [

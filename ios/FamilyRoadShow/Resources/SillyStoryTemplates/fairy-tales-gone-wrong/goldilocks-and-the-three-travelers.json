@@ -1,0 +1,157 @@
+{
+  "formatVersion": 1,
+  "id": "goldilocks-and-the-three-travelers",
+  "title": "Goldilocks and the Three Travelers",
+  "category": "fairy-tales-gone-wrong",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "goldilocks",
+      "part": "Goldilocks, who tries everything until it's just right",
+      "pick": "youngest",
+      "fallback": "a girl named Goldilocks with very messy hair",
+      "fallbackShort": "Goldilocks"
+    },
+    {
+      "key": "papa",
+      "part": "the papa traveler, whose things are always too big",
+      "pick": "oldest",
+      "fallback": "a big bear named Papa Bear",
+      "fallbackShort": "Papa Bear"
+    },
+    {
+      "key": "mama",
+      "part": "the mama traveler, whose things are always too small",
+      "pick": "any",
+      "fallback": "a bear in sunglasses named Mama Bear",
+      "fallbackShort": "Mama Bear"
+    },
+    {
+      "key": "baby",
+      "part": "the baby traveler, whose things are just right",
+      "pick": "any",
+      "fallback": "a tiny bear named Baby Bear",
+      "fallbackShort": "Baby Bear"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "pancakes",
+        "chili"
+      ],
+      "asks": {
+        "young": "A food you love, like pancakes!",
+        "older": "A food you'd pack for a long day out."
+      }
+    },
+    {
+      "key": "tasteWord",
+      "type": "adjective",
+      "core": true,
+      "example": "spicy",
+      "examples": [
+        "crunchy",
+        "slimy"
+      ],
+      "asks": {
+        "young": "What can food be? Like crunchy or spicy?",
+        "older": "A describing word for food, like crunchy or slimy."
+      }
+    },
+    {
+      "key": "hat",
+      "type": "noun",
+      "core": true,
+      "example": "crown",
+      "examples": [
+        "cowboy hat",
+        "beanie"
+      ],
+      "asks": {
+        "young": "Something to wear on your head, like a crown!",
+        "older": "A hat, the fancier the better."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "rubber ducks",
+      "examples": [
+        "pinecones",
+        "marshmallows"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like rubber ducks!",
+        "older": "Something you'd find in a toy box, more than one."
+      }
+    },
+    {
+      "key": "softThing",
+      "type": "noun",
+      "core": true,
+      "example": "beanbag",
+      "examples": [
+        "sleeping bag",
+        "pillow"
+      ],
+      "asks": {
+        "young": "Something soft to sleep on!",
+        "older": "Something soft and comfy you could nap on."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "walrus",
+      "examples": [
+        "lion",
+        "bear"
+      ],
+      "asks": {
+        "young": "Give me a big animal, like a lion or a walrus!",
+        "older": "An animal that would snore really loudly."
+      }
+    },
+    {
+      "key": "tasteWord2",
+      "type": "adjective",
+      "core": false,
+      "example": "squishy",
+      "examples": [
+        "salty",
+        "sour"
+      ],
+      "asks": {
+        "young": "Another word for food, like salty or sour!",
+        "older": "Another describing word for food, like salty or squishy."
+      }
+    }
+  ],
+  "choices": {
+    "excuse": [
+      "I thought this was a hotel!",
+      "Your snacks were too good to resist!",
+      "I was just testing everything for you!"
+    ]
+  },
+  "story": [
+    "Once upon a time, three travelers set off for {setup.to}: {cast.papa}, {cast.mama} and {cast.baby}.",
+    "At {setup.stop}, they went to look at {flavor.roadsideSights1}. While they were gone, {cast.goldilocks} came along and found all their things {setup.spot}.",
+    "First, {cast.goldilocks} tried the snacks. {cast.papa}'s {word.food} was too {word.tasteWord}. {cast.mama}'s {word.food} was too {word.tasteWord2}. But {cast.baby}'s plate of {flavor.foods1} was just right, so {cast.goldilocks} ate it all.",
+    "Next came the hats. {cast.papa}'s {word.hat} was too big, {cast.mama}'s was too small, and {cast.baby}'s was just right.",
+    "Then {cast.goldilocks} needed a nap. A pile of {word.pluralThing} was too lumpy, and {flavor.souvenirs1} was too pointy, so {cast.goldilocks} curled up on {cast.baby}'s {word.softThing}, which was just right.",
+    "When the travelers came back, {cast.papa} said, \"Someone has been eating my {word.food}!\"",
+    "\"Someone has been wearing my hat!\" said {cast.mama}.",
+    "\"And someone is snoring like {a:word.animal}!\" cried {cast.baby}.",
+    "{cast.goldilocks} woke up, yawned, and said, \"{pick.excuse}\" Everyone laughed, and they all went to {flavor.landmarks1} together.",
+    "And that is how {cast.goldilocks} joined {setup.tripName}, and {setup.everyone} agreed it was just right."
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "the-vanishing-map",
+  "title": "The Vanishing Map",
+  "category": "mysteries",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "navigator",
+      "part": "the navigator who never gets lost",
+      "pick": "youngest",
+      "fallback": "an explorer named Pip",
+      "fallbackShort": "Pip"
+    },
+    {
+      "key": "prankster",
+      "part": "the prankster behind the notes, revealed at the end",
+      "pick": "oldest",
+      "fallback": "a giggling squirrel named Nutmeg",
+      "fallbackShort": "Nutmeg"
+    },
+    {
+      "key": "codeCracker",
+      "part": "the code cracker who reads every note out loud",
+      "pick": "any",
+      "fallback": "a librarian named Miss Page",
+      "fallbackShort": "Miss Page"
+    },
+    {
+      "key": "tourist",
+      "part": "the suspicious tourist in a very big hat",
+      "pick": "any",
+      "fallback": "a tourist named Gerald",
+      "fallbackShort": "Gerald"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "flamingo",
+      "examples": [
+        "walrus",
+        "beaver"
+      ],
+      "asks": {
+        "young": "Give me an animal, like a walrus or a beaver!",
+        "older": "An animal with a very funny walk."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "purple",
+      "examples": [
+        "silver",
+        "orange"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or orange!",
+        "older": "A color for a jacket nobody else would wear."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "paper clips",
+      "examples": [
+        "jelly beans",
+        "marshmallows"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like jelly beans!",
+        "older": "Small things you could make a big pile of, like paper clips."
+      }
+    },
+    {
+      "key": "hidingPlace",
+      "type": "place",
+      "core": true,
+      "example": "cookie jar",
+      "examples": [
+        "sock drawer",
+        "sandbox"
+      ],
+      "asks": {
+        "young": "A good place to hide something!",
+        "older": "A sneaky place to hide a map, like a sock drawer."
+      }
+    },
+    {
+      "key": "favoriteFood",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "excuse": [
+      "I just wanted everyone to see the sights!",
+      "Treasure hunts are more fun than maps!",
+      "The map looked bored!"
+    ],
+    "drawing": [
+      "a smiley face with a mustache",
+      "a treasure chest full of snacks",
+      "a very good picture of a duck"
+    ]
+  },
+  "story": [
+    "Just before everyone left for {setup.to}, the map disappeared. In its place was a note.",
+    "{cast.codeCracker} read it out loud: \"If you want your map, look where the {word.animal} sleeps.\"",
+    "Everyone looked at {cast.tourist}, who was wearing a very big hat and a very {word.color} jacket. \"Don't look at me,\" said {cast.tourist}.",
+    "{cast.navigator} found the next note {setup.spot}, tucked under a pile of {word.pluralThing}. It said: Go past {flavor.roadsideSights1} and count to ten.",
+    "So they did, and the next note was waiting at {flavor.landmarks1}. It said: Now {word.moveWord} {word.howWord} like {a:word.animal}.",
+    "\"This is getting silly,\" said {cast.tourist}, doing it anyway.",
+    "The last note led to the {word.hidingPlace} at {setup.stop}. Inside was the map, wrapped around a plate of {flavor.foods1}.",
+    "And sitting next to it, giggling, was {cast.prankster}. \"{pick.excuse}\" said {cast.prankster}.",
+    "{cast.navigator} unfolded the map. On the back, someone had drawn {pick.drawing}.",
+    "So when they reached {setup.to}, everyone shared a heaping pile of {word.favoriteFood}, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

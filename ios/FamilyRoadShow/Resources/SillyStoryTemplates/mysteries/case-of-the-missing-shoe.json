@@ -1,0 +1,196 @@
+{
+  "formatVersion": 1,
+  "id": "case-of-the-missing-shoe",
+  "title": "The Case of the Missing Shoe",
+  "category": "mysteries",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "detective",
+      "part": "the detective who finds the shoe and gets the big moments",
+      "pick": "youngest",
+      "fallback": "a wise old dog named Inspector Waffles",
+      "fallbackShort": "Inspector Waffles"
+    },
+    {
+      "key": "culprit",
+      "part": "the shoe taker, revealed in the twist",
+      "pick": "oldest",
+      "fallback": "a goat in a fancy hat",
+      "fallbackShort": "the goat"
+    },
+    {
+      "key": "victim",
+      "part": "the one with only one shoe, hopping everywhere",
+      "pick": "any",
+      "fallback": "a ballerina named Tina",
+      "fallbackShort": "Tina"
+    },
+    {
+      "key": "neighbor",
+      "part": "the nosy neighbor with a new theory every minute",
+      "pick": "any",
+      "fallback": "Doris, a neighbor with very big binoculars",
+      "fallbackShort": "Doris"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "purple",
+      "examples": [
+        "green",
+        "orange"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or green!",
+        "older": "A color for a very fancy shoe."
+      }
+    },
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "squeak",
+      "examples": [
+        "honk",
+        "beep"
+      ],
+      "asks": {
+        "young": "A funny noise, like honk or beep!",
+        "older": "A sound a very silly shoe might make, like squeak or honk."
+      }
+    },
+    {
+      "key": "smellyThing",
+      "type": "noun",
+      "core": true,
+      "example": "old cheese",
+      "examples": [
+        "onions",
+        "wet socks"
+      ],
+      "asks": {
+        "young": "Something really smelly, like onions!",
+        "older": "Something that smells terrible, like onions or old cheese."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "kangaroo",
+      "examples": [
+        "chicken",
+        "octopus"
+      ],
+      "asks": {
+        "young": "Give me an animal, like a chicken or an octopus!",
+        "older": "An animal that would be great at hiding."
+      }
+    },
+    {
+      "key": "hidingSpot",
+      "type": "place",
+      "core": true,
+      "example": "mailbox",
+      "examples": [
+        "flower pot",
+        "lunch box"
+      ],
+      "asks": {
+        "young": "A place to hide something small!",
+        "older": "A strange place to hide a shoe, the stranger the better."
+      }
+    },
+    {
+      "key": "favoriteFood",
+      "type": "noun",
+      "core": true,
+      "example": "pizza",
+      "examples": [
+        "popcorn",
+        "waffles"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or waffles!",
+        "older": "A food you could eat every day, like pizza or waffles."
+      }
+    },
+    {
+      "key": "clothing",
+      "type": "noun",
+      "core": false,
+      "example": "bow tie",
+      "examples": [
+        "cape",
+        "scarf"
+      ],
+      "asks": {
+        "young": "Something to wear!",
+        "older": "Something to wear that doesn't belong on a foot."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move your feet."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "clue": [
+      "a trail of glitter",
+      "one muddy footprint",
+      "a tiny thank you note",
+      "a single shoelace tied in a bow"
+    ],
+    "wrongTheory": [
+      "a pirate who needed a new boat",
+      "a squirrel looking for a sleeping bag",
+      "the moon, which had been acting strange all day"
+    ],
+    "reason": [
+      "a very small bird who needed a boat",
+      "a tiny flower garden",
+      "a brand new shoe museum"
+    ]
+  },
+  "story": [
+    "On the way to {setup.to}, {cast.victim} looked down and gasped. One shoe was missing!",
+    "{cast.detective} took the case at once. The only clue {setup.spot} was {pick.clue}.",
+    "\"I know who did it,\" said {cast.neighbor}. \"It was {pick.wrongTheory}!\" It was not.",
+    "Meanwhile, {cast.victim} had to {word.moveWord} {word.howWord} everywhere, wearing one {word.color} shoe and one {word.clothing}.",
+    "Then {cast.detective} heard a strange sound: \"{word.sound}!\" It came from somewhere past {flavor.roadsideSights1}.",
+    "The trail led past {flavor.animals1}, a smell like {word.smellyThing}, and {a:word.animal} who looked very innocent.",
+    "At last, inside the {word.hidingSpot} at {setup.stop}, there it was: the shoe, full of {word.favoriteFood}. And holding it was {cast.culprit}.",
+    "\"I can explain,\" said {cast.culprit}. The shoe was for {pick.reason}.",
+    "So when they reached {setup.to}, {cast.victim} wore both shoes proudly, and they all shared a plate of {flavor.foods1} at {flavor.landmarks1}. Then {setup.everyone} shouted, \"{word.sound}!\"",
+    "And that is how the Case of the Missing Shoe of {setup.tripName} was closed."
+  ]
+}

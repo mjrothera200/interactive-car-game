@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "runaway-goat",
+  "title": "The Runaway Goat",
+  "category": "animals",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "wrangler",
+      "part": "the goat wrangler who finally catches the goat",
+      "pick": "youngest",
+      "fallback": "a cowgirl named Daisy",
+      "fallbackShort": "Daisy"
+    },
+    {
+      "key": "farmer",
+      "part": "the farmer who has been chasing this goat for years",
+      "pick": "oldest",
+      "fallback": "a farmer named Old MacGregor",
+      "fallbackShort": "Old MacGregor"
+    },
+    {
+      "key": "snackKeeper",
+      "part": "the snack keeper whose lunch the goat eats first",
+      "pick": "any",
+      "fallback": "a hot dog seller named Frankie",
+      "fallbackShort": "Frankie"
+    },
+    {
+      "key": "photographer",
+      "part": "the photographer who keeps missing the shot",
+      "pick": "any",
+      "fallback": "a photographer named Penny",
+      "fallbackShort": "Penny"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "stinky",
+      "examples": [
+        "fancy",
+        "wobbly"
+      ],
+      "asks": {
+        "young": "What could a goat be like? Stinky or fancy?",
+        "older": "A describing word for a smell, like stinky or fancy."
+      }
+    },
+    {
+      "key": "scarf",
+      "type": "noun",
+      "core": true,
+      "example": "bow tie",
+      "examples": [
+        "scarf",
+        "necklace"
+      ],
+      "asks": {
+        "young": "Something to wear around your neck!",
+        "older": "Something a goat might wear around its neck."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "umbrella",
+      "examples": [
+        "guitar",
+        "pillow"
+      ],
+      "asks": {
+        "young": "Something a goat might chew on!",
+        "older": "Something a goat should never eat, like a pillow."
+      }
+    },
+    {
+      "key": "place",
+      "type": "place",
+      "core": true,
+      "example": "bouncy castle",
+      "examples": [
+        "treehouse",
+        "picnic table"
+      ],
+      "asks": {
+        "young": "Something you can climb on top of!",
+        "older": "Something tall that a goat could climb, like a treehouse."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "goatName": [
+      "Gertrude",
+      "Mister Buttons",
+      "Captain Whiskers"
+    ],
+    "want": [
+      "to see the world",
+      "a vacation",
+      "a friend to share snacks with"
+    ]
+  },
+  "story": [
+    "Just after {setup.tripName} began, a goat named {pick.goatName} showed up {setup.spot} and refused to leave.",
+    "It had {a:word.adjective} smell, {a:word.scarf} around its neck, and a very big appetite.",
+    "First it ate a plate of {word.food} right out of the hands of {cast.snackKeeper}. Then it ate {a:word.object}. Then it tried to eat the camera that {cast.photographer} was holding.",
+    "\"Catch that goat!\" shouted {cast.farmer}, who had been chasing {pick.goatName} for years.",
+    "{cast.wrangler} chased it past {flavor.roadsideSights1} and {flavor.landmarks1}, where it stopped to sniff {flavor.animals1}.",
+    "At {setup.stop}, the goat climbed to the top of the {word.place} and would not come down.",
+    "{cast.photographer} tried to take a picture, but the goat began to {word.moveWord} {word.howWord}, and the picture came out blurry.",
+    "Then {cast.wrangler} had an idea: a plate of {flavor.foods1}, held up high. The goat came right down.",
+    "\"It turns out {pick.goatName} just wanted {pick.want},\" said {cast.farmer}.",
+    "So the goat came along for the rest of {setup.tripName}, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

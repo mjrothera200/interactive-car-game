@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "little-red-takes-a-detour",
+  "title": "Little Red Takes a Detour",
+  "category": "fairy-tales-gone-wrong",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "red",
+      "part": "Little Red, who takes the long way to Grandma's",
+      "pick": "youngest",
+      "fallback": "a girl named Little Red",
+      "fallbackShort": "Little Red"
+    },
+    {
+      "key": "wolf",
+      "part": "the very polite wolf",
+      "pick": "oldest",
+      "fallback": "a wolf named Mister Manners",
+      "fallbackShort": "Mister Manners"
+    },
+    {
+      "key": "grandma",
+      "part": "Grandma, who is not where anyone expects",
+      "pick": "any",
+      "fallback": "a grandma named Granny Pearl",
+      "fallbackShort": "Granny Pearl"
+    },
+    {
+      "key": "woodcutter",
+      "part": "the woodcutter who shows up at the wrong moment",
+      "pick": "any",
+      "fallback": "a woodcutter named Chip",
+      "fallbackShort": "Chip"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "cupcakes",
+      "examples": [
+        "muffins",
+        "apples"
+      ],
+      "asks": {
+        "young": "Something to put in a basket, more than one!",
+        "older": "Something you'd bring to Grandma, more than one."
+      }
+    },
+    {
+      "key": "clothing",
+      "type": "noun",
+      "core": true,
+      "example": "bow tie",
+      "examples": [
+        "top hat",
+        "raincoat"
+      ],
+      "asks": {
+        "young": "Something to wear, like a top hat!",
+        "older": "Something very fancy a wolf might wear."
+      }
+    },
+    {
+      "key": "bodyParts",
+      "type": "plural noun",
+      "core": true,
+      "example": "eyebrows",
+      "examples": [
+        "ears",
+        "feet"
+      ],
+      "asks": {
+        "young": "A body part, more than one, like ears!",
+        "older": "A body part, more than one, like eyebrows or feet."
+      }
+    },
+    {
+      "key": "activity",
+      "type": "verb-ing",
+      "core": true,
+      "example": "dancing",
+      "examples": [
+        "skateboarding",
+        "singing"
+      ],
+      "asks": {
+        "young": "Something fun to do, like dancing or singing!",
+        "older": "Something fun to do, like skateboarding or dancing."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fluffy",
+      "examples": [
+        "slippery",
+        "squeaky"
+      ],
+      "asks": {
+        "young": "What could a rug be like? Fluffy or squeaky?",
+        "older": "A describing word for a rug, like slippery or squeaky."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "surprise": [
+      "a very small trumpet",
+      "a birthday card that sang",
+      "one slightly squished banana"
+    ],
+    "better": [
+      "help you carry heavy things",
+      "give very good hugs",
+      "hear your favorite jokes"
+    ]
+  },
+  "story": [
+    "Once upon a time, {cast.red} set off to bring a basket to {cast.grandma}, who lived just past {setup.to}.",
+    "Inside the basket were {word.pluralThing}, a plate of {flavor.foods1} and {pick.surprise}.",
+    "But {cast.red} took a detour, past {flavor.roadsideSights1} and {flavor.landmarks1}, and had to {word.moveWord} {word.howWord} to get back on the path.",
+    "There, {setup.spot}, sat {cast.wolf}, wearing {a:word.clothing}.",
+    "\"Good afternoon,\" said {cast.wolf}, bowing very low. \"May I carry your basket?\"",
+    "\"What big {word.bodyParts} you have,\" said {cast.red}. \"All the better to {pick.better},\" said {cast.wolf}.",
+    "They walked together until they reached the house at {setup.stop}. But {cast.grandma} wasn't in bed. {cast.grandma} was {word.activity} on the roof.",
+    "Just then {cast.woodcutter} burst in, shouted, \"{word.shoutWord}!\" and tripped over {a:word.adjective} rug.",
+    "Everyone laughed so hard that they had to sit down. Then {cast.wolf} poured the tea.",
+    "And that is how {cast.red} took a detour on {setup.tripName}, and {setup.everyone} made a very polite new friend."
+  ]
+}

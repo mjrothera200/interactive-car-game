@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "pet-show-disaster",
+  "title": "The Pet Show Disaster",
+  "category": "animals",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "host",
+      "part": "the show host who keeps the show going no matter what",
+      "pick": "youngest",
+      "fallback": "a game show host named Rex Royale",
+      "fallbackShort": "Rex Royale"
+    },
+    {
+      "key": "starPet",
+      "part": "the surprise winner of the pet show",
+      "pick": "oldest",
+      "fallback": "a very old tortoise named Speedy",
+      "fallbackShort": "Speedy"
+    },
+    {
+      "key": "owner",
+      "part": "the proud pet owner whose pet won't do anything",
+      "pick": "any",
+      "fallback": "a dog trainer named Dottie",
+      "fallbackShort": "Dottie"
+    },
+    {
+      "key": "judge",
+      "part": "the very strict judge who hands out the prizes",
+      "pick": "any",
+      "fallback": "a judge named Lady Fluffington",
+      "fallbackShort": "Lady Fluffington"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fluffy",
+      "examples": [
+        "sparkly",
+        "grumpy"
+      ],
+      "asks": {
+        "young": "What could a pet look like? Fluffy or grumpy?",
+        "older": "A describing word for a pet, like sparkly or grumpy."
+      }
+    },
+    {
+      "key": "pet",
+      "type": "noun",
+      "core": true,
+      "example": "hamster",
+      "examples": [
+        "parrot",
+        "goldfish"
+      ],
+      "asks": {
+        "young": "A pet, like a hamster or a parrot!",
+        "older": "An animal that would make a funny pet."
+      }
+    },
+    {
+      "key": "trick",
+      "type": "verb",
+      "core": true,
+      "example": "juggle",
+      "examples": [
+        "sing",
+        "skateboard"
+      ],
+      "asks": {
+        "young": "A trick, like juggle or sing!",
+        "older": "A verb, a trick a pet could do, like juggle or skateboard."
+      }
+    },
+    {
+      "key": "treat",
+      "type": "plural noun",
+      "core": true,
+      "example": "meatballs",
+      "examples": [
+        "cookies",
+        "pickles"
+      ],
+      "asks": {
+        "young": "A food, more than one, like cookies!",
+        "older": "A food, more than one, that every animal would run for."
+      }
+    },
+    {
+      "key": "costume",
+      "type": "noun",
+      "core": true,
+      "example": "tuxedo",
+      "examples": [
+        "cape",
+        "tutu"
+      ],
+      "asks": {
+        "young": "Something to wear, like a cape!",
+        "older": "A costume for a pet, the fancier the better."
+      }
+    },
+    {
+      "key": "prizeThing",
+      "type": "noun",
+      "core": true,
+      "example": "banana",
+      "examples": [
+        "rubber duck",
+        "sock"
+      ],
+      "asks": {
+        "young": "Anything at all, like a sock or a banana!",
+        "older": "A thing that would make a very silly trophy."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "judgeSnack": [
+      "sandwich",
+      "birthday cake",
+      "very important pickle"
+    ],
+    "act": [
+      "did a perfect backflip",
+      "balanced twelve spoons on its nose",
+      "calmly sang the whole alphabet"
+    ]
+  },
+  "story": [
+    "The pet show was the biggest event of {setup.tripName}, and the stage was set up right next to {flavor.landmarks1}.",
+    "\"Welcome to the show!\" said {cast.host}. \"Our first act is {a:word.adjective} {word.pet} who can {word.trick}!\"",
+    "{cast.owner} stood proudly as the {word.pet} walked onstage, looked at the crowd, and fell asleep.",
+    "The second act was {flavor.animals1}, who came all the way from {flavor.roadsideSights1} just to eat the judge's {pick.judgeSnack}.",
+    "{cast.judge} was not pleased. \"Next!\" said {cast.judge}, writing something very long.",
+    "Then things got worse. Someone opened a bag of {word.treat}, and every animal in the show ran for it at once. {cast.host} had to {word.moveWord} {word.howWord} just to stay on the stage.",
+    "Just when it looked like the show was ruined, out came {cast.starPet}, wearing {a:word.costume}, and {pick.act}.",
+    "The crowd went wild, and {setup.everyone} cheered.",
+    "{cast.judge} handed {cast.starPet} the grand prize: a golden trophy shaped like {a:word.prizeThing}.",
+    "And that is how {cast.starPet} won the Pet Show Disaster of {setup.tripName}."
+  ]
+}

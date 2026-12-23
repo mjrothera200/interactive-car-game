@@ -1,0 +1,157 @@
+{
+  "formatVersion": 1,
+  "id": "three-little-pigs-hit-the-road",
+  "title": "The Three Little Pigs Hit the Road",
+  "category": "fairy-tales-gone-wrong",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "brickPig",
+      "part": "the third little pig, who builds with something sturdy",
+      "pick": "youngest",
+      "fallback": "a little pig named Penny",
+      "fallbackShort": "Penny"
+    },
+    {
+      "key": "wolf",
+      "part": "the big bad wolf, who is not as bad as everyone thinks",
+      "pick": "oldest",
+      "fallback": "a wolf named Big Barry",
+      "fallbackShort": "Big Barry"
+    },
+    {
+      "key": "strawPig",
+      "part": "the first little pig, who builds with something silly",
+      "pick": "any",
+      "fallback": "a little pig named Hamlet",
+      "fallbackShort": "Hamlet"
+    },
+    {
+      "key": "stickPig",
+      "part": "the second little pig, who builds with something even sillier",
+      "pick": "any",
+      "fallback": "a little pig named Sir Oinks",
+      "fallbackShort": "Sir Oinks"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "material1",
+      "type": "plural noun",
+      "core": true,
+      "example": "marshmallows",
+      "examples": [
+        "noodles",
+        "feathers"
+      ],
+      "asks": {
+        "young": "Something soft, more than one, like feathers!",
+        "older": "Something squishy, more than one, that would make a terrible house."
+      }
+    },
+    {
+      "key": "material2",
+      "type": "plural noun",
+      "core": true,
+      "example": "balloons",
+      "examples": [
+        "pillows",
+        "jelly beans"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like balloons!",
+        "older": "Something light, more than one, that would make an even worse house."
+      }
+    },
+    {
+      "key": "sturdyThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "bowling balls",
+      "examples": [
+        "rocks",
+        "dictionaries"
+      ],
+      "asks": {
+        "young": "Something heavy, more than one, like rocks!",
+        "older": "Something strong and heavy, more than one, like dictionaries."
+      }
+    },
+    {
+      "key": "bodyPart",
+      "type": "noun",
+      "core": true,
+      "example": "elbow",
+      "examples": [
+        "knee",
+        "nose"
+      ],
+      "asks": {
+        "young": "A body part, like a knee or a nose!",
+        "older": "A body part, like an elbow or a knee."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": true,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "want": [
+      "to borrow a bag of snacks",
+      "someone to play cards with",
+      "directions to the nearest pizza place"
+    ]
+  },
+  "story": [
+    "Once upon a time, three little pigs set off for {setup.to}: {cast.strawPig}, {cast.stickPig} and {cast.brickPig}.",
+    "At {setup.stop}, each pig built a little hut to rest in.",
+    "{cast.strawPig} built a hut out of {word.material1}. {cast.stickPig} built one out of {word.material2}. And {cast.brickPig} built one out of {word.sturdyThing}, which took all afternoon.",
+    "Along came {cast.wolf}, sniffing past {flavor.roadsideSights1}. \"Little pig, little pig, let me come in!\"",
+    "\"Not by the hair on my {word.bodyPart}!\" said {cast.strawPig}.",
+    "So {cast.wolf} huffed, and puffed, and blew the hut of {word.material1} all the way to {flavor.landmarks1}.",
+    "Then {cast.wolf} blew the hut of {word.material2} so hard that it landed right next to {flavor.animals1}.",
+    "But no matter how hard {cast.wolf} huffed, the hut of {word.sturdyThing} would not budge. Soon {cast.wolf} was so tired that all {cast.wolf} could do was {word.moveWord} {word.howWord}.",
+    "\"I wasn't trying to blow you away,\" said {cast.wolf}. \"I just wanted {pick.want}.\"",
+    "So the pigs invited {cast.wolf} in, and they all shared {word.food} and a plate of {flavor.foods1}. And that is how three little pigs made a new friend on {setup.tripName}."
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "formatVersion": 1,
+  "id": "haunted-pumpkin-patch",
+  "title": "The Haunted Pumpkin Patch",
+  "category": "holidays",
+  "minAge": 6,
+  "needs": [],
+  "cast": [
+    {
+      "key": "picker",
+      "part": "the brave pumpkin picker who isn't scared",
+      "pick": "youngest",
+      "fallback": "a girl named Autumn",
+      "fallbackShort": "Autumn"
+    },
+    {
+      "key": "ghost",
+      "part": "the ghost behind it all, unmasked in the twist",
+      "pick": "oldest",
+      "fallback": "a friendly ghost named Boo",
+      "fallbackShort": "Boo"
+    },
+    {
+      "key": "farmer",
+      "part": "the farmer who swears the pumpkins are haunted",
+      "pick": "any",
+      "fallback": "a farmer named Farmer Gourd",
+      "fallbackShort": "Farmer Gourd"
+    },
+    {
+      "key": "scarecrow",
+      "part": "the scarecrow who moves when nobody is looking",
+      "pick": "any",
+      "fallback": "a scarecrow named Patches",
+      "fallbackShort": "Patches"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "whisperWord",
+      "type": "noun",
+      "core": true,
+      "example": "pickles",
+      "examples": [
+        "socks",
+        "bananas"
+      ],
+      "asks": {
+        "young": "A funny word to whisper, like socks!",
+        "older": "Any word that would be funny to hear a pumpkin whisper."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "flashlight",
+      "examples": [
+        "broom",
+        "umbrella"
+      ],
+      "asks": {
+        "young": "Something to carry, like a broom!",
+        "older": "Something you'd carry into a dark pumpkin patch."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "wobbly",
+      "examples": [
+        "lumpy",
+        "enormous"
+      ],
+      "asks": {
+        "young": "What could a pumpkin look like? Lumpy or wobbly?",
+        "older": "A describing word for a pumpkin, like lumpy or enormous."
+      }
+    },
+    {
+      "key": "smell",
+      "type": "noun",
+      "core": true,
+      "example": "popcorn",
+      "examples": [
+        "old socks",
+        "cinnamon"
+      ],
+      "asks": {
+        "young": "Something with a strong smell, like popcorn!",
+        "older": "Something with a strong smell, good or bad."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "owl",
+      "examples": [
+        "cat",
+        "dinosaur"
+      ],
+      "asks": {
+        "young": "Give me an animal, like a cat or an owl!",
+        "older": "An animal that would make a great carved pumpkin."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": true,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "excuse": [
+      "I just wanted someone to play with!",
+      "I was practicing for the big costume party!",
+      "The pumpkins started it!"
+    ]
+  },
+  "story": [
+    "On {setup.tripName}, everyone stopped at a pumpkin patch near {setup.to}. \"Be careful,\" said {cast.farmer}. \"The pumpkins here are haunted.\"",
+    "Nobody believed it, until a pumpkin {setup.spot} whispered, \"{word.whisperWord}.\"",
+    "Then the pumpkins began to roll. They rolled past {flavor.roadsideSights1}, and one bounced right off {flavor.animals1}.",
+    "{cast.scarecrow} turned around slowly. \"It wasn't me,\" said {cast.scarecrow}, which was even worse.",
+    "{cast.picker} wasn't scared. {cast.picker} grabbed {a:word.object} and followed the biggest pumpkin, which was very {word.adjective} and smelled like {word.smell}.",
+    "It rolled all the way to {setup.stop}, where it stopped and began to {word.moveWord} {word.howWord}.",
+    "{cast.picker} lifted the pumpkin. Underneath was {cast.ghost}, wearing a white sheet with two eye holes and holding a plate of {flavor.foods1}.",
+    "\"{pick.excuse}\" said {cast.ghost}.",
+    "So everyone carved pumpkins together, and {cast.picker} carved one that looked just like {a:word.animal}.",
+    "And that is how {cast.picker} solved the mystery of the Haunted Pumpkin Patch, and {setup.everyone} whispered, \"{word.whisperWord}.\""
+  ]
+}

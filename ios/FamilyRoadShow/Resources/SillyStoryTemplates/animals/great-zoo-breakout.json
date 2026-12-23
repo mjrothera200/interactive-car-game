@@ -1,0 +1,190 @@
+{
+  "formatVersion": 1,
+  "id": "great-zoo-breakout",
+  "title": "The Great Zoo Breakout",
+  "category": "animals",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "zookeeper",
+      "part": "the zookeeper who saves the day",
+      "pick": "youngest",
+      "fallback": "a zookeeper named Zelda",
+      "fallbackShort": "Zelda"
+    },
+    {
+      "key": "ringleader",
+      "part": "the ringleader of the breakout, unmasked at the end",
+      "pick": "oldest",
+      "fallback": "a very clever monkey named Pickles",
+      "fallbackShort": "Pickles"
+    },
+    {
+      "key": "whisperer",
+      "part": "the animal whisperer who can talk to anything with fur",
+      "pick": "any",
+      "fallback": "a retired lion tamer named Sal",
+      "fallbackShort": "Sal"
+    },
+    {
+      "key": "tourist",
+      "part": "the worried tourist who keeps taking pictures",
+      "pick": "any",
+      "fallback": "a tourist named Bernard with three cameras",
+      "fallbackShort": "Bernard"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "crowdAnimals",
+      "type": "plural noun",
+      "core": true,
+      "example": "penguins",
+      "examples": [
+        "flamingos",
+        "monkeys"
+      ],
+      "asks": {
+        "young": "Some animals, more than one, like penguins!",
+        "older": "A kind of zoo animal, more than one, like flamingos or monkeys."
+      }
+    },
+    {
+      "key": "bigAnimal",
+      "type": "noun",
+      "core": true,
+      "example": "hippo",
+      "examples": [
+        "elephant",
+        "giraffe"
+      ],
+      "asks": {
+        "young": "A really big animal, like an elephant!",
+        "older": "The biggest animal you can think of."
+      }
+    },
+    {
+      "key": "hat",
+      "type": "noun",
+      "core": true,
+      "example": "crown",
+      "examples": [
+        "cowboy hat",
+        "shower cap"
+      ],
+      "asks": {
+        "young": "Something to wear on your head, like a crown!",
+        "older": "A hat, the sillier the better."
+      }
+    },
+    {
+      "key": "feeling",
+      "type": "adjective",
+      "core": true,
+      "example": "grumpy",
+      "examples": [
+        "sleepy",
+        "giggly"
+      ],
+      "asks": {
+        "young": "How do you feel in the morning? Like sleepy or grumpy?",
+        "older": "A describing word for how someone feels, like sleepy or giggly."
+      }
+    },
+    {
+      "key": "bait",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "meatballs",
+        "cupcakes"
+      ],
+      "asks": {
+        "young": "A food that would make anyone come running!",
+        "older": "A food so good that any animal would follow it anywhere."
+      }
+    },
+    {
+      "key": "instrument",
+      "type": "noun",
+      "core": true,
+      "example": "tuba",
+      "examples": [
+        "drum",
+        "trumpet"
+      ],
+      "asks": {
+        "young": "A musical instrument, like a drum!",
+        "older": "A musical instrument, the louder the better."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "dance",
+      "examples": [
+        "wiggle",
+        "spin"
+      ],
+      "asks": {
+        "young": "Something fun to do, like dance or spin!",
+        "older": "A verb, something fun to do, like spin or wiggle."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "gracefully",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    },
+    {
+      "key": "stopSpot",
+      "type": "place",
+      "core": false,
+      "example": "snack bar",
+      "examples": [
+        "gift shop",
+        "bathroom line"
+      ],
+      "asks": {
+        "young": "A spot at {setup.stop}.",
+        "older": "A spot at {setup.stop}, the weirder the better."
+      }
+    }
+  ],
+  "choices": {
+    "wish": [
+      "a vacation of their own",
+      "to see the world",
+      "one really good snack"
+    ],
+    "excuse": [
+      "I just wanted everyone to have fun!",
+      "I thought it was a field trip!",
+      "The animals voted, and I lost!"
+    ]
+  },
+  "story": [
+    "Just as everyone set off for {setup.to}, the news came in: every animal at the zoo had escaped!",
+    "{cast.zookeeper} jumped into action. There were {word.crowdAnimals} {setup.spot}, and {a:word.bigAnimal} wearing {a:word.hat} where the snacks used to be.",
+    "\"Stay calm,\" said {cast.tourist}, who was not calm at all and had already taken three hundred pictures.",
+    "{cast.whisperer} leaned close to the {word.bigAnimal} and listened. \"It says they all feel {word.feeling},\" {cast.whisperer} explained. \"They want {pick.wish}.\"",
+    "So the animals came along, past {flavor.roadsideSights1} and all the way to {flavor.landmarks1}. They even met {flavor.animals1}, who wanted to join in.",
+    "At {setup.stop}, the {word.bigAnimal} started to {word.moveWord} {word.howWord} right in front of the {word.stopSpot}.",
+    "{cast.zookeeper} had a plan. Out came a giant bowl of {word.bait} and a plate of {flavor.foods1}, and someone played the {word.instrument}.",
+    "One by one, the animals lined up. The last animal in line looked a little odd. Off came the fur suit. It was {cast.ringleader}!",
+    "\"{pick.excuse}\" said {cast.ringleader}. Everyone laughed, and {setup.everyone} cheered as the {word.crowdAnimals} took a bow.",
+    "And that is how the Great Zoo Breakout of {setup.tripName} was solved by {cast.zookeeper}."
+  ]
+}

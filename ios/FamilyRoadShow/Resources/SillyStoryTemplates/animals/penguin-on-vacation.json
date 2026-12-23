@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "penguin-on-vacation",
+  "title": "The Penguin on Vacation",
+  "category": "animals",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "buddy",
+      "part": "the travel buddy who takes care of the penguin",
+      "pick": "youngest",
+      "fallback": "a girl named Poppy",
+      "fallbackShort": "Poppy"
+    },
+    {
+      "key": "lifeguard",
+      "part": "the lifeguard who says penguins aren't allowed",
+      "pick": "oldest",
+      "fallback": "a lifeguard named Big Steve",
+      "fallbackShort": "Big Steve"
+    },
+    {
+      "key": "iceFinder",
+      "part": "the ice finder who keeps everyone cool",
+      "pick": "any",
+      "fallback": "an ice cream seller named Mister Frosty",
+      "fallbackShort": "Mister Frosty"
+    },
+    {
+      "key": "guide",
+      "part": "the tour guide who knows every penguin fact",
+      "pick": "any",
+      "fallback": "a tour guide named Professor Puffin",
+      "fallbackShort": "Professor Puffin"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "clothing",
+      "type": "noun",
+      "core": true,
+      "example": "sun hat",
+      "examples": [
+        "bow tie",
+        "cape"
+      ],
+      "asks": {
+        "young": "Something to wear, like a cape!",
+        "older": "Something a penguin would wear on vacation."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "boring",
+      "examples": [
+        "chilly",
+        "quiet"
+      ],
+      "asks": {
+        "young": "How might a place feel? Boring or chilly?",
+        "older": "A describing word for a place, like chilly or boring."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "juice boxes",
+      "examples": [
+        "fish sticks",
+        "ice cubes"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like ice cubes!",
+        "older": "Things you'd pack in a cooler, more than one."
+      }
+    },
+    {
+      "key": "coldThing",
+      "type": "noun",
+      "core": true,
+      "example": "snow cone",
+      "examples": [
+        "ice pop",
+        "milkshake"
+      ],
+      "asks": {
+        "young": "Something cold to eat, like a snow cone!",
+        "older": "Something cold that would cheer up a hot penguin."
+      }
+    },
+    {
+      "key": "favoriteFood",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "penguinName": [
+      "Pepper",
+      "Sir Waddles",
+      "Flipper"
+    ],
+    "melt": [
+      "sweat like a snowman in July",
+      "complain in a very dramatic voice",
+      "fan itself with a waffle"
+    ]
+  },
+  "story": [
+    "On the morning of {setup.tripName}, a penguin named {pick.penguinName} waddled up wearing {a:word.clothing} and holding a tiny suitcase.",
+    "\"I'm coming with you,\" it announced. \"I need a vacation. It's too {word.adjective} at the South Pole.\"",
+    "{cast.buddy} said yes right away. The only problem was that penguins need to stay cold.",
+    "So {cast.iceFinder} filled a cooler with ice, {word.pluralThing} and a plate of {flavor.foods1}, and the penguin sat in it {setup.spot}.",
+    "They went past {flavor.roadsideSights1}. The penguin waved at {flavor.animals1}, who did not wave back.",
+    "\"Penguins can't fly,\" said {cast.guide}, \"but they can {word.moveWord} {word.howWord}.\" The penguin proved it, right there at {setup.stop}.",
+    "Then the ice melted. The penguin got hot and began to {pick.melt}.",
+    "\"No penguins allowed!\" said {cast.lifeguard}, blowing a whistle. But the penguin looked so sad that {cast.lifeguard} handed it {a:word.coldThing}.",
+    "Finally they reached {setup.to}, and the penguin spent the whole day at {flavor.landmarks1}, eating {word.favoriteFood}.",
+    "And that is how {pick.penguinName} the penguin had the best vacation ever, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

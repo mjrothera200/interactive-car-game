@@ -26,6 +26,8 @@ struct SillyStoryPlayView: View {
     @State private var isSaving = false
     @FocusState private var fieldFocused: Bool
     @State private var secondsLeft = SillyStoryPlayView.wordTimerSeconds
+    /// Fits each word to its slot with the on-device model as soon as it's in (SillyStoryWordFitter).
+    @State private var fitting: SillyStoryWordFitting?
 
     private var slots: [SillyStoryTemplate.WordSlot] { template.slots(short: short) }
     private var askedOf: [String: Player] { template.wordAssignments(players, short: short) }
@@ -114,7 +116,13 @@ struct SillyStoryPlayView: View {
         }
         // A "Done" bar above the keyboard closes it.
         .keyboardDoneBar(isShown: fieldFocused)
-        .onAppear { fieldFocused = true }
+        .onAppear {
+            fieldFocused = true
+            if fitting == nil {
+                fitting = SillyStoryWordFitting(template: template, trip: trip, players: players, casting: casting,
+                                                askedOf: askedOf, short: short, picks: picks)
+            }
+        }
         // One countdown per word: restarts whenever the word changes (forward or back).
         .task(id: index) {
             guard timed, slot != nil else { return }
@@ -145,26 +153,32 @@ struct SillyStoryPlayView: View {
 
     private func next() {
         guard let slot, !cleaned.isEmpty, !isBlocked, !isSaving else { return }
-        words[slot.key] = cleaned
+        keep(cleaned, for: slot)
         advance()
     }
 
     /// The countdown ran out: keep what the player typed if it can be used, otherwise the host picks the example.
     private func timeUp() {
         guard let slot, !isSaving else { return }
-        words[slot.key] = (!cleaned.isEmpty && !isBlocked) ? cleaned : slot.example
+        keep((!cleaned.isEmpty && !isBlocked) ? cleaned : slot.example, for: slot)
         advance()
     }
 
     private func useExample() {
         guard let slot else { return }
-        words[slot.key] = slot.example
+        keep(slot.example, for: slot)
         advance()
+    }
+
+    /// Keeps the word and starts fitting it to its slot in the background (done by the next word, usually).
+    private func keep(_ word: String, for slot: SillyStoryTemplate.WordSlot) {
+        words[slot.key] = word
+        fitting?.fit(word, slotKey: slot.key, words: words)
     }
 
     private func previous() {
         guard index > 0 else { return }
-        if let slot, !cleaned.isEmpty, !isBlocked { words[slot.key] = cleaned }
+        if let slot, !cleaned.isEmpty, !isBlocked { keep(cleaned, for: slot) }
         index -= 1
         draft = words[slots[index].key] ?? ""
         fieldFocused = true
@@ -184,14 +198,17 @@ struct SillyStoryPlayView: View {
     private func finish() {
         isSaving = true
         fieldFocused = false
-        let flavor = trip.flatMap { flavorStore.current(for: $0) } ?? SillyStoryFlavor()
-        let renderer = SillyStoryRenderer(template: template, trip: trip, players: players, casting: casting, words: words,
-                                          askedOf: askedOf, picks: picks, flavor: flavor, short: short)
-        let rendering = renderer.render()
+        let fitting = self.fitting ?? SillyStoryWordFitting(template: template, trip: trip, players: players, casting: casting,
+                                                             askedOf: askedOf, short: short, picks: picks)
         Task {
-            let titled = await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: template, words: words))
+            // Any word still being fitted (usually none) is waited for, then the story is filled in.
+            let fittedWords = await fitting.finalWords(words)
+            let renderer = fitting.renderer(words: fittedWords)
+            let rendering = renderer.render()
+            let titled = await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: template, words: fittedWords))
             let export = renderer.exportText(rendering, note: "Played in text mode.",
-                                             sections: [("GAME TITLE", ["title: \(titled.title) [\(titled.source)]"] + titled.log)])
+                                             sections: [("WORD FITTING", fitting.logLines),
+                                                        ("GAME TITLE", ["title: \(titled.title) [\(titled.source)]"] + titled.log)])
             let game = SillyStoryGame.makeGame(template: template, trip: trip, players: players, casting: casting,
                                                rendering: rendering, markupExport: export, title: titled.title)
             appState.addGame(game)

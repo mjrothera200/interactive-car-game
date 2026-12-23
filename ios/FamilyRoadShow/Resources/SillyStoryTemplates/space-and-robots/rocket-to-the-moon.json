@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "rocket-to-the-moon",
+  "title": "The Rocket to the Moon",
+  "category": "space-and-robots",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "captain",
+      "part": "the rocket captain who flies everyone home",
+      "pick": "youngest",
+      "fallback": "a pilot named Captain Comet",
+      "fallbackShort": "Captain Comet"
+    },
+    {
+      "key": "missionControl",
+      "part": "mission control, giving very confusing directions",
+      "pick": "oldest",
+      "fallback": "a mission control expert named Hank",
+      "fallbackShort": "Hank"
+    },
+    {
+      "key": "cook",
+      "part": "the space cook whose food keeps floating away",
+      "pick": "any",
+      "fallback": "a chef named Chef Galaxy",
+      "fallbackShort": "Chef Galaxy"
+    },
+    {
+      "key": "moonResident",
+      "part": "the moon resident who has been very lonely",
+      "pick": "any",
+      "fallback": "a lonely moon man named Lunar Larry",
+      "fallbackShort": "Lunar Larry"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "polka dot",
+      "examples": [
+        "stinky",
+        "sparkly"
+      ],
+      "asks": {
+        "young": "What could a planet look like? Sparkly or stinky?",
+        "older": "A describing word for a very strange planet."
+      }
+    },
+    {
+      "key": "smallThing",
+      "type": "noun",
+      "core": true,
+      "example": "peanut",
+      "examples": [
+        "marble",
+        "button"
+      ],
+      "asks": {
+        "young": "Something really small, like a button!",
+        "older": "Something tiny, like a peanut or a marble."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "socks",
+      "examples": [
+        "crayons",
+        "spoons"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like spoons!",
+        "older": "Things that would look funny floating in space, more than one."
+      }
+    },
+    {
+      "key": "souvenir",
+      "type": "noun",
+      "core": true,
+      "example": "moon rock",
+      "examples": [
+        "telescope",
+        "space helmet"
+      ],
+      "asks": {
+        "young": "Something you'd bring home from the moon!",
+        "older": "A souvenir from the moon, the weirder the better."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "moonStuff": [
+      "cheese, just like everyone said",
+      "marshmallow fluff",
+      "old bubble gum"
+    ],
+    "direction": [
+      "Just follow the smell of pancakes.",
+      "Turn right at the big blue planet.",
+      "Ask a friendly comet for directions."
+    ]
+  },
+  "story": [
+    "Somewhere on the way to {setup.to}, {cast.captain} pressed the wrong button. Whoosh! Everyone {setup.spot} blasted off into space.",
+    "\"Mission control to rocket!\" crackled the radio. It was {cast.missionControl}. \"Turn left at the second star, then right at the {word.adjective} planet.\"",
+    "Out the window, {flavor.roadsideSights1} got smaller and smaller until it looked like {a:word.smallThing}.",
+    "{cast.cook} tried to make lunch, but in space everything floats. A plate of {word.food} drifted past, followed by a plate of {flavor.foods1} and a bunch of {word.pluralThing}.",
+    "At last they landed on the moon, which was made of {pick.moonStuff}.",
+    "There they met {cast.moonResident}, who said, \"Finally, visitors! Nobody ever visits.\"",
+    "Everyone showed {cast.moonResident} how to {word.moveWord} {word.howWord}. In return, they learned how to jump really, really high.",
+    "Then it was time to go home. \"How do we get back?\" asked {cast.captain}. \"Easy,\" said {cast.missionControl}. \"{pick.direction}\"",
+    "The rocket landed right at {setup.stop}, next to {flavor.animals1}, who looked very surprised.",
+    "Everyone brought home {a:word.souvenir} from the moon, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

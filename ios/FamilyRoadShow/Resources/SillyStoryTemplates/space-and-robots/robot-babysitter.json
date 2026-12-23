@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "robot-babysitter",
+  "title": "The Robot Babysitter",
+  "category": "space-and-robots",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "fixer",
+      "part": "the robot fixer who saves the day",
+      "pick": "youngest",
+      "fallback": "a tiny inventor named Professor Sprocket",
+      "fallbackShort": "Professor Sprocket"
+    },
+    {
+      "key": "inventor",
+      "part": "the inventor who built the robot and insists it works",
+      "pick": "oldest",
+      "fallback": "a scientist named Doctor Nova with wild hair",
+      "fallbackShort": "Doctor Nova"
+    },
+    {
+      "key": "ruleBreaker",
+      "part": "the rule breaker the robot keeps catching",
+      "pick": "any",
+      "fallback": "a sneaky cat named Mittens",
+      "fallbackShort": "Mittens"
+    },
+    {
+      "key": "helper",
+      "part": "the helper the robot keeps mixing up with the furniture",
+      "pick": "any",
+      "fallback": "a parrot named Captain Feathers",
+      "fallbackShort": "Captain Feathers"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "pickles",
+      "examples": [
+        "socks",
+        "balloons"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like socks!",
+        "older": "Something there should never be a rule against, more than one."
+      }
+    },
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "beep",
+      "examples": [
+        "honk",
+        "ding"
+      ],
+      "asks": {
+        "young": "A noise a robot makes, like beep or ding!",
+        "older": "A noise a very old robot might make, like honk or ding."
+      }
+    },
+    {
+      "key": "snack",
+      "type": "noun",
+      "core": true,
+      "example": "broccoli",
+      "examples": [
+        "pancakes",
+        "meatloaf"
+      ],
+      "asks": {
+        "young": "A food, like pancakes or broccoli!",
+        "older": "A food that should never be called dessert."
+      }
+    },
+    {
+      "key": "object",
+      "type": "noun",
+      "core": true,
+      "example": "toaster",
+      "examples": [
+        "lamp",
+        "vacuum"
+      ],
+      "asks": {
+        "young": "Something in a kitchen, like a toaster!",
+        "older": "Something you'd find in a house that plugs into the wall."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "purple",
+      "examples": [
+        "lime green",
+        "gold"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or gold!",
+        "older": "A color a robot should never turn."
+      }
+    },
+    {
+      "key": "feeling",
+      "type": "adjective",
+      "core": true,
+      "example": "happy",
+      "examples": [
+        "sleepy",
+        "silly"
+      ],
+      "asks": {
+        "young": "How do you feel today? Like happy or sleepy?",
+        "older": "A describing word for how someone feels, like sleepy or silly."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "spin",
+      "examples": [
+        "hop",
+        "wiggle"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or spin!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "wildly",
+      "examples": [
+        "slowly",
+        "proudly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like slowly, or wildly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "robotName": [
+      "Rusty",
+      "Sir Beeps a Lot",
+      "Model Number Nine"
+    ],
+    "newIdea": [
+      "a very nervous chicken",
+      "the queen of the moon",
+      "a giant talking waffle"
+    ]
+  },
+  "story": [
+    "Before {setup.tripName} began, {cast.inventor} unwrapped a brand new robot babysitter named {pick.robotName}. \"It's perfect,\" said {cast.inventor}. \"What could go wrong?\"",
+    "Everything. First, the robot announced the rules: no talking, no laughing, and absolutely no {word.pluralThing} {setup.spot}.",
+    "{cast.ruleBreaker} giggled once. Lights flashed, and the robot shouted, \"{word.sound}! Rule broken!\"",
+    "Then the robot made lunch. It served a plate of {word.snack} with {flavor.foods1} on top, and called it dessert.",
+    "It kept mixing up {cast.helper} with {a:word.object} and trying to plug them in.",
+    "Somewhere past {flavor.roadsideSights1}, the robot turned {word.color} and began to {word.moveWord} {word.howWord}.",
+    "\"It just needs an update,\" said {cast.inventor}, pressing every button at once. That made it worse. Now the robot thought it was {pick.newIdea}.",
+    "Only {cast.fixer} stayed calm. {cast.fixer} found the tiny switch behind its ear, the one that said Do Not Touch, and touched it.",
+    "The robot blinked, bowed, and said, \"Thank you. I feel {word.feeling} now.\" Then it carried everyone's bags all the way to {flavor.landmarks1}.",
+    "And that is how {cast.fixer} became the boss of the robot for the rest of {setup.tripName}."
+  ]
+}

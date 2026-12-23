@@ -1,0 +1,162 @@
+{
+  "formatVersion": 1,
+  "id": "the-dog-who-could-talk",
+  "title": "The Dog Who Could Talk",
+  "category": "animals",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "translator",
+      "part": "the dog translator, the only one the dog trusts",
+      "pick": "youngest",
+      "fallback": "a girl named Ruby",
+      "fallbackShort": "Ruby"
+    },
+    {
+      "key": "skeptic",
+      "part": "the skeptic who doesn't believe the dog can talk",
+      "pick": "oldest",
+      "fallback": "a man named Mister Grumbles",
+      "fallbackShort": "Mister Grumbles"
+    },
+    {
+      "key": "neighbor",
+      "part": "the neighbor the dog thinks is a squirrel",
+      "pick": "any",
+      "fallback": "a neighbor named Miss Pickett",
+      "fallbackShort": "Miss Pickett"
+    },
+    {
+      "key": "friend",
+      "part": "the friend who knew the dog's secret all along",
+      "pick": "any",
+      "fallback": "a cat named Whiskers",
+      "fallbackShort": "Whiskers"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "fluffy",
+      "examples": [
+        "squishy",
+        "golden"
+      ],
+      "asks": {
+        "young": "What could a pillow be? Fluffy or squishy?",
+        "older": "A describing word for a very fancy pillow."
+      }
+    },
+    {
+      "key": "drink",
+      "type": "noun",
+      "core": true,
+      "example": "milkshake",
+      "examples": [
+        "lemonade",
+        "hot chocolate"
+      ],
+      "asks": {
+        "young": "Something to drink, like lemonade!",
+        "older": "A drink a dog might order, like hot chocolate."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "buttons",
+      "examples": [
+        "seashells",
+        "rubber bands"
+      ],
+      "asks": {
+        "young": "Some little things, more than one, like buttons!",
+        "older": "Small things you could pay with if you had no money."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": true,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "dogName": [
+      "Biscuit",
+      "Sergeant Sniffles",
+      "Noodle"
+    ],
+    "secret": [
+      "it had been reading everyone's books",
+      "it was the real boss of the family",
+      "it could also speak French"
+    ]
+  },
+  "story": [
+    "Halfway through {setup.tripName}, the dog, {pick.dogName}, cleared its throat and said, \"Excuse me. Are we there yet?\"",
+    "Everyone froze. Only {cast.translator} answered. \"Not yet,\" said {cast.translator}. \"Do you need anything?\"",
+    "\"Yes,\" said the dog. \"I would like some {word.food}, a nap {setup.spot}, and {a:word.adjective} pillow.\"",
+    "\"Dogs can't talk,\" said {cast.skeptic}. The dog rolled its eyes.",
+    "From then on, the dog had an opinion about everything. It said {flavor.roadsideSights1} was boring, and that {flavor.animals1} was showing off.",
+    "It called {cast.neighbor} a very suspicious squirrel, and asked {cast.skeptic} to please stop humming.",
+    "At {setup.stop}, the dog ordered {a:word.drink} and paid with {word.pluralThing}.",
+    "Then the dog began to {word.moveWord} {word.howWord}, and announced its big secret: {pick.secret}.",
+    "\"I knew it,\" said {cast.friend}, who had known all along.",
+    "When they reached {setup.to}, the dog said one more thing: \"{word.shoutWord}!\" And {setup.everyone} said it too."
+  ]
+}

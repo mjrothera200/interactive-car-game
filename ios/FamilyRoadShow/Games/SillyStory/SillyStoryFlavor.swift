@@ -190,7 +190,7 @@ struct SillyStoryFlavor: Codable, Equatable {
     var askedAt: Date?
 
     /// Bumped whenever the questions or `SillyStoryFlavorCheck` change, so lists saved under the old rules are asked again.
-    static let checksVersion = 5
+    static let checksVersion = 7
 
     static func placesKey(for trip: Trip) -> String {
         "v\(checksVersion)|\(trip.kind.rawValue)|" + trip.from.trimmedText.lowercased() + "|" + trip.to.trimmedText.lowercased()

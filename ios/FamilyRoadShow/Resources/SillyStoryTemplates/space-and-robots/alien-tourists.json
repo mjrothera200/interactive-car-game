@@ -1,0 +1,171 @@
+{
+  "formatVersion": 1,
+  "id": "alien-tourists",
+  "title": "The Alien Tourists",
+  "category": "space-and-robots",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "guide",
+      "part": "the tour guide the aliens follow everywhere",
+      "pick": "youngest",
+      "fallback": "a park ranger named Ranger Rosie",
+      "fallbackShort": "Ranger Rosie"
+    },
+    {
+      "key": "captain",
+      "part": "the alien captain, who is confused by everything",
+      "pick": "oldest",
+      "fallback": "an alien captain named Blip",
+      "fallbackShort": "Blip"
+    },
+    {
+      "key": "alienKid",
+      "part": "the alien kid who wants to take everything home",
+      "pick": "any",
+      "fallback": "a tiny green alien named Pebble",
+      "fallbackShort": "Pebble"
+    },
+    {
+      "key": "expert",
+      "part": "the alien expert who has read every space book",
+      "pick": "any",
+      "fallback": "a scientist named Doctor Stella",
+      "fallbackShort": "Doctor Stella"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "pickles",
+      "examples": [
+        "sprinkles",
+        "jelly beans"
+      ],
+      "asks": {
+        "young": "Something to put on top of food, more than one!",
+        "older": "A topping nobody should ever put on food, more than one."
+      }
+    },
+    {
+      "key": "souvenirThing",
+      "type": "noun",
+      "core": true,
+      "example": "beach ball",
+      "examples": [
+        "rubber duck",
+        "snow globe"
+      ],
+      "asks": {
+        "young": "Something fun to buy at a gift shop!",
+        "older": "A souvenir an alien might want to take home."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "purple",
+      "examples": [
+        "lime green",
+        "gold"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or gold!",
+        "older": "A color a happy spaceship might turn."
+      }
+    },
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "beep",
+      "examples": [
+        "honk",
+        "ding"
+      ],
+      "asks": {
+        "young": "A funny noise, like beep or honk!",
+        "older": "A noise a spaceship might make, like ding or honk."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "souvenir": [
+      "one of every snack",
+      "a jar of sand",
+      "a very confused pigeon"
+    ]
+  },
+  "story": [
+    "Just before {setup.tripName}, a flying saucer landed {setup.spot}. Out climbed {cast.captain} and {cast.alienKid}, two very curious aliens.",
+    "\"Take us to your leader,\" said {cast.captain}. Everyone pointed at {cast.guide}.",
+    "So {cast.guide} showed them around. The aliens thought {flavor.roadsideSights1} was a spaceship, and they bowed to {flavor.animals1}.",
+    "\"They have never seen {word.food} before,\" explained {cast.expert}, as the aliens ate a whole plate of it and asked for {word.pluralThing} on top.",
+    "At {setup.stop}, {cast.alienKid} tried to buy {a:word.souvenirThing} with a handful of moon rocks.",
+    "Then {cast.captain} heard music and began to {word.moveWord} {word.howWord}. \"This is how we say hello on our planet,\" said {cast.captain}.",
+    "The flying saucer turned {word.color} with joy and went \"{word.sound}!\"",
+    "Before they left, the aliens packed up {pick.souvenir} to take home.",
+    "\"We will tell everyone on our planet about {setup.to},\" said {cast.captain}. \"Especially about {flavor.foods1}.\"",
+    "Then the saucer zoomed away, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "turkey-on-the-run",
+  "title": "The Turkey on the Run",
+  "category": "holidays",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "catcher",
+      "part": "the turkey catcher who comes up with a better idea",
+      "pick": "youngest",
+      "fallback": "a girl named Maple",
+      "fallbackShort": "Maple"
+    },
+    {
+      "key": "chef",
+      "part": "the chef who planned the big holiday dinner",
+      "pick": "oldest",
+      "fallback": "a chef named Chef Gravy",
+      "fallbackShort": "Chef Gravy"
+    },
+    {
+      "key": "guest",
+      "part": "the dinner guest who only came for the pie",
+      "pick": "any",
+      "fallback": "a cousin named Cousin Earl",
+      "fallbackShort": "Cousin Earl"
+    },
+    {
+      "key": "neighbor",
+      "part": "the neighbor who secretly helps the turkey hide",
+      "pick": "any",
+      "fallback": "a neighbor named Mister Potts",
+      "fallbackShort": "Mister Potts"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "feathers",
+      "examples": [
+        "corn kernels",
+        "acorns"
+      ],
+      "asks": {
+        "young": "Some little things, more than one, like acorns!",
+        "older": "Little things a turkey might drop, more than one."
+      }
+    },
+    {
+      "key": "disguise",
+      "type": "noun",
+      "core": true,
+      "example": "fake mustache",
+      "examples": [
+        "wig",
+        "cowboy hat"
+      ],
+      "asks": {
+        "young": "Something to wear as a disguise!",
+        "older": "Something a turkey might wear as a disguise."
+      }
+    },
+    {
+      "key": "animal",
+      "type": "noun",
+      "core": true,
+      "example": "flamingo",
+      "examples": [
+        "penguin",
+        "horse"
+      ],
+      "asks": {
+        "young": "Give me an animal, like a penguin or a horse!",
+        "older": "An animal a turkey could never pass for."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "silly",
+      "examples": [
+        "fancy",
+        "wiggly"
+      ],
+      "asks": {
+        "young": "What could a dance be like? Silly or fancy?",
+        "older": "A describing word for a dance, like fancy or wiggly."
+      }
+    },
+    {
+      "key": "trick",
+      "type": "verb",
+      "core": false,
+      "example": "juggle",
+      "examples": [
+        "sing",
+        "tap dance"
+      ],
+      "asks": {
+        "young": "A trick, like juggle or sing!",
+        "older": "A verb, a trick a turkey could do."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "turkeyName": [
+      "Gobbles",
+      "Sir Drumstick",
+      "Tom"
+    ],
+    "note": [
+      "Please make pizza",
+      "Back after dessert",
+      "Gone dancing"
+    ]
+  },
+  "story": [
+    "{cast.chef} was planning a giant holiday dinner for the end of {setup.tripName}. There was only one problem: the turkey, {pick.turkeyName}, had run away.",
+    "It had left a note {setup.spot}. The note said: {pick.note}.",
+    "\"After that turkey!\" said {cast.chef}. So {cast.catcher} set off, following a trail of {word.pluralThing}.",
+    "The turkey was spotted past {flavor.roadsideSights1}, wearing {a:word.disguise}.",
+    "Then it was seen at {flavor.landmarks1}, pretending to be {a:word.animal}. Nobody was fooled.",
+    "{cast.neighbor} was secretly helping it hide. \"What turkey?\" said {cast.neighbor}, standing in front of a very large lump with feathers.",
+    "At last, at {setup.stop}, {cast.catcher} found the turkey doing {a:word.adjective} dance with {flavor.animals1}.",
+    "\"Please don't make me dinner,\" said the turkey. \"I can {word.trick}!\" And it did, {word.howWord}.",
+    "{cast.guest}, who only came for the pie, had a great idea. \"Let's have {word.food} instead!\"",
+    "So the turkey came to dinner as a guest, everyone ate {word.food} and a plate of {flavor.foods1}, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

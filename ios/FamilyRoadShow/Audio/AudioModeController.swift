@@ -50,6 +50,8 @@ final class AudioModeController: ObservableObject {
     /// The bundled cover for the game being hosted (its category or game cover), shown faintly behind the host screen.
     var hostCoverName: String? { play?.template.coverName }
     private var playWords: [String: String] = [:]
+    /// Fits each word to its slot with the on-device model as soon as it's heard (SillyStoryWordFitter).
+    private var playFitting: SillyStoryWordFitting?
     private var playIndex = 0
     /// The turn call picked for each word ("OK Ava, it's your turn."), chosen when hosting starts.
     private var playTurnCalls: [String] = []
@@ -179,6 +181,7 @@ final class AudioModeController: ObservableObject {
         storyID = session.id
         play = session.play
         playWords = [:]
+        playFitting = nil
         playIndex = 0
         playRetries = 0
         hostPlayer = nil
@@ -482,6 +485,8 @@ final class AudioModeController: ObservableObject {
         if let trip = play.trip { SillyStoryFlavorStore.shared.prefetch(trip, template: play.template) }
         voice.setNarrationGenre(nil)
         playTurnCalls = SillyStoryAudioPlay.pickTurnCalls(count: play.slots.count)
+        playFitting = SillyStoryWordFitting(template: play.template, trip: play.trip, players: play.players,
+                                            casting: play.casting, askedOf: play.askedOf, short: play.short, picks: [:])
         voice.prerenderNarration(play.linesToPrepare(turnCalls: playTurnCalls))
         refreshNowPlayingInfo()
         // The theme opens the show, then sits softly under the host.
@@ -597,7 +602,10 @@ final class AudioModeController: ObservableObject {
 
     private func accept(_ word: String, saying line: String) {
         guard let play, play.slots.indices.contains(playIndex) else { return }
-        playWords[play.slots[playIndex].key] = word
+        let key = play.slots[playIndex].key
+        playWords[key] = word
+        // Fitted while the host says it back and asks the next player; done long before the story is filled in.
+        playFitting?.fit(word, slotKey: key, words: playWords)
         hostLastWord = word
         playRetries = 0
         playIndex += 1
@@ -608,25 +616,30 @@ final class AudioModeController: ObservableObject {
     private func finishHosting() {
         guard let play else { return }
         stopCountdown()
-        let flavor = play.trip.flatMap { SillyStoryFlavorStore.shared.current(for: $0) } ?? SillyStoryFlavor()
-        let renderer = SillyStoryRenderer(template: play.template, trip: play.trip, players: play.players,
-                                          casting: play.casting, words: playWords, askedOf: play.askedOf, picks: [:],
-                                          flavor: flavor, short: play.short)
-        let rendering = renderer.render()
+        let fitting = playFitting ?? SillyStoryWordFitting(template: play.template, trip: play.trip, players: play.players,
+                                                            casting: play.casting, askedOf: play.askedOf, short: play.short, picks: [:])
         let words = playWords
         let session = token
         voice.setShowThemeListening(false)
         hostAsk = SillyStoryAudioPlay.HostLine.allDone
-        // The model names the story while the host thanks everyone; then the game is saved under its own title.
-        let titling = Task { await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: play.template, words: words)) }
+        // While the host thanks everyone: any word still being fitted is waited for (usually none), the story is
+        // filled in and the model names it; then the game is saved under its own title.
+        let preparing = Task { @MainActor in
+            let fittedWords = await fitting.finalWords(words)
+            let renderer = fitting.renderer(words: fittedWords)
+            let rendering = renderer.render()
+            let titled = await GameTitleService.title(for: GameTitleService.sillyStoryRequest(story: SillyStoryGame.storyText(rendering), template: play.template, words: fittedWords))
+            return (renderer: renderer, rendering: rendering, titled: titled)
+        }
         voice.speak(SillyStoryAudioPlay.HostLine.allDone) { [self] in
             Task { @MainActor in
-                let titled = await titling.value
+                let (renderer, rendering, titled) = await preparing.value
                 guard self.isActive, self.token == session else { return }
-                let titleSection = (title: "GAME TITLE", lines: ["title: \(titled.title) [\(titled.source)]"] + titled.log)
+                let sections = [(title: "WORD FITTING", lines: fitting.logLines),
+                                (title: "GAME TITLE", lines: ["title: \(titled.title) [\(titled.source)]"] + titled.log)]
                 let game = SillyStoryGame.makeGame(template: play.template, trip: play.trip, players: play.players,
                                                    casting: play.casting, rendering: rendering,
-                                                   markupExport: renderer.exportText(rendering, note: "Played in Audio Mode.", sections: [titleSection]), title: titled.title)
+                                                   markupExport: renderer.exportText(rendering, note: "Played in Audio Mode.", sections: sections), title: titled.title)
                 self.appState.addGame(game)
                 self.storyID = game.id
                 self.currentChapterIndex = 0

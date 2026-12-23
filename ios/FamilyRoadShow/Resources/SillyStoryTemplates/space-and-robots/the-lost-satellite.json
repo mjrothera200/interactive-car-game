@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "the-lost-satellite",
+  "title": "The Lost Satellite",
+  "category": "space-and-robots",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "finder",
+      "part": "the finder who figures out what the satellite wants",
+      "pick": "youngest",
+      "fallback": "a junior astronaut named Skye",
+      "fallbackShort": "Skye"
+    },
+    {
+      "key": "scientist",
+      "part": "the scientist who uses lots of big words",
+      "pick": "oldest",
+      "fallback": "a scientist named Professor Quark",
+      "fallbackShort": "Professor Quark"
+    },
+    {
+      "key": "astronaut",
+      "part": "the astronaut who thinks the satellite is theirs",
+      "pick": "any",
+      "fallback": "an astronaut named Major Moonbeam",
+      "fallbackShort": "Major Moonbeam"
+    },
+    {
+      "key": "owner",
+      "part": "the satellite's real owner, revealed in the twist",
+      "pick": "any",
+      "fallback": "a space hamster named Nibbles",
+      "fallbackShort": "Nibbles"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "sound",
+      "type": "noun",
+      "core": true,
+      "example": "clunk",
+      "examples": [
+        "thud",
+        "boom"
+      ],
+      "asks": {
+        "young": "A loud noise, like boom or thud!",
+        "older": "The noise something heavy makes when it lands, like thud or clunk."
+      }
+    },
+    {
+      "key": "bigThing",
+      "type": "noun",
+      "core": true,
+      "example": "refrigerator",
+      "examples": [
+        "bathtub",
+        "school bus"
+      ],
+      "asks": {
+        "young": "Something big, like a bathtub!",
+        "older": "Something really big, like a school bus or a bathtub."
+      }
+    },
+    {
+      "key": "pluralThing",
+      "type": "plural noun",
+      "core": true,
+      "example": "rubber ducks",
+      "examples": [
+        "pinecones",
+        "balloons"
+      ],
+      "asks": {
+        "young": "Some things, more than one, like balloons!",
+        "older": "Things you could make a big pile of, more than one."
+      }
+    },
+    {
+      "key": "color",
+      "type": "adjective",
+      "core": true,
+      "example": "rainbow",
+      "examples": [
+        "purple",
+        "gold"
+      ],
+      "asks": {
+        "young": "Pick a color, like purple or gold!",
+        "older": "A color for blinking lights, like gold or purple."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "wrongGuess": [
+      "to be a toaster",
+      "a brand new hat",
+      "to go bowling"
+    ],
+    "oops": [
+      "eating a space sandwich",
+      "waving at my mom",
+      "taking a picture of the moon"
+    ]
+  },
+  "story": [
+    "On the second day of {setup.tripName}, something fell out of the sky and landed {setup.spot} with a loud \"{word.sound}!\"",
+    "It was a satellite, about the size of {a:word.bigThing}, and it would not stop beeping.",
+    "{cast.scientist} studied it carefully. \"It's sending a message,\" said {cast.scientist}. \"It wants {pick.wrongGuess}.\" It did not.",
+    "Then {cast.astronaut} came running. \"That looks like mine! I dropped one while I was {pick.oops}.\"",
+    "But the satellite rolled away, past {flavor.roadsideSights1} and {flavor.animals1}, beeping louder and louder.",
+    "{cast.finder} had to {word.moveWord} {word.howWord} to keep up, all the way to {flavor.landmarks1}.",
+    "There the satellite stopped next to a pile of {word.pluralThing} and flashed its {word.color} lights.",
+    "{cast.finder} listened closely and figured it out. The beeping meant: I am hungry for {word.food}.",
+    "Out from behind it hopped {cast.owner}, holding a plate of {flavor.foods1}. \"Sorry,\" said {cast.owner}. \"It's my satellite, and it gets grumpy when it skips lunch.\"",
+    "So everyone shared {word.food} with the satellite at {setup.stop}, and {setup.everyone} shouted, \"{word.shoutWord}!\""
+  ]
+}

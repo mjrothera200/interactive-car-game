@@ -126,7 +126,8 @@ struct SillyStoryRenderer {
                 }
                 metStandIns.insert(p.key)
             }
-            if p.withArticle, !Self.startsWithArticle(seg.text) { seg.text = Self.article(for: seg.text) + " " + seg.text }
+            // "some cheese" from word fitting (SillyStoryWordFitter) takes the place of a/an.
+            if p.withArticle, !Self.startsWithArticle(seg.text), !seg.text.lowercased().hasPrefix("some ") { seg.text = Self.article(for: seg.text) + " " + seg.text }
             // A value that starts a sentence starts with a capital ("A raccoon in a tiny trench coat gasped.").
             let before = segments.map(\.text).joined()
             if Self.startsSentence(after: before), let first = seg.text.first, first.isLowercase {

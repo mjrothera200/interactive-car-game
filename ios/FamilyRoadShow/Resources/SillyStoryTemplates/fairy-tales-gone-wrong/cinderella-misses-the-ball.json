@@ -1,0 +1,171 @@
+{
+  "formatVersion": 1,
+  "id": "cinderella-misses-the-ball",
+  "title": "Cinderella Misses the Ball",
+  "category": "fairy-tales-gone-wrong",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "cinderella",
+      "part": "Cinderella, who never quite makes it to the ball",
+      "pick": "youngest",
+      "fallback": "a girl named Cinderella",
+      "fallbackShort": "Cinderella"
+    },
+    {
+      "key": "godmother",
+      "part": "the fairy godmother, whose magic is a little rusty",
+      "pick": "oldest",
+      "fallback": "a fairy godmother named Aunt Twinkle",
+      "fallbackShort": "Aunt Twinkle"
+    },
+    {
+      "key": "prince",
+      "part": "the prince who brings the whole ball to Cinderella",
+      "pick": "any",
+      "fallback": "a prince named Prince Percival",
+      "fallbackShort": "Prince Percival"
+    },
+    {
+      "key": "stepsister",
+      "part": "the stepsister who laughs at the wrong time",
+      "pick": "any",
+      "fallback": "a stepsister named Gertie",
+      "fallbackShort": "Gertie"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "vehicle",
+      "type": "noun",
+      "core": true,
+      "example": "shopping cart",
+      "examples": [
+        "wheelbarrow",
+        "bathtub"
+      ],
+      "asks": {
+        "young": "Something you could ride in, like a wagon!",
+        "older": "Something you could ride in that is definitely not a coach."
+      }
+    },
+    {
+      "key": "shoes",
+      "type": "plural noun",
+      "core": true,
+      "example": "flippers",
+      "examples": [
+        "rain boots",
+        "bunny slippers"
+      ],
+      "asks": {
+        "young": "Something to wear on your feet!",
+        "older": "Silly shoes, more than one, like flippers."
+      }
+    },
+    {
+      "key": "adjective",
+      "type": "adjective",
+      "core": true,
+      "example": "sparkly",
+      "examples": [
+        "fuzzy",
+        "enormous"
+      ],
+      "asks": {
+        "young": "What could a dress look like? Sparkly or fuzzy?",
+        "older": "A describing word for clothes, like fuzzy or enormous."
+      }
+    },
+    {
+      "key": "clothing",
+      "type": "noun",
+      "core": true,
+      "example": "raincoat",
+      "examples": [
+        "bathrobe",
+        "sweater"
+      ],
+      "asks": {
+        "young": "Something to wear, like a sweater!",
+        "older": "Something to wear that is definitely not a ball gown."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "leftThing",
+      "type": "noun",
+      "core": true,
+      "example": "sock",
+      "examples": [
+        "sandwich",
+        "yo-yo"
+      ],
+      "asks": {
+        "young": "Anything at all, like a sock!",
+        "older": "Something silly to leave behind, like a sandwich."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "crown": [
+      "a very surprised frog",
+      "a bowl of noodles",
+      "a cowboy hat"
+    ]
+  },
+  "story": [
+    "Once upon a time, {cast.cinderella} really wanted to go to the royal ball, which was being held at {flavor.landmarks1}.",
+    "\"You shall go!\" said {cast.godmother}, waving a wand. But the magic was a little rusty. Instead of a coach, the pumpkin turned into {a:word.vehicle}.",
+    "Instead of glass slippers, {cast.cinderella} got a pair of {word.shoes}, and instead of a gown, {a:word.clothing} so {word.adjective} that the mice giggled.",
+    "{cast.stepsister} laughed. \"You'll never get there in that!\"",
+    "{cast.stepsister} was right. The {word.vehicle} broke down at {setup.stop}, next to {flavor.roadsideSights1}.",
+    "So {cast.cinderella} waited, and waited, and had to {word.moveWord} {word.howWord} just to stay warm.",
+    "Then music came from down the path. It was {cast.prince}, and behind {cast.prince} came the whole royal ball: the band, the dancers and a giant plate of {word.food}.",
+    "\"If you can't come to the ball,\" said {cast.prince}, \"the ball will come to you.\"",
+    "They danced until midnight, when everything turned back. The {word.vehicle} became a pumpkin again, and the royal crown became {pick.crown}.",
+    "Instead of a glass slipper, {cast.cinderella} left behind {a:word.leftThing}, and {setup.everyone} agreed it was the best ball ever."
+  ]
+}

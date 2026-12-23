@@ -114,7 +114,7 @@ enum KeepsakeLayouts {
         id: "postcard", name: "Postcard", blurb: "Greetings from your trip, with the story as the note on the back",
         systemImage: "envelope", size: CGSize(width: 900, height: 600),
         textNeed: .retold(KeepsakeRetelling(
-            instruction: "Write a postcard note about this story from {starring}, in three or four short sentences and under 70 words. Retell only the funniest moments in your own words, keep the characters' names, and write as \"we\". Answer with the note only.",
+            instruction: "Write a postcard note about this story from {starring}, in three or four short sentences and under 70 words. Retell only the funniest moments in your own words, keep the characters' names, and write as \"we\", never \"I\". Answer with the note only.",
             prefill: "Dear friends,",
             wordRange: 15...85,
             fallbackCharacters: 900)),

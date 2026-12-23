@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "who-ate-the-birthday-cake",
+  "title": "Who Ate the Birthday Cake?",
+  "category": "mysteries",
+  "minAge": 4,
+  "needs": [],
+  "cast": [
+    {
+      "key": "cakeGuard",
+      "part": "the cake guard who cracks the case",
+      "pick": "youngest",
+      "fallback": "a security guard named Officer Sprinkles",
+      "fallbackShort": "Officer Sprinkles"
+    },
+    {
+      "key": "suspect",
+      "part": "the crumb-covered cake eater, unmasked at the end",
+      "pick": "oldest",
+      "fallback": "a bulldog named Biscuit",
+      "fallbackShort": "Biscuit"
+    },
+    {
+      "key": "birthdayStar",
+      "part": "the birthday star who just wants some cake",
+      "pick": "any",
+      "fallback": "a birthday clown named Bubbles",
+      "fallbackShort": "Bubbles"
+    },
+    {
+      "key": "planner",
+      "part": "the party planner who blames everyone",
+      "pick": "any",
+      "fallback": "a party planner named Gloria",
+      "fallbackShort": "Gloria"
+    }
+  ],
+  "wordSlots": [
+    {
+      "key": "cakeFlavor",
+      "type": "noun",
+      "core": true,
+      "example": "chocolate",
+      "examples": [
+        "strawberry",
+        "banana"
+      ],
+      "asks": {
+        "young": "A kind of cake, like chocolate or strawberry!",
+        "older": "A flavor of cake, the stranger the better."
+      }
+    },
+    {
+      "key": "toppings",
+      "type": "plural noun",
+      "core": true,
+      "example": "gummy bears",
+      "examples": [
+        "sprinkles",
+        "cherries"
+      ],
+      "asks": {
+        "young": "Something to put on a cake, more than one!",
+        "older": "Something you'd put on top of a cake, more than one, like cherries."
+      }
+    },
+    {
+      "key": "bigThing",
+      "type": "noun",
+      "core": true,
+      "example": "beach ball",
+      "examples": [
+        "watermelon",
+        "bowling ball"
+      ],
+      "asks": {
+        "young": "Something big and round, like a beach ball!",
+        "older": "Something big and round, like a watermelon or a bowling ball."
+      }
+    },
+    {
+      "key": "present",
+      "type": "noun",
+      "core": true,
+      "example": "pogo stick",
+      "examples": [
+        "kite",
+        "yo-yo"
+      ],
+      "asks": {
+        "young": "A present you'd love to get!",
+        "older": "A birthday present that would be fun to unwrap."
+      }
+    },
+    {
+      "key": "food",
+      "type": "noun",
+      "core": true,
+      "example": "spaghetti",
+      "examples": [
+        "tacos",
+        "pizza"
+      ],
+      "asks": {
+        "young": "What's your favorite food? Like pizza or tacos!",
+        "older": "A food you could eat every day, like pizza or tacos."
+      }
+    },
+    {
+      "key": "shoutWord",
+      "type": "noun",
+      "core": true,
+      "example": "pancakes",
+      "examples": [
+        "bananas",
+        "fireworks"
+      ],
+      "asks": {
+        "young": "A fun word to shout, like bananas or pancakes!",
+        "older": "Any word that would be fun to shout really loud, like fireworks or pancakes."
+      }
+    },
+    {
+      "key": "moveWord",
+      "type": "verb",
+      "core": false,
+      "example": "wiggle",
+      "examples": [
+        "hop",
+        "stomp"
+      ],
+      "asks": {
+        "young": "A way to move, like hop or stomp!",
+        "older": "A verb, a way to move."
+      }
+    },
+    {
+      "key": "howWord",
+      "type": "adverb",
+      "core": false,
+      "example": "proudly",
+      "examples": [
+        "loudly",
+        "slowly"
+      ],
+      "asks": {
+        "young": "How would you do it? Like loudly, or slowly?",
+        "older": "A word for how you do something, like slowly or proudly."
+      }
+    }
+  ],
+  "choices": {
+    "wrongSuspect": [
+      "the clouds",
+      "a squirrel with a fork",
+      "that suspicious balloon"
+    ],
+    "excuse": [
+      "I was only checking if it was safe to eat!",
+      "It was calling my name!",
+      "I thought it was a very fancy hat!"
+    ]
+  },
+  "story": [
+    "Halfway through {setup.tripName}, it was time for a surprise party. The cake was {a:word.cakeFlavor} cake with {word.toppings} on top, hidden safely {setup.spot}.",
+    "But when {cast.birthdayStar} came to blow out the candles, there was a giant bite missing, about the size of {a:word.bigThing}.",
+    "\"Nobody move!\" said {cast.cakeGuard}, who had been guarding the cake the whole time, except for a very short nap.",
+    "\"It was you!\" cried {cast.planner}, pointing at everyone, one at a time. \"Or you! Or maybe it was {pick.wrongSuspect}!\"",
+    "{cast.cakeGuard} looked for clues. There was frosting on {flavor.roadsideSights1}, a trail of {word.toppings} leading past {flavor.animals1}, and one tiny fork at {setup.stop}.",
+    "Next to the fork was a present. Inside was {a:word.present} and a note that said: Sorry.",
+    "Then {cast.cakeGuard} spotted someone trying to {word.moveWord} {word.howWord} away, with frosting all over their face. It was {cast.suspect}!",
+    "\"{pick.excuse}\" said {cast.suspect}, still chewing.",
+    "Luckily, {cast.planner} had a backup plan: a heaping pile of {word.food} and a plate of {flavor.foods1}, with candles stuck in the top.",
+    "{cast.birthdayStar} blew out the candles, and {setup.everyone} sang so loudly that the last word came out as \"{word.shoutWord}!\""
+  ]
+}
