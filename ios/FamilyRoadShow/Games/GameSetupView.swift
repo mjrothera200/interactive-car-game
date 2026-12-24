@@ -5,7 +5,7 @@ import SwiftUI
 struct GameSetupView: View {
     let gameType: GameType
     /// Surprise Me: the latest trip, the first four players (the owner first) and a random shelf, straight to the spin.
-    var surprise: Bool = false
+    var surprise: SurpriseAudience? = nil
 
     private enum Step { case trip, players, category, play, reveal }
 
@@ -167,20 +167,19 @@ struct GameSetupView: View {
     /// while the library is small.
     private var canDrawAgain: Bool { selectedCategory != nil }
 
-    /// Surprise Me: fills in the trip, players (up to four, `GameSurprise.surprisePlayers`) and shelf and spins. With no
+    /// Surprise Me (Any Age or 13+): fills in the trip, players (up to four the audience admits,
+    /// `GameSurprise.surprisePlayers`) and a shelf for that audience, and spins. With no
     /// saved trip yet it makes the silly default trip (`GameSurprise.latestOrDefaultTrip`); with no shelf that has a story for these players, it stops on the category step.
     private func startSurprise() {
-        guard surprise, !didStartSurprise else { return }
+        guard let audience = surprise, !didStartSurprise else { return }
         didStartSurprise = true
         let trip = GameSurprise.latestOrDefaultTrip()
         selectedTripID = trip.id
         SillyStoryFlavorStore.shared.prefetch(trip)
-        let firstFour = GameSurprise.surprisePlayers()
+        let firstFour = GameSurprise.surprisePlayers(for: audience)
         selectedPlayerIDs = Set(firstFour.map(\.id))
         step = .category
-        let shelves = SillyStoryCategory.shelves(for: firstFour).filter {
-            !SillyStoryTemplateLibrary.shared.eligible(in: $0, players: firstFour).isEmpty
-        }
+        let shelves = SillyStoryAudioPlay.surpriseShelves(players: firstFour, audience: audience)
         guard let category = shelves.randomElement() else { return }
         selectedCategory = category
         // A beat after the screen is pushed, so the spin sheet isn't presented mid-navigation.

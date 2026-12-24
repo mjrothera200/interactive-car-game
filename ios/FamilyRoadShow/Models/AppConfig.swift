@@ -108,7 +108,7 @@ enum AppConfig {
     /// purpose — this is structured data meant to be collected across a
     /// whole session, not one-off request/response debugging. Flip to
     /// `true` for a data-collection session; leave `false` day to day.
-    static var logAIUsageCSV = true
+    static var logAIUsageCSV = false
 
     /// When `true`, every chained Responses-API story-generation call logs
     /// what OpenAI's prompt-cache diagnostics said about it — a `cache_hit`
@@ -227,7 +227,7 @@ enum AppConfig {
     /// their parts, each word and who gave it, each choice picked, every flavor list with its source, and (from step 9)
     /// every on-device model call with its answers and what the checks kept. Narration and sharing always use the
     /// clean text. ON while templates are being written; turn off before release.
-    static var sillyStoryMarkupMode = true
+    static var sillyStoryMarkupMode = false
 
     /// Development switch: ON draws a custom cover for every finished game without spending a pack credit (a credit is
     /// still spent when there is one). OFF (now) means a cover needs a credit from a Custom Cover Art and Keepsakes

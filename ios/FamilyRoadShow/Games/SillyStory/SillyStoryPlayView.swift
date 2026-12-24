@@ -39,9 +39,12 @@ struct SillyStoryPlayView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let slot {
+                // Pinned above the scroll view, so the keyboard can never push it off screen.
+                progress
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
                 ScrollView {
                     VStack(spacing: 18) {
-                        progress
                         // The player's picture on the left, the countdown on the right.
                         HStack(alignment: .center) {
                             if let player {
@@ -103,9 +106,6 @@ struct SillyStoryPlayView: View {
                                       systemImage: index == slots.count - 1 ? "book.fill" : "arrow.right", action: next)
                         .disabled(cleaned.isEmpty || isBlocked || isSaving)
                         .opacity(cleaned.isEmpty || isBlocked || isSaving ? 0.45 : 1)
-                    if index > 0 {
-                        SecondaryPillButton(title: "Previous word", systemImage: "arrow.left", action: previous)
-                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
@@ -123,7 +123,7 @@ struct SillyStoryPlayView: View {
                                                 askedOf: askedOf, short: short, picks: picks)
             }
         }
-        // One countdown per word: restarts whenever the word changes (forward or back).
+        // One countdown per word: restarts whenever the word changes.
         .task(id: index) {
             guard timed, slot != nil else { return }
             secondsLeft = Self.wordTimerSeconds
@@ -174,14 +174,6 @@ struct SillyStoryPlayView: View {
     private func keep(_ word: String, for slot: SillyStoryTemplate.WordSlot) {
         words[slot.key] = word
         fitting?.fit(word, slotKey: slot.key, words: words)
-    }
-
-    private func previous() {
-        guard index > 0 else { return }
-        if let slot, !cleaned.isEmpty, !isBlocked { keep(cleaned, for: slot) }
-        index -= 1
-        draft = words[slots[index].key] ?? ""
-        fieldFocused = true
     }
 
     private func advance() {

@@ -149,15 +149,22 @@ struct SillyStoryAudioPlay {
 // MARK: - Surprise Me, hands-free
 
 extension SillyStoryAudioPlay {
+    /// The shelves Surprise Me can use: the audience's shelves (kids' for Any Age, 13+ for 13+) that have a story for
+    /// these players. Also used by the phone's Surprise Me (`GameSetupView`).
+    @MainActor
+    static func surpriseShelves(players: [Player], audience: SurpriseAudience) -> [SillyStoryCategory] {
+        let library = SillyStoryTemplateLibrary.shared
+        return SillyStoryCategory.shelves(for: audience).filter { !library.eligible(in: $0, players: players).isEmpty }
+    }
+
     /// Silly Story's part of Surprise Me (`GameSurprise`): a random shelf with a story for these players (1 to 4; every
     /// template casts stand-ins in the parts left over) and a story not yet played on this trip when there is one. Word
     /// Countdown Timer on (the microphone can't stay open for ever); a full game, not a quick one. Nil when no story
     /// fits these players.
     @MainActor
-    static func surprise(trip: Trip, players: [Player], savedGames: [RoadGame]) -> SillyStoryAudioPlay? {
+    static func surprise(trip: Trip, players: [Player], audience: SurpriseAudience, savedGames: [RoadGame]) -> SillyStoryAudioPlay? {
         let library = SillyStoryTemplateLibrary.shared
-        let shelves = SillyStoryCategory.shelves(for: players).filter { !library.eligible(in: $0, players: players).isEmpty }
-        guard let shelf = shelves.randomElement() else { return nil }
+        guard let shelf = surpriseShelves(players: players, audience: audience).randomElement() else { return nil }
         let played = Set(savedGames.filter { $0.tripID == trip.id }.compactMap(\.templateID))
         guard let template = library.draw(in: shelf, players: players, playedOnTrip: played) else { return nil }
         SillyStoryFlavorStore.shared.prefetch(trip, template: template)

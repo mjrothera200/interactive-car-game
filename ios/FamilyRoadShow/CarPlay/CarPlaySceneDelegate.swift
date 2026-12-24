@@ -11,7 +11,7 @@ extension Notification.Name {
 /// The CarPlay screen (an audio app, `com.apple.developer.carplay-audio`). Everything on it is Apple's own templates:
 /// one list of saved games and the system Now Playing screen. No custom screens.
 ///
-///   My Games:     "Surprise Me" on top: a new round of a random entitled game on the latest trip, hosted by voice
+///   My Games:     "Surprise Me Any Age" / "Surprise Me 13+" on top: a new round of a random entitled game on the latest trip, hosted by voice
 ///                 (`GameSurprise`; nothing to read or type in the car). Then up to 11 saved games, newest first
 ///                 (cover, title, "Silly Story · trip name"); one tap plays the finished story, narrated.
 ///   Now Playing:  pushed on top once narration starts. Its title, cover and the play, pause, previous and next buttons
@@ -74,15 +74,19 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         gamesTemplate?.updateSections(gameSections())
     }
 
-    /// "Surprise Me", then the saved games (`CarPlayLibrary.games`, one fewer to stay within 12 rows).
+    /// "Surprise Me Any Age" and "Surprise Me 13+", then the saved games (`CarPlayLibrary.games`, fewer to stay within
+    /// 12 rows).
     private func gameSections() -> [CPListSection] {
-        let surprise = CPListItem(text: "Surprise Me", detailText: nil,
-                                  image: UIImage(systemName: "sparkles"), accessoryImage: nil, accessoryType: .none)
-        surprise.handler = { [weak self] _, completion in
-            self?.startSurprise()
-            completion()
+        let surprises = SurpriseAudience.allCases.map { audience -> CPListItem in
+            let item = CPListItem(text: audience.title, detailText: nil,
+                                  image: UIImage(systemName: audience.systemImage), accessoryImage: nil, accessoryType: .none)
+            item.handler = { [weak self] _, completion in
+                self?.startSurprise(audience)
+                completion()
+            }
+            return item
         }
-        let games = CarPlayLibrary.games().prefix(CarPlayLibrary.maximumRows - 1)
+        let games = CarPlayLibrary.games().prefix(CarPlayLibrary.maximumRows - surprises.count)
         let items = games.map { game -> CPListItem in
             let item = CPListItem(
                 text: game.title,
@@ -98,20 +102,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             }
             return item
         }
-        return [CPListSection(items: [surprise])] + (items.isEmpty ? [] : [CPListSection(items: Array(items), header: "My Games", sectionIndexTitle: nil)])
+        return [CPListSection(items: surprises)] + (items.isEmpty ? [] : [CPListSection(items: Array(items), header: "My Games", sectionIndexTitle: nil)])
     }
 
-    /// Starts a hands-free game (`GameSurprise`), or says what's missing.
-    private func startSurprise() {
-        switch GameSurprise.make(savedGames: SharedApp.appState.soloStories) {
+    /// Starts a hands-free game (`GameSurprise`) for this audience, or says what's missing.
+    private func startSurprise(_ audience: SurpriseAudience) {
+        switch GameSurprise.make(audience: audience, savedGames: SharedApp.appState.soloStories) {
         case .success(let launch):
             SharedApp.nav.presentAudioMode(launching: launch)
             openPhoneWindowIfNeeded()
             showNowPlaying()
         case .failure(.noPlayers):
-            showAlert("Add yourself as a player in Family Road Show on your iPhone first.")
+            showAlert(audience.noPlayersMessage)
         case .failure(.noGame):
-            showAlert("No game fits these players yet. Check the players in Family Road Show on your iPhone.")
+            showAlert(SurpriseAudience.noGameMessage)
         }
     }
 

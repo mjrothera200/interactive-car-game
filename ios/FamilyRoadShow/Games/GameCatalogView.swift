@@ -3,6 +3,7 @@ import SwiftUI
 /// The New Game screen: every game in `GameType.catalog` as a card. Tapping a card opens that game's setup.
 struct GameCatalogView: View {
     @Binding var path: NavigationPath
+    @State private var surpriseMessage: String?
 
     var body: some View {
         ScrollView {
@@ -27,11 +28,13 @@ struct GameCatalogView: View {
                 }
 
                 if AppConfig.surpriseMeEnabled {
-                    VStack(spacing: 6) {
-                        SecondaryPillButton(title: "Surprise Me", systemImage: "wand.and.stars") {
-                            path.append(GameSetupRoute(gameType: .sillyStory, surprise: true))
+                    VStack(spacing: 8) {
+                        ForEach(SurpriseAudience.allCases) { audience in
+                            SecondaryPillButton(title: audience.title, systemImage: audience.systemImage) {
+                                startSurprise(audience)
+                            }
                         }
-                        Text("A Silly Story on your latest trip, with the first four players and a random shelf.")
+                        Text("A surprise game on your latest trip, with up to four players. 13+ picks only players who are 13 or older, or grown-ups.")
                             .font(.wpSans(12))
                             .foregroundStyle(WPColor.inkFaint)
                             .multilineTextAlignment(.center)
@@ -46,6 +49,23 @@ struct GameCatalogView: View {
         .background(WPColor.cream.ignoresSafeArea())
         .navigationTitle("New Game")
         .navigationBarTitleDisplayMode(.inline)
+        .alert("Surprise Me", isPresented: Binding(get: { surpriseMessage != nil }, set: { if !$0 { surpriseMessage = nil } })) {
+            Button("OK", role: .cancel) { surpriseMessage = nil }
+        } message: {
+            Text(surpriseMessage ?? "")
+        }
+    }
+
+    /// Opens the setup of a random entitled game that has a round for this audience's players, already filled in.
+    private func startSurprise(_ audience: SurpriseAudience) {
+        switch GameSurprise.pickGame(audience: audience) {
+        case .success(let game):
+            path.append(GameSetupRoute(gameType: game, surprise: audience))
+        case .failure(.noPlayers):
+            surpriseMessage = audience.noPlayersMessage
+        case .failure(.noGame):
+            surpriseMessage = SurpriseAudience.noGameMessage
+        }
     }
 }
 

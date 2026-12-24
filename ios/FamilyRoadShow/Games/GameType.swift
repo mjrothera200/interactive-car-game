@@ -55,9 +55,9 @@ enum GameType: String, CaseIterable, Identifiable, Codable, Hashable {
     static var catalog: [GameType] { allCases }
 }
 
-/// Pushed from the catalog to open a game's setup. `surprise` (Surprise Me) skips straight to the spin with the
-/// latest trip, the first four players and a random shelf.
+/// Pushed from the catalog to open a game's setup. `surprise` (Surprise Me Any Age / 13+) skips setup with the
+/// latest trip, up to four players the audience admits, and the game's own random pick for that audience.
 struct GameSetupRoute: Hashable {
     let gameType: GameType
-    var surprise: Bool = false
+    var surprise: SurpriseAudience? = nil
 }

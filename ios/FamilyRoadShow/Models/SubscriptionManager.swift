@@ -66,12 +66,12 @@ final class SubscriptionManager: ObservableObject {
     /// Switch for the "In-App Purchase Debug" panel on the Upgrade screen and the upgrade sheet (DEBUG builds only).
     /// OFF for TestFlight and App Review. Set it to true (with `iapLoggingEnabled`) in a DEBUG build to see the App
     /// Store products, environment, subscriptions, ledger and log in the app. A Release build never has the panel.
-    static let iapDebugPanelEnabled = true
+    static let iapDebugPanelEnabled = false
 
     /// Switch for the `[FamilyRoadShow/IAP]` console logging and the log kept for the debug panel (DEBUG builds only;
     /// a Release build never logs). OFF now. Independent of the support audit log (Help & Support), which is a
     /// product feature and always records purchase events, usage events and counters.
-    static let iapLoggingEnabled = true
+    static let iapLoggingEnabled = false
 
     /// Every grant, including ones that have expired but have not been purged from storage yet.
     @Published private(set) var grants: [EntitlementGrant] {

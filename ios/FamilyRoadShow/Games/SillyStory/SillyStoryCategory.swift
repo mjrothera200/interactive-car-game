@@ -31,6 +31,11 @@ enum SillyStoryCategory: String, CaseIterable, Identifiable, Codable, Hashable {
 
     /// The shelves to offer these players (Matt, Dec 23): only the 13+ shelves when every player is 13 or older (no
     /// age = a grown-up), otherwise only the kids' shelves.
+    /// Surprise Me's shelves: Any Age plays the kids' shelves (whoever is playing), 13+ plays the 13+ shelves.
+    static func shelves(for audience: SurpriseAudience) -> [SillyStoryCategory] {
+        allCases.filter { $0.isOlderShelf == (audience == .teen) }
+    }
+
     static func shelves(for players: [Player]) -> [SillyStoryCategory] {
         let allOlder = !players.isEmpty && players.allSatisfy { ($0.age ?? olderShelfAge) >= olderShelfAge }
         return allCases.filter { $0.isOlderShelf == allOlder }
