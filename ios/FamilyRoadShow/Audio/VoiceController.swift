@@ -972,10 +972,13 @@ final class VoiceController: NSObject, ObservableObject {
                 proceed()
                 return
             }
+            // Stopped before it is let go: a player released just as it finishes can crash the app, because iOS still sends
+            // it a "finished playing" message on the main thread. So the player is also kept until the next chime.
+            listeningCuePlayer?.stop()
             listeningCuePlayer = player
             // A little after the end of the chime, so its tail is not heard by the recognizer.
-            DispatchQueue.main.asyncAfter(deadline: .now() + player.duration + 0.12) { [weak self] in
-                self?.listeningCuePlayer = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + player.duration + 0.12) {
+                player.stop()
                 proceed()
             }
         } catch {
@@ -984,7 +987,7 @@ final class VoiceController: NSObject, ObservableObject {
         }
     }
 
-    /// Keeps the chime's player alive while it plays.
+    /// Keeps the chime's player alive while it plays, and after it until the next chime replaces it (see `playListeningCue`).
     private var listeningCuePlayer: AVAudioPlayer?
 
     /// Seconds of silence before the notes when the output is a Bluetooth headset's hands-free link.
